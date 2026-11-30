@@ -38,6 +38,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:types`            | Regenerate `src/types/database.types.ts` from the linked project           |
 | `npm run discography:fetch`   | Fetch albums and tracks from Spotify into `supabase/seed/discography.json` |
 | `npm run db:seed`             | Load `discography.json` into the albums and songs tables                   |
+| `npm run quiz:seed`           | Load `quiz-questions.json` into the quiz_questions table                   |
 
 ## Supabase
 
@@ -70,6 +71,49 @@ Albums and songs come from the Spotify Web API and are stored in `supabase/seed/
 - **What's included** is set in `scripts/discography/releases.json`: the 8 studio albums, the EPs (Warmness on the Soul if it's on Spotify, Black Reign, STATICA), Diamonds in the Rough (B-sides) and the standalone single Magic. The studio bonus tracks of The Stage deluxe edition (Dose + covers) are stored as disc 2 of The Stage. Live albums and live tracks are left out. Release years are the original ones, not Spotify's reissue dates.
 - **Fetch** (`npm run discography:fetch`) needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from an app on the [Spotify dashboard](https://developer.spotify.com/dashboard) (client credentials, no user login). The artist's release list from Spotify (capped at 30 releases in dev mode) misses the newest ones (Magic, STATICA), so those have `spotifyId` set. It pins the chosen edition of every release in the JSON, so later runs pick the same one; use `-- --refresh` to resolve them again. At the end it lists Spotify releases that aren't in `releases.json`, so non-album singles can be added there.
 - **Seed** (`npm run db:seed`) uses the service role key. Albums upsert on `slug`; songs are matched on Spotify URI (or position + title), so re-running never creates duplicates and song ids (and the plays pointing at them) stay the same. `-- --dry-run` shows what would change, `-- --prune` deletes songs that are no longer in the JSON.
+
+## Quiz question bank
+
+The hand-checked quiz questions live in `supabase/seed/quiz-questions.json` (220 questions). Every question has:
+
+- a `slug` (lowercase kebab-case, prefixed with its category), used as the stable key
+- a `category` (`songs`, `albums`, `members`, `history`, `fun_facts`) and a `difficulty` (`easy`, `medium`, `hard`)
+- 4 `answers`, of which `correctAnswer` is one, plus a short `explanation`
+- a `source` note with the page(s) the fact was checked against (`Title — URL`, several joined with `|`)
+
+Facts come from sources that were checked by hand (mostly Wikipedia, plus Loudwire, Louder and Blabbermouth for recent news); nothing is AI-generated. Questions that can be generated from the songs and albums tables ("Which album is <song> on?") are generated on the fly instead (see below).
+
+- **Seed** (`npm run quiz:seed`) uses the service role key and validates the JSON first (4 distinct answers, correct answer among them, known category/difficulty, unique slugs and questions, a URL in every source). Questions upsert on `slug`, so rewording a question keeps its id and the attempts pointing at it. Questions removed from the JSON are set to `is_active = false` (hidden from the quiz); `-- --prune` deletes them instead, `-- --dry-run` only shows what would change.
+- **Adding a question:** add an object to the JSON with a new slug, run `npm run quiz:seed -- --dry-run`, then `npm run quiz:seed`.
+
+## Generated quiz questions
+
+So the quiz never runs out, extra questions are generated on the fly from the songs and albums data in `src/lib/quiz/generated-questions.ts`. Nothing is stored: generated questions have no `quiz_questions` row (`quiz_attempts.question_id` stays null for them). The module is pure, so it runs on the server and in the browser; feed it the result of `getSongs()`.
+
+| Template             | Example                                        | Category | Difficulty | Wrong answers                        |
+| -------------------- | ---------------------------------------------- | -------- | ---------- | ------------------------------------ |
+| `album-of-song`      | Which album is “Bat Country” on?               | songs    | easy       | other releases                       |
+| `song-on-album`      | Which of these songs is on City of Evil?       | albums   | easy       | one song from each of 3 other albums |
+| `album-release-year` | In which year was Nightmare released?          | albums   | medium     | release years of other records       |
+| `opening-track`      | Which song opens Hail to the King?             | albums   | medium     | other songs from that album          |
+| `not-on-album`       | Which of these songs is NOT on The Stage?      | albums   | medium     | 3 songs that are on that album       |
+| `track-number`       | Which track number is “Burn It Down” on …?     | songs    | hard       | other track numbers on that album    |
+| `longest-song`       | Which is the longest song on Hail to the King? | albums   | hard       | other songs from that album          |
+
+- **API:** `generateQuestions(songs, count, { difficulty, exclude, random })`, `generateQuestion(songs, options)` (null when the pool is used up) and `countGeneratedQuestions(songs, difficulty?)`. Each question has a stable `key` (`gen-<template>-<subject>`); pass the keys already asked as `exclude` to avoid repeats in a session. Answers come shuffled; `random` can be seeded for tests.
+- **Mixed:** a template is picked first, then a subject, so templates with a question per song don't crowd out the ones with a question per album.
+- **Guards:** songs whose title is on more than one release and title tracks ("Nightmare" on Nightmare) are left out of the which-album/which-song templates; track numbers only for single-disc releases; longest song only when it's at least a second longer than the runner-up; every question has 4 distinct answers.
+- **Pool** with the current discography (121 songs, 12 releases): 1,519 questions (easy 228, medium 1,160, hard 131).
+
+## Quiz page
+
+`/quiz` (#13) mixes the question bank with generated questions. `Quiz` (`src/components/quiz/quiz.tsx`, server) loads `getQuizBank()` (`src/lib/quiz/bank.ts`, active `quiz_questions`, cached like `getSongs()` with tag `quiz-questions`), `getSongs()` and the current user inside `<Suspense>`, then renders `QuizGame` (client), which does everything else in the browser.
+
+- **Difficulty:** easy, medium, hard or mixed (every difficulty). The picker shows how many questions each has.
+- **Picking:** `nextQuestion()` in `src/lib/quiz/deck.ts` (pure) takes a bank question half of the time (`BANK_SHARE`) while both pools have questions left, otherwise a generated one. Bank answers are shuffled on display.
+- **No repeats:** asked keys (`bank-<slug>` / `gen-...`) are kept in `sessionStorage` (`a7x-quiz-asked`), so a refresh doesn't bring them back. When a difficulty runs out, the player can pick another one or start over (clears the list).
+- **After answering:** right/wrong, the correct answer, the explanation and (for bank questions) the source links, then "Next question". Score, streak and best streak for this visit are shown above the question.
+- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). For bank questions the server checks the answer itself; generated questions have no row, so the browser's result is stored with `question_id` null. Guests play without saving.
 
 ## Deployment
 
@@ -128,6 +172,13 @@ Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Pa
 - **Header:** `src/components/layout/site-header.tsx`. Shows "Log in" when logged out and your avatar when logged in (`getCurrentUser()` in `src/lib/auth/current-user.ts`, cached per request). That part sits in a `<Suspense>` because `cacheComponents` is on: anything reading cookies must be inside a Suspense boundary (or a route with a `loading.tsx`).
 - **Mobile menu:** below `md`. Closes on Escape, on navigation and when the window grows past `md`; locks page scroll while open.
 - **States:** `Skeleton` and `EmptyState` in `@/components/ui`. Default page skeleton in `src/app/loading.tsx` (sections can add their own, see `songs/loading.tsx`), plus `error.tsx`, `global-error.tsx` and `not-found.tsx`.
+
+## Songs page
+
+`/songs` shows every song as a card. `getSongs()` (`src/lib/songs.ts`) loads all songs with their album once, cached on the server for an hour; the page renders at request time, so builds never need the database.
+
+- **Search, filter and sort** happen in the browser on that list (`src/components/songs/song-browser.tsx`, logic in `src/lib/song-filters.ts`). Search matches every word of the title, ignoring case, accents and apostrophes. Albums can be combined. Sorts: release (oldest/newest first), title (A-Z/Z-A), duration (longest/shortest first).
+- **The URL holds the view**, so it can be shared: `/songs?q=bat&album=city-of-evil,nightmare&sort=title`. Defaults are left out, unknown album slugs and sorts are ignored. Changes use `history.replaceState`, so filtering doesn't add back-button steps.
 
 ## Branches
 

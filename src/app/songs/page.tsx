@@ -7,7 +7,7 @@ import { SongGrid, SongGridSkeleton } from "@/components/songs/song-grid";
 
 export const metadata: Metadata = {
   title: "Songs",
-  description: "Browse every Avenged Sevenfold song, album by album.",
+  description: "Browse, search and filter every Avenged Sevenfold song, album by album.",
 };
 
 export default function SongsPage() {

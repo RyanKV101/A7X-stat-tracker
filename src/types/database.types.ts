@@ -275,6 +275,7 @@ export type Database = {
           id: number;
           is_active: boolean;
           question: string;
+          slug: string;
           source: string | null;
         };
         Insert: {
@@ -287,6 +288,7 @@ export type Database = {
           id?: never;
           is_active?: boolean;
           question: string;
+          slug: string;
           source?: string | null;
         };
         Update: {
@@ -299,6 +301,7 @@ export type Database = {
           id?: never;
           is_active?: boolean;
           question?: string;
+          slug?: string;
           source?: string | null;
         };
         Relationships: [];

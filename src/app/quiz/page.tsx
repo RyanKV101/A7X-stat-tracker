@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { QuizIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { EmptyState } from "@/components/ui";
+import { Quiz, QuizSkeleton } from "@/components/quiz/quiz";
 
-export const metadata: Metadata = { title: "Quiz" };
+export const metadata: Metadata = {
+  title: "Quiz",
+  description: "Test how well you know Avenged Sevenfold with random questions, from easy to hard.",
+};
 
 export default function QuizPage() {
   return (
@@ -13,13 +16,11 @@ export default function QuizPage() {
       <PageHeader
         eyebrow="Test yourself"
         title="Quiz"
-        description="Random questions about the band, from easy to hard."
+        description="Random questions about the band, its songs and albums. Pick a difficulty and see how far you get."
       />
-      <EmptyState
-        icon={<QuizIcon />}
-        title="The questions are on their way"
-        description="We're writing and checking the first set of questions. The quiz opens soon."
-      />
+      <Suspense fallback={<QuizSkeleton />}>
+        <Quiz />
+      </Suspense>
     </Container>
   );
 }

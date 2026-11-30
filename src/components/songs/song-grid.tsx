@@ -4,13 +4,13 @@ import { SongsIcon } from "@/components/icons";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { getSongs } from "@/lib/songs";
 
-import { SongCard } from "./song-card";
-
-const GRID = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+import { SONG_GRID_CLASSES } from "./grid";
+import { SongBrowser } from "./song-browser";
 
 /**
- * All songs as cards. Rendered at request time (so builds don't need the
- * database), with the song list itself cached on the server by getSongs().
+ * All songs as cards, with search, album filter and sort. Rendered at request
+ * time (so builds don't need the database), with the song list itself cached
+ * on the server by getSongs().
  */
 export async function SongGrid() {
   await connection();
@@ -26,31 +26,36 @@ export async function SongGrid() {
     );
   }
 
-  const albumCount = new Set(songs.map((song) => song.album.id)).size;
-
-  return (
-    <section aria-labelledby="song-count" className="flex flex-col gap-4">
-      <p id="song-count" className="text-subtle text-sm">
-        {songs.length} songs across {albumCount} releases
-      </p>
-      <ul className={GRID}>
-        {songs.map((song) => (
-          <li key={song.id}>
-            <SongCard song={song} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return <SongBrowser songs={songs} />;
 }
 
-/** Same layout as SongGrid, shown while it loads. */
+/** Same layout as SongGrid (filters + cards), shown while it loads. */
 export function SongGridSkeleton({ count = 10 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-4" role="status">
+    <div className="flex flex-col gap-6" role="status">
       <span className="sr-only">Loading songs…</span>
+      <div className="border-border bg-surface flex flex-col gap-5 rounded-lg border p-4 sm:p-5">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="mb-2 h-4 w-24" />
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} className="h-8 w-28 rounded-full" />
+            ))}
+          </div>
+        </div>
+      </div>
       <Skeleton className="h-4 w-48" />
-      <div className={GRID}>
+      <div className={SONG_GRID_CLASSES}>
         {Array.from({ length: count }, (_, i) => (
           <div
             key={i}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { LogOutButton } from "@/components/auth/logout-button";
 import { CloseIcon, MenuIcon } from "@/components/icons";
 import { Avatar, buttonClasses } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
@@ -86,25 +87,37 @@ export function MobileMenu({ user }: { user: CurrentUser | null }) {
           <div className="divider-ornament" />
 
           {user ? (
-            <Link
-              href="/profile"
-              onClick={close}
-              className="hover:bg-surface flex items-center gap-3 rounded-md px-4 py-3"
-            >
-              <Avatar name={user.name} src={user.avatarUrl} size="md" ring />
-              <span className="flex flex-col">
-                <span className="text-foreground font-semibold">{user.name}</span>
-                {user.username && <span className="text-subtle text-sm">@{user.username}</span>}
-              </span>
-            </Link>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/profile"
+                onClick={close}
+                className="hover:bg-surface flex items-center gap-3 rounded-md px-4 py-3"
+              >
+                <Avatar name={user.name} src={user.avatarUrl} size="md" ring />
+                <span className="flex flex-col">
+                  <span className="text-foreground font-semibold">{user.name}</span>
+                  {user.username && <span className="text-subtle text-sm">@{user.username}</span>}
+                </span>
+              </Link>
+              <LogOutButton variant="ghost" size="md" className="w-full" />
+            </div>
           ) : (
-            <Link
-              href="/login"
-              onClick={close}
-              className={buttonClasses({ variant: "primary", size: "lg", className: "w-full" })}
-            >
-              Log in
-            </Link>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/login"
+                onClick={close}
+                className={buttonClasses({ variant: "primary", size: "lg", className: "w-full" })}
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                onClick={close}
+                className={buttonClasses({ variant: "outline", size: "lg", className: "w-full" })}
+              >
+                Create an account
+              </Link>
+            </div>
           )}
         </div>
       </nav>

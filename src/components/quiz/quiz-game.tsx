@@ -141,7 +141,7 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
       saveQuizAnswer(
         question.questionId !== null
           ? { questionId: question.questionId, answer: option }
-          : { questionId: null, difficulty: question.difficulty, correct },
+          : { questionId: null, key: question.key, answer: option },
       )
         .catch((): SaveQuizAnswerResult => ({ status: "error" }))
         .then(({ status }) => {
@@ -180,6 +180,19 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
     </p>
   );
 
+  const statsNote = loggedIn && (
+    <p className="text-muted text-sm">
+      Your answers are saved. See your all-time accuracy and streaks on{" "}
+      <Link
+        href="/profile"
+        className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+      >
+        your profile
+      </Link>
+      .
+    </p>
+  );
+
   if (mode === null) {
     return (
       <section aria-labelledby="quiz-picker-heading" className="flex flex-col gap-6">
@@ -193,6 +206,7 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
             Pick a difficulty
           </h2>
           {guestNote}
+          {statsNote}
         </div>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {QUIZ_MODES.map((m) => (

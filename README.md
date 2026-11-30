@@ -113,7 +113,15 @@ So the quiz never runs out, extra questions are generated on the fly from the so
 - **Picking:** `nextQuestion()` in `src/lib/quiz/deck.ts` (pure) takes a bank question half of the time (`BANK_SHARE`) while both pools have questions left, otherwise a generated one. Bank answers are shuffled on display.
 - **No repeats:** asked keys (`bank-<slug>` / `gen-...`) are kept in `sessionStorage` (`a7x-quiz-asked`), so a refresh doesn't bring them back. When a difficulty runs out, the player can pick another one or start over (clears the list).
 - **After answering:** right/wrong, the correct answer, the explanation and (for bank questions) the source links, then "Next question". Score, streak and best streak for this visit are shown above the question.
-- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). For bank questions the server checks the answer itself; generated questions have no row, so the browser's result is stored with `question_id` null. Guests play without saving.
+- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). The browser only sends the chosen answer; the server decides `correct` and `difficulty` itself. Bank questions are checked against their `quiz_questions` row; generated questions (no row, `question_id` null) are rebuilt from their key with `findGeneratedAnswer()` and the cached song data. Guests play without saving.
+
+## Quiz stats
+
+Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`QuizStatsSection` in `src/components/quiz/quiz-stats.tsx`, inside `<Suspense>`): answered, accuracy overall and per difficulty, best streak and current streak.
+
+- **Database:** `public.quiz_stats(p_user_id)` (migration `20261130150000_quiz_stats.sql`) aggregates `quiz_attempts` in one query and always returns one row. Streaks follow answer order (`answered_at`, then `id`): best = longest run of correct answers, current = correct answers since the last wrong one.
+- **Access:** `SECURITY INVOKER`, so RLS decides whose attempts count. Today that's only your own (anyone else's come back as zeros); opening up other people's quiz stats (#30 / #32) only needs a wider `quiz_attempts` select policy. Executable by `authenticated` and `service_role`, not `anon`.
+- **App:** `getQuizStats(userId)` in `src/lib/quiz/stats.ts` calls it via `supabase.rpc` and returns null on failure (the card then shows an error message instead of zeros); `accuracy()` rounds to whole percentages.
 
 ## Deployment
 

@@ -20,7 +20,8 @@
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --linked --schema public > src/types/database.types.ts && prettier --write src/types/database.types.ts",
     "discography:fetch": "node --env-file-if-exists=.env.local scripts/discography/fetch-spotify.mts",
-    "db:seed": "node --env-file-if-exists=.env.local scripts/discography/seed.mts"
+    "db:seed": "node --env-file-if-exists=.env.local scripts/discography/seed.mts",
+    "quiz:seed": "node --env-file-if-exists=.env.local scripts/quiz/seed.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,9 +1,10 @@
 import { Card } from "@/components/ui";
-import { formatDuration, type SongListItem } from "@/lib/songs";
+import { formatDuration } from "@/lib/format";
+import type { SongListItem } from "@/lib/songs";
 
 import { AlbumCover } from "./album-cover";
 
-/** Matches the grid columns in SongGrid: 2 / 3 / 4 / 5 per row. */
+/** Matches SONG_GRID_CLASSES: 2 / 3 / 4 / 5 per row. */
 const COVER_SIZES =
   "(min-width: 1280px) 220px, (min-width: 1024px) 23vw, (min-width: 640px) 30vw, 46vw";
 

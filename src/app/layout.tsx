@@ -3,6 +3,7 @@ import { Cinzel, Inter } from "next/font/google";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { siteUrl } from "@/lib/site-url";
 
 import "./globals.css";
 
@@ -18,6 +19,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "A7X Stat Tracker",
     template: "%s · A7X Stat Tracker",

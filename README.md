@@ -71,13 +71,32 @@ Albums and songs come from the Spotify Web API and are stored in `supabase/seed/
 - **Fetch** (`npm run discography:fetch`) needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from an app on the [Spotify dashboard](https://developer.spotify.com/dashboard) (client credentials, no user login). The artist's release list from Spotify (capped at 30 releases in dev mode) misses the newest ones (Magic, STATICA), so those have `spotifyId` set. It pins the chosen edition of every release in the JSON, so later runs pick the same one; use `-- --refresh` to resolve them again. At the end it lists Spotify releases that aren't in `releases.json`, so non-album singles can be added there.
 - **Seed** (`npm run db:seed`) uses the service role key. Albums upsert on `slug`; songs are matched on Spotify URI (or position + title), so re-running never creates duplicates and song ids (and the plays pointing at them) stay the same. `-- --dry-run` shows what would change, `-- --prune` deletes songs that are no longer in the JSON.
 
-## Songs
+## Deployment
 
-`/songs` shows every song as a card (album cover, title, album, year, duration) in discography order, in a 2 / 3 / 4 / 5 column grid.
+Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:
 
-- **Data:** `getSongs()` in `src/lib/songs.ts` reads songs + albums with `createPublicClient()` (`src/lib/supabase/public.ts`, no cookies, so it works inside `"use cache"`). The list is cached on the server for an hour (`cacheTag("songs")`).
-- **Rendering:** the grid (`src/components/songs/`) renders at request time inside a `<Suspense>` (`connection()`), so `next build` doesn't need the database (CI builds with placeholder keys).
-- **Covers:** `AlbumCover` uses `next/image` (lazy, `i.scdn.co` is allowed in `next.config.ts`) and falls back to a placeholder when the URL is missing or fails to load.
+| Branch                    | Vercel environment | URL                                                                |
+| ------------------------- | ------------------ | ------------------------------------------------------------------ |
+| `main`                    | Production         | production domain                                                  |
+| `Development`             | Preview            | stable branch URL (`<project>-git-development-<scope>.vercel.app`) |
+| `feature/*` and other PRs | Preview            | unique URL per deployment, posted on the PR                        |
+
+`vercel.json` pins functions to `dub1` (Dublin), next to the Supabase project. The Node version comes from `engines` in `package.json` (kept in sync with `.nvmrc`).
+
+### Environment variables
+
+Set in Vercel under Project Settings -> Environment Variables:
+
+| Variable                               | Production     | Preview       |
+| -------------------------------------- | -------------- | ------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | production URL | leave empty   |
+| `NEXT_PUBLIC_SUPABASE_URL`             | ✓              | ✓             |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓              | ✓             |
+| `SUPABASE_SECRET_KEY`                  | ✓ (sensitive)  | ✓ (sensitive) |
+
+Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. Last.fm keys are added with #22. The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
+
+Supabase Auth needs the deployed URLs too: Authentication -> URL Configuration, set the Site URL to the production URL and add `https://*-<scope>.vercel.app/**` to the Redirect URLs.
 
 ## Project structure
 

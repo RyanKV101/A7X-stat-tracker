@@ -105,6 +105,16 @@ So the quiz never runs out, extra questions are generated on the fly from the so
 - **Guards:** songs whose title is on more than one release and title tracks ("Nightmare" on Nightmare) are left out of the which-album/which-song templates; track numbers only for single-disc releases; longest song only when it's at least a second longer than the runner-up; every question has 4 distinct answers.
 - **Pool** with the current discography (121 songs, 12 releases): 1,519 questions (easy 228, medium 1,160, hard 131).
 
+## Quiz page
+
+`/quiz` (#13) mixes the question bank with generated questions. `Quiz` (`src/components/quiz/quiz.tsx`, server) loads `getQuizBank()` (`src/lib/quiz/bank.ts`, active `quiz_questions`, cached like `getSongs()` with tag `quiz-questions`), `getSongs()` and the current user inside `<Suspense>`, then renders `QuizGame` (client), which does everything else in the browser.
+
+- **Difficulty:** easy, medium, hard or mixed (every difficulty). The picker shows how many questions each has.
+- **Picking:** `nextQuestion()` in `src/lib/quiz/deck.ts` (pure) takes a bank question half of the time (`BANK_SHARE`) while both pools have questions left, otherwise a generated one. Bank answers are shuffled on display.
+- **No repeats:** asked keys (`bank-<slug>` / `gen-...`) are kept in `sessionStorage` (`a7x-quiz-asked`), so a refresh doesn't bring them back. When a difficulty runs out, the player can pick another one or start over (clears the list).
+- **After answering:** right/wrong, the correct answer, the explanation and (for bank questions) the source links, then "Next question". Score, streak and best streak for this visit are shown above the question.
+- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). For bank questions the server checks the answer itself; generated questions have no row, so the browser's result is stored with `question_id` null. Guests play without saving.
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

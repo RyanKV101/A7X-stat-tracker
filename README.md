@@ -81,10 +81,29 @@ The hand-checked quiz questions live in `supabase/seed/quiz-questions.json` (220
 - 4 `answers`, of which `correctAnswer` is one, plus a short `explanation`
 - a `source` note with the page(s) the fact was checked against (`Title — URL`, several joined with `|`)
 
-Facts come from sources that were checked by hand (mostly Wikipedia, plus Loudwire, Louder and Blabbermouth for recent news); nothing is AI-generated. Questions that can be generated from the songs and albums tables ("Which album is <song> on?") are left to #12.
+Facts come from sources that were checked by hand (mostly Wikipedia, plus Loudwire, Louder and Blabbermouth for recent news); nothing is AI-generated. Questions that can be generated from the songs and albums tables ("Which album is <song> on?") are generated on the fly instead (see below).
 
 - **Seed** (`npm run quiz:seed`) uses the service role key and validates the JSON first (4 distinct answers, correct answer among them, known category/difficulty, unique slugs and questions, a URL in every source). Questions upsert on `slug`, so rewording a question keeps its id and the attempts pointing at it. Questions removed from the JSON are set to `is_active = false` (hidden from the quiz); `-- --prune` deletes them instead, `-- --dry-run` only shows what would change.
 - **Adding a question:** add an object to the JSON with a new slug, run `npm run quiz:seed -- --dry-run`, then `npm run quiz:seed`.
+
+## Generated quiz questions
+
+So the quiz never runs out, extra questions are generated on the fly from the songs and albums data in `src/lib/quiz/generated-questions.ts`. Nothing is stored: generated questions have no `quiz_questions` row (`quiz_attempts.question_id` stays null for them). The module is pure, so it runs on the server and in the browser; feed it the result of `getSongs()`.
+
+| Template             | Example                                        | Category | Difficulty | Wrong answers                        |
+| -------------------- | ---------------------------------------------- | -------- | ---------- | ------------------------------------ |
+| `album-of-song`      | Which album is “Bat Country” on?               | songs    | easy       | other releases                       |
+| `song-on-album`      | Which of these songs is on City of Evil?       | albums   | easy       | one song from each of 3 other albums |
+| `album-release-year` | In which year was Nightmare released?          | albums   | medium     | release years of other records       |
+| `opening-track`      | Which song opens Hail to the King?             | albums   | medium     | other songs from that album          |
+| `not-on-album`       | Which of these songs is NOT on The Stage?      | albums   | medium     | 3 songs that are on that album       |
+| `track-number`       | Which track number is “Burn It Down” on …?     | songs    | hard       | other track numbers on that album    |
+| `longest-song`       | Which is the longest song on Hail to the King? | albums   | hard       | other songs from that album          |
+
+- **API:** `generateQuestions(songs, count, { difficulty, exclude, random })`, `generateQuestion(songs, options)` (null when the pool is used up) and `countGeneratedQuestions(songs, difficulty?)`. Each question has a stable `key` (`gen-<template>-<subject>`); pass the keys already asked as `exclude` to avoid repeats in a session. Answers come shuffled; `random` can be seeded for tests.
+- **Mixed:** a template is picked first, then a subject, so templates with a question per song don't crowd out the ones with a question per album.
+- **Guards:** songs whose title is on more than one release and title tracks ("Nightmare" on Nightmare) are left out of the which-album/which-song templates; track numbers only for single-disc releases; longest song only when it's at least a second longer than the runner-up; every question has 4 distinct answers.
+- **Pool** with the current discography (121 songs, 12 releases): 1,519 questions (easy 228, medium 1,160, hard 131).
 
 ## Deployment
 

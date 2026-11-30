@@ -92,6 +92,22 @@
       "type": "compilation",
       "releaseYear": 2008,
       "spotifyTitles": ["Diamonds in the Rough", "Diamonds in the Rough (Remastered)"]
+    },
+    {
+      "slug": "magic",
+      "title": "Magic",
+      "type": "single",
+      "releaseYear": 2025,
+      "spotifyTitles": ["Magic"],
+      "spotifyId": "4m0Ki8UBZSIhxz0VoRrq2U"
+    },
+    {
+      "slug": "statica",
+      "title": "STATICA",
+      "type": "ep",
+      "releaseYear": 2026,
+      "spotifyTitles": ["STATICA"],
+      "spotifyId": "10B4tVS3yJcETgj53m5Lcu"
     }
   ],
   "ignoredSpotifyReleases": [

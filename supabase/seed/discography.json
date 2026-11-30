@@ -1031,6 +1031,66 @@
           "releaseYear": 2008
         }
       ]
+    },
+    {
+      "slug": "magic",
+      "title": "Magic",
+      "albumType": "single",
+      "releaseYear": 2025,
+      "coverUrl": "https://i.scdn.co/image/ab67616d0000b2731586802e025acd2120e8cb02",
+      "spotifyUri": "spotify:album:4m0Ki8UBZSIhxz0VoRrq2U",
+      "songs": [
+        {
+          "title": "Magic",
+          "discNumber": 1,
+          "trackNumber": 1,
+          "durationMs": 222656,
+          "spotifyUri": "spotify:track:054npqr8dWDHfI9rLOGyN8",
+          "releaseYear": 2025
+        }
+      ]
+    },
+    {
+      "slug": "statica",
+      "title": "STATICA",
+      "albumType": "ep",
+      "releaseYear": 2026,
+      "coverUrl": "https://i.scdn.co/image/ab67616d0000b2730466fcf7568b3a5188f7d464",
+      "spotifyUri": "spotify:album:10B4tVS3yJcETgj53m5Lcu",
+      "songs": [
+        {
+          "title": "LIGHTS",
+          "discNumber": 1,
+          "trackNumber": 1,
+          "durationMs": 138916,
+          "spotifyUri": "spotify:track:28YcWUfBEzk8cKrLmrIJww",
+          "releaseYear": 2026
+        },
+        {
+          "title": "STATICA",
+          "discNumber": 1,
+          "trackNumber": 2,
+          "durationMs": 334431,
+          "spotifyUri": "spotify:track:4c8HSe1ak7v6zoUb13oLdA",
+          "releaseYear": 2026
+        },
+        {
+          "title": "REJOICE",
+          "discNumber": 1,
+          "trackNumber": 3,
+          "durationMs": 262872,
+          "spotifyUri": "spotify:track:2VLHrjWZQW3uFKoO5AEJ7W",
+          "releaseYear": 2026
+        },
+        {
+          "title": "ASHES",
+          "discNumber": 1,
+          "trackNumber": 4,
+          "durationMs": 351136,
+          "spotifyUri": "spotify:track:4ZodytVl1xjSAJG97xrf25",
+          "releaseYear": 2026
+        }
+      ]
     }
   ]
 }

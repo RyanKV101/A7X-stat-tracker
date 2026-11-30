@@ -1,0 +1,2494 @@
+{
+  "questions": [
+    {
+      "slug": "songs-bat-country-book",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "Which book inspired 'Bat Country'?",
+      "answers": [
+        "On the Road",
+        "A Clockwork Orange",
+        "Naked Lunch",
+        "Fear and Loathing in Las Vegas"
+      ],
+      "correctAnswer": "Fear and Loathing in Las Vegas",
+      "explanation": "The song's main influence is Hunter S. Thompson's 1971 novel; the title is a quote from it.",
+      "source": "Wikipedia: Bat Country — https://en.wikipedia.org/wiki/Bat_Country"
+    },
+    {
+      "slug": "songs-bat-country-trl",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "Which A7X video reached No. 1 on MTV's Total Request Live?",
+      "answers": ["Beast and the Harlot", "Seize the Day", "Bat Country", "Unholy Confessions"],
+      "correctAnswer": "Bat Country",
+      "explanation": "The 'Bat Country' video hit No. 1 on TRL and won them Best New Artist at the 2006 VMAs.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "songs-so-far-away-tribute",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "Which song did Synyster Gates write as a tribute to The Rev?",
+      "answers": ["So Far Away", "Nightmare", "Fiction", "Buried Alive"],
+      "correctAnswer": "So Far Away",
+      "explanation": "'So Far Away' is a tribute to The Rev, who died on December 28, 2009.",
+      "source": "Wikipedia: So Far Away — https://en.wikipedia.org/wiki/So_Far_Away_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-alpoh-writer",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "Which band member wrote 'A Little Piece of Heaven'?",
+      "answers": ["The Rev", "Synyster Gates", "M. Shadows", "Zacky Vengeance"],
+      "correctAnswer": "The Rev",
+      "explanation": "The Rev wrote the song; its demo had him on all instruments and vocals.",
+      "source": "Wikipedia: A Little Piece of Heaven — https://en.wikipedia.org/wiki/A_Little_Piece_of_Heaven_(song)"
+    },
+    {
+      "slug": "songs-dear-god-genre",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "'Dear God' shows the influence of which genre?",
+      "answers": ["Reggae", "Funk", "Country", "Disco"],
+      "correctAnswer": "Country",
+      "explanation": "Johnny Christ credited the band's friendship with Big & Rich for the country feel.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-carry-on-game",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "'Carry On' (2012) was featured in which game?",
+      "answers": [
+        "Call of Duty: Modern Warfare 3",
+        "Call of Duty: Black Ops II",
+        "Battlefield 3",
+        "Halo 4"
+      ],
+      "correctAnswer": "Call of Duty: Black Ops II",
+      "explanation": "'Carry On' was released on September 24, 2012 for Black Ops II.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "songs-nobody-lead-single",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "What was the lead single of Life Is But a Dream...?",
+      "answers": ["Mattel", "We Love You", "Nobody", "Game Over"],
+      "correctAnswer": "Nobody",
+      "explanation": "'Nobody' was released on March 14, 2023, when the album was announced.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "songs-mad-hatter-game",
+      "category": "songs",
+      "difficulty": "easy",
+      "question": "'Mad Hatter' (2018) was made for which game?",
+      "answers": [
+        "Call of Duty: WWII",
+        "Call of Duty: Black Ops III",
+        "Call of Duty: Black Ops 4",
+        "Fortnite"
+      ],
+      "correctAnswer": "Call of Duty: Black Ops 4",
+      "explanation": "'Mad Hatter' was recorded for Black Ops 4 and released in September 2018.",
+      "source": "Wikipedia: Black Reign (EP) — https://en.wikipedia.org/wiki/Black_Reign_(EP)"
+    },
+    {
+      "slug": "songs-so-far-away-origin",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Synyster Gates originally started writing 'So Far Away' in honour of whom?",
+      "answers": ["His father", "His grandfather", "Dimebag Darrell", "His first guitar teacher"],
+      "correctAnswer": "His grandfather",
+      "explanation": "He began it for his grandfather; it is now mainly about The Rev.",
+      "source": "Wikipedia: So Far Away — https://en.wikipedia.org/wiki/So_Far_Away_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-fiction-last-song",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Which song was the last one The Rev wrote?",
+      "answers": ["Nightmare", "Save Me", "Afterlife", "Fiction"],
+      "correctAnswer": "Fiction",
+      "explanation": "He handed in 'Fiction' saying it was the last song for the record, and died three days later.",
+      "source": "Wikipedia: Fiction — https://en.wikipedia.org/wiki/Fiction_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-fiction-vocals",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "On which Nightmare song can The Rev be heard on co-lead vocals?",
+      "answers": ["Fiction", "Danger Line", "Victim", "So Far Away"],
+      "correctAnswer": "Fiction",
+      "explanation": "His vocal takes were kept on 'Fiction', where he sings co-lead.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "songs-alpoh-influence",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Which composer's work inspired 'A Little Piece of Heaven'?",
+      "answers": ["Hans Zimmer", "John Williams", "Danny Elfman", "Andrew Lloyd Webber"],
+      "correctAnswer": "Danny Elfman",
+      "explanation": "The Rev said it was inspired by Danny Elfman and his band Oingo Boingo.",
+      "source": "Wikipedia: A Little Piece of Heaven — https://en.wikipedia.org/wiki/A_Little_Piece_of_Heaven_(song)"
+    },
+    {
+      "slug": "songs-alpoh-instruments",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "What replaces the guitars on most of 'A Little Piece of Heaven'?",
+      "answers": ["Synthesizers", "Bagpipes", "Brass and string sections", "A church organ"],
+      "correctAnswer": "Brass and string sections",
+      "explanation": "Brass and strings replace the lead and rhythm guitars on this eight-minute song.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-almost-easy-film",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "'Almost Easy' was originally meant for which film?",
+      "answers": ["Spider-Man 3", "300", "Iron Man", "Transformers (2007)"],
+      "correctAnswer": "Transformers (2007)",
+      "explanation": "It wasn't finished in time for Transformers, but appeared in Revenge of the Fallen.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-almost-easy-writer",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Who wrote 'Almost Easy'?",
+      "answers": ["Synyster Gates", "The Rev", "Johnny Christ", "Zacky Vengeance"],
+      "correctAnswer": "The Rev",
+      "explanation": "'Almost Easy' is one of the songs The Rev wrote for the self-titled album.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-scream-intro",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Whose scream opens the song 'Scream'?",
+      "answers": ["M. Shadows", "The Rev", "Michelle Haner", "Valary Sanders, M. Shadows' wife"],
+      "correctAnswer": "Valary Sanders, M. Shadows' wife",
+      "explanation": "The song opens with a scream by Valary Sanders.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-afterlife-story",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "What happens in the story of 'Afterlife'?",
+      "answers": [
+        "A soldier writes letters home",
+        "A ghost haunts its old house",
+        "A man dies, ends up in heaven and decides to escape",
+        "A man sells his soul at a crossroads"
+      ],
+      "correctAnswer": "A man dies, ends up in heaven and decides to escape",
+      "explanation": "'Afterlife' follows a man who dies, finds himself in heaven and wants to get back out.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-gunslinger-story",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "'Gunslinger' is about whom?",
+      "answers": [
+        "An outlaw on the run",
+        "A rodeo champion",
+        "A bounty hunter",
+        "A soldier missing his family during a war"
+      ],
+      "correctAnswer": "A soldier missing his family during a war",
+      "explanation": "The song follows a soldier missing his family, shifting from country ballad to hard rock.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-critical-acclaim-vocals",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Who shares lead vocals with M. Shadows on 'Critical Acclaim'?",
+      "answers": ["The Rev", "Synyster Gates", "Johnny Christ", "Zacky Vengeance"],
+      "correctAnswer": "The Rev",
+      "explanation": "The Rev provides co-lead vocals on the lead single of the self-titled album.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-betrayed-tribute",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "'Betrayed' is a tribute to which late guitarist?",
+      "answers": ["Dimebag Darrell", "Randy Rhoads", "Chuck Schuldiner", "Cliff Burton"],
+      "correctAnswer": "Dimebag Darrell",
+      "explanation": "'Betrayed' on City of Evil is the band's tribute to Pantera's Dimebag Darrell.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "songs-coe-first-single",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "What was the first single from City of Evil?",
+      "answers": ["Bat Country", "Beast and the Harlot", "Burn It Down", "Seize the Day"],
+      "correctAnswer": "Burn It Down",
+      "explanation": "'Burn It Down' was released on June 5, 2005, ahead of 'Bat Country'.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "songs-exist-length",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "'Exist', the band's longest song, runs for about how long?",
+      "answers": ["15 and a half minutes", "8 minutes", "11 minutes", "21 minutes"],
+      "correctAnswer": "15 and a half minutes",
+      "explanation": "'Exist' is 15:41; its two halves depict the Big Bang and the creation of Earth.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "songs-nightmare-video-film",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "The 'Nightmare' music video was heavily inspired by which film, a favourite of The Rev?",
+      "answers": ["The Shining", "A Nightmare on Elm Street", "Jacob's Ladder", "Shutter Island"],
+      "correctAnswer": "Jacob's Ladder",
+      "explanation": "The video, filmed at Linda Vista Community Hospital, draws heavily on Jacob's Ladder.",
+      "source": "Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-unholy-closer",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "Which song from Waking the Fallen became the band's standard set closer for years?",
+      "answers": ["Chapter Four", "Second Heartbeat", "Eternal Rest", "Unholy Confessions"],
+      "correctAnswer": "Unholy Confessions",
+      "explanation": "Metal Hammer called it the band's most-played song ever, closing almost every set through 2018.",
+      "source": "Metal Hammer (Dec 2019): the story of Unholy Confessions — https://www.pressreader.com/uk/metal-hammer-uk/20191205/283862985120112"
+    },
+    {
+      "slug": "songs-eternal-rest-saw",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "'Eternal Rest' appears on the soundtrack of which horror film?",
+      "answers": ["Saw IV", "Scream 4", "Halloween (2007)", "The Ring Two"],
+      "correctAnswer": "Saw IV",
+      "explanation": "'Eternal Rest' is on the Saw IV soundtrack (2007).",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "songs-sunny-disposition-brass",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "What gives 'Sunny Disposition' its distinctive sound?",
+      "answers": ["A children's choir", "A brass section", "A sitar", "A string quartet only"],
+      "correctAnswer": "A brass section",
+      "explanation": "'Sunny Disposition' features brass, with extra horns by Angelo Moore and Walter Kibby.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "songs-magic-video",
+      "category": "songs",
+      "difficulty": "medium",
+      "question": "What kind of video accompanied the 2025 single 'Magic'?",
+      "answers": [
+        "A stop-motion video",
+        "A black-and-white live video",
+        "A claymation video",
+        "A VR 360-degree video"
+      ],
+      "correctAnswer": "A VR 360-degree video",
+      "explanation": "'Magic' came with a VR 360 video set in the Black Ops interrogation room, built in Unreal Engine.",
+      "source": "Blabbermouth: Avenged Sevenfold releases new song 'Magic' (2025) — https://blabbermouth.net/news/avenged-sevenfold-releases-new-song-magic-as-part-of-call-of-duty-black-ops-7-season-1"
+    },
+    {
+      "slug": "songs-bat-country-character",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "In Fear and Loathing in Las Vegas, which character says the line that gave 'Bat Country' its title?",
+      "answers": ["Dr. Gonzo", "Raoul Duke", "Lucy", "Lacerda"],
+      "correctAnswer": "Raoul Duke",
+      "explanation": "Raoul Duke, Thompson's alter ego, says it while hallucinating bats on the way to Las Vegas.",
+      "source": "Wikipedia: Bat Country — https://en.wikipedia.org/wiki/Bat_Country"
+    },
+    {
+      "slug": "songs-bat-country-cert",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which RIAA certification does 'Bat Country' hold?",
+      "answers": ["Gold", "Platinum", "Diamond", "None"],
+      "correctAnswer": "Platinum",
+      "explanation": "'Bat Country' is certified Platinum (1,000,000 units) in the US.",
+      "source": "Wikipedia: Bat Country — https://en.wikipedia.org/wiki/Bat_Country"
+    },
+    {
+      "slug": "songs-so-far-away-inlays",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "In the 'So Far Away' video, what do the fretboard inlays on Synyster Gates' guitar spell?",
+      "answers": ["SYN", "A7X", "RIP", "REV"],
+      "correctAnswer": "REV",
+      "explanation": "Instead of his usual 'SYN' inlays, the custom Schecter in the video reads 'REV'.",
+      "source": "Wikipedia: So Far Away — https://en.wikipedia.org/wiki/So_Far_Away_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-fiction-title",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "What was the original working title of 'Fiction'?",
+      "answers": ["Death", "Goodbye", "The Last Song", "Afterlife"],
+      "correctAnswer": "Death",
+      "explanation": "M. Shadows said the song was originally titled 'Death'; 'Fiction' was a nickname The Rev gave himself.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "songs-alpoh-demo",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "What was the demo of 'A Little Piece of Heaven' called?",
+      "answers": ["Bloody Valentine", "Halloween Song", "Big Bear", "Wedding Bells"],
+      "correctAnswer": "Big Bear",
+      "explanation": "The demo was titled 'Big Bear' and was originally meant for a Halloween EP.",
+      "source": "Wikipedia: A Little Piece of Heaven — https://en.wikipedia.org/wiki/A_Little_Piece_of_Heaven_(song)"
+    },
+    {
+      "slug": "songs-march-mania",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which song won the band's 'March Mania' fan vote in 2016?",
+      "answers": ["A Little Piece of Heaven", "Bat Country", "Afterlife", "Unholy Confessions"],
+      "correctAnswer": "A Little Piece of Heaven",
+      "explanation": "Fans voted 'A Little Piece of Heaven' the winner of the March 2016 tournament.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "songs-rose-bowl",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which marching band played 'Almost Easy' at the 2009 Rose Bowl halftime show?",
+      "answers": [
+        "The Ohio State Marching Band",
+        "The USC Trojans Marching Band",
+        "The Penn State Blue Band",
+        "The Stanford Band"
+      ],
+      "correctAnswer": "The USC Trojans Marching Band",
+      "explanation": "The USC Trojans Marching Band performed it during the 2009 Rose Bowl.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-valary-debut",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Valary DiBenedetto (later Sanders) adds screams to which song on the debut album?",
+      "answers": [
+        "Warmness on the Soul",
+        "To End the Rapture",
+        "Darkness Surrounding",
+        "The Art of Subconscious Illusion"
+      ],
+      "correctAnswer": "The Art of Subconscious Illusion",
+      "explanation": "She performs additional screams on 'The Art of Subconscious Illusion'.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "songs-unbound-least-fav",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which song has M. Shadows called his least favourite Avenged Sevenfold song?",
+      "answers": ["Gunslinger", "Lost", "Unbound (The Wild Ride)", "Brompton Cocktail"],
+      "correctAnswer": "Unbound (The Wild Ride)",
+      "explanation": "'Unbound (The Wild Ride)', which ends with a children's choir, is his least favourite.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "songs-coe-longest",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "What is the longest song on City of Evil?",
+      "answers": ["M.I.A.", "Strength of the World", "The Wicked End", "Sidewinder"],
+      "correctAnswer": "Strength of the World",
+      "explanation": "'Strength of the World' runs 9:14.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "songs-shepherd-of-fire",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "'Shepherd of Fire' was the theme of which Call of Duty: Black Ops II Zombies map?",
+      "answers": ["Origins", "Mob of the Dead", "Buried", "Die Rise"],
+      "correctAnswer": "Origins",
+      "explanation": "It was revealed on August 8, 2013 as the theme for the 'Origins' map.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "songs-not-ready-to-die",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "'Not Ready to Die' first appeared as an easter egg on which Black Ops Zombies map?",
+      "answers": ["Kino der Toten", "Call of the Dead", "Five", "Moon"],
+      "correctAnswer": "Call of the Dead",
+      "explanation": "It was made for Call of Duty: Black Ops (2010) and hidden in the 'Call of the Dead' map.",
+      "source": "Wikipedia: Not Ready to Die — https://en.wikipedia.org/wiki/Not_Ready_to_Die"
+    },
+    {
+      "slug": "songs-nightmare-portnoy-video",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Why doesn't Mike Portnoy appear playing drums in the 'Nightmare' video?",
+      "answers": [
+        "He was on tour with Dream Theater",
+        "He was injured",
+        "He wanted the video to be all about Avenged Sevenfold",
+        "The label wouldn't allow it"
+      ],
+      "correctAnswer": "He wanted the video to be all about Avenged Sevenfold",
+      "explanation": "Portnoy decided this himself; he felt it would be wrong to put himself in the video.",
+      "source": "Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-nightmare-hot100",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "'Nightmare' is the band's highest-charting US song. Where did it peak on the Billboard Hot 100?",
+      "answers": ["No. 5", "No. 23", "No. 51", "No. 98"],
+      "correctAnswer": "No. 51",
+      "explanation": "It debuted and peaked at No. 51.",
+      "source": "Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-nightmare-cert",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "What is the RIAA certification of the song 'Nightmare'?",
+      "answers": ["Gold", "Platinum", "Diamond", "2x Platinum"],
+      "correctAnswer": "2x Platinum",
+      "explanation": "'Nightmare' is certified 2x Platinum in the US.",
+      "source": "Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-chapter-four-games",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "'Chapter Four' helped the band's exposure by appearing in which games?",
+      "answers": [
+        "Guitar Hero and Rock Band",
+        "Tony Hawk's Underground and SSX 3",
+        "FIFA 04 and Need for Speed Underground",
+        "Madden NFL 04 and NHL 04"
+      ],
+      "correctAnswer": "Madden NFL 04 and NHL 04",
+      "explanation": "It was in NASCAR Thunder 2004, Madden NFL 04 and NHL 04, which helped them sign with Warner.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "songs-remenissions-flamenco",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which unusual guitar style appears in the chorus of 'Remenissions'?",
+      "answers": ["Flamenco guitar", "Slide guitar", "Banjo picking", "Surf guitar"],
+      "correctAnswer": "Flamenco guitar",
+      "explanation": "The chorus of 'Remenissions' incorporates flamenco guitar.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "songs-httk-weeks-number-one",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "How many weeks did 'Hail to the King' spend at No. 1 on Billboard's Mainstream Rock chart?",
+      "answers": ["1", "4", "11", "20"],
+      "correctAnswer": "11",
+      "explanation": "The title track spent 11 weeks at the top of the Mainstream Rock chart.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "songs-simulation-time",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "The verses of 'Simulation' from The Stage are in which time signature?",
+      "answers": ["4/4", "3/4", "15/8", "7/8"],
+      "correctAnswer": "15/8",
+      "explanation": "The verses of 'Simulation' are in 15/8.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "songs-nobody-video",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "What kind of music video did 'Nobody' get?",
+      "answers": [
+        "A one-take live video",
+        "A video game cutscene",
+        "A lyric video only",
+        "A stop-motion video"
+      ],
+      "correctAnswer": "A stop-motion video",
+      "explanation": "The 'Nobody' video is stop-motion, directed by Chris Hopewell.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "songs-libad-title-track",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Who is solely credited for 'Life Is But a Dream...', the album's closing track?",
+      "answers": ["M. Shadows", "The Rev", "Synyster Gates", "Brooks Wackerman"],
+      "correctAnswer": "Synyster Gates",
+      "explanation": "The title track is credited to Brian Haner (Synyster Gates) alone.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "songs-wayne-isham",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "Which director made the music videos for both 'Seize the Day' and 'Nightmare'?",
+      "answers": ["Wayne Isham", "Marc Klasfeld", "P.R. Brown", "Chris Hopewell"],
+      "correctAnswer": "Wayne Isham",
+      "explanation": "Wayne Isham directed 'Seize the Day' (2006) and 'Nightmare' (2010).",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil | Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "songs-to-end-the-rapture",
+      "category": "songs",
+      "difficulty": "hard",
+      "question": "How did 'To End the Rapture' change on the 2002 re-release of the debut?",
+      "answers": [
+        "The piano version was replaced by a heavy metal version",
+        "It was cut from the album",
+        "It got new lyrics",
+        "It was re-sung by The Rev"
+      ],
+      "correctAnswer": "The piano version was replaced by a heavy metal version",
+      "explanation": "The original piano version was swapped for a heavy metal version featuring Synyster Gates.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-debut-title",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "What is the title of Avenged Sevenfold's debut album?",
+      "answers": [
+        "Waking the Fallen",
+        "Sounding the Seventh Trumpet",
+        "City of Evil",
+        "Warmness on the Soul"
+      ],
+      "correctAnswer": "Sounding the Seventh Trumpet",
+      "explanation": "Sounding the Seventh Trumpet was released on July 24, 2001.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-stst-title",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "The title Sounding the Seventh Trumpet comes from which book of the Bible?",
+      "answers": ["Genesis", "Revelation", "Exodus", "Psalms"],
+      "correctAnswer": "Revelation",
+      "explanation": "It refers to Revelation 11, where the seventh trumpet heralds the end of the world.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-coe-no-screams",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Which vocal style is completely absent from City of Evil?",
+      "answers": ["Screamed vocals", "Clean singing", "Backing vocals", "Gang vocals"],
+      "correctAnswer": "Screamed vocals",
+      "explanation": "City of Evil dropped the band's metalcore screaming for a classic heavy metal sound.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "albums-self-last-rev",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Which was the last album The Rev fully completed with the band?",
+      "answers": ["City of Evil", "Nightmare", "Avenged Sevenfold (2007)", "Hail to the King"],
+      "correctAnswer": "Avenged Sevenfold (2007)",
+      "explanation": "The self-titled album was the last studio album completed with The Rev before his death in 2009.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "albums-stage-concept",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "The Stage is a concept album mainly about what?",
+      "answers": ["The Wild West", "Ancient Rome", "Zombies", "Artificial intelligence"],
+      "correctAnswer": "Artificial intelligence",
+      "explanation": "It's the band's first concept album, about artificial intelligence and society's self-destruction.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-first-concept",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Which album is officially Avenged Sevenfold's first concept album?",
+      "answers": ["The Stage", "Nightmare", "City of Evil", "Life Is But a Dream..."],
+      "correctAnswer": "The Stage",
+      "explanation": "The Stage (2016) is their first concept album; a concept for Nightmare was dropped after The Rev's death.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-stage-first-brooks",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Which album was Brooks Wackerman's first with the band?",
+      "answers": ["The Stage", "Hail to the King", "Nightmare", "Life Is But a Dream..."],
+      "correctAnswer": "The Stage",
+      "explanation": "Wackerman's first full-length with A7X was The Stage (October 2016).",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "albums-exist-narrator",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Who delivers the spoken-word section on 'Exist', the closer of The Stage?",
+      "answers": ["Morgan Freeman", "Elon Musk", "Bill Nye", "Neil deGrasse Tyson"],
+      "correctAnswer": "Neil deGrasse Tyson",
+      "explanation": "Neil deGrasse Tyson wrote and performed his spoken-word part for the album.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-stage-pink-floyd",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "Which Pink Floyd song did the band cover for The Stage deluxe edition?",
+      "answers": ["Wish You Were Here", "Comfortably Numb", "Money", "Time"],
+      "correctAnswer": "Wish You Were Here",
+      "explanation": "'Wish You Were Here' was released as a single on October 6, 2017.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-studio-album-count",
+      "category": "albums",
+      "difficulty": "easy",
+      "question": "How many studio albums has Avenged Sevenfold released, up to Life Is But a Dream...?",
+      "answers": ["Six", "Seven", "Ten", "Eight"],
+      "correctAnswer": "Eight",
+      "explanation": "Life Is But a Dream... (2023) is the band's eighth studio album.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-stst-budget",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Roughly what budget was Sounding the Seventh Trumpet recorded on?",
+      "answers": ["$2,000", "$20,000", "$200,000", "$500"],
+      "correctAnswer": "$2,000",
+      "explanation": "The debut was recorded in eight days in November 2000 on a budget of only $2,000.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-wtf-producer",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Who produced Waking the Fallen and City of Evil?",
+      "answers": ["Mike Elizondo", "Joe Barresi", "Andrew 'Mudrock' Murdock", "Rick Rubin"],
+      "correctAnswer": "Andrew 'Mudrock' Murdock",
+      "explanation": "Mudrock (Andrew Murdock) produced Waking the Fallen and co-produced City of Evil.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "albums-wtf-first-with",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Waking the Fallen is the first album with which two long-time members?",
+      "answers": [
+        "Zacky Vengeance and The Rev",
+        "Synyster Gates and Johnny Christ",
+        "Brooks Wackerman and Arin Ilejay",
+        "M. Shadows and Zacky Vengeance"
+      ],
+      "correctAnswer": "Synyster Gates and Johnny Christ",
+      "explanation": "It was the first full-length with lead guitarist Synyster Gates and bassist Johnny Christ.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "albums-wtf-resurrected",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "What was the 10th-anniversary reissue of Waking the Fallen called?",
+      "answers": [
+        "Waking the Fallen: Reborn",
+        "Waking the Fallen: Redux",
+        "Waking the Fallen: Resurrected",
+        "Waking the Fallen: Awakened"
+      ],
+      "correctAnswer": "Waking the Fallen: Resurrected",
+      "explanation": "Waking the Fallen: Resurrected (2014) added demos, live recordings and a DVD.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "albums-coe-title-origin",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "The title City of Evil comes from a lyric in which song?",
+      "answers": ["Bat Country", "Blinded in Chains", "Beast and the Harlot", "M.I.A."],
+      "correctAnswer": "Beast and the Harlot",
+      "explanation": "The phrase is taken from a line in 'Beast and the Harlot'.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "albums-coe-vocal-coach",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which vocal coach worked with M. Shadows before City of Evil?",
+      "answers": ["Melissa Cross", "Ron Anderson", "Brett Manning", "Seth Riggs"],
+      "correctAnswer": "Ron Anderson",
+      "explanation": "Ron Anderson, who also coached Axl Rose and Chris Cornell, helped him develop a raspier tone.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "albums-best-seller",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which album is the band's best-selling, with around 2.5 million copies worldwide (as of 2020)?",
+      "answers": ["Nightmare", "Avenged Sevenfold", "Hail to the King", "City of Evil"],
+      "correctAnswer": "City of Evil",
+      "explanation": "City of Evil sold over 1.5 million in the US and about 2.5 million worldwide.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "albums-self-produced",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which album was the first to be produced entirely by the band themselves?",
+      "answers": ["Avenged Sevenfold (2007)", "City of Evil", "Nightmare", "Hail to the King"],
+      "correctAnswer": "Avenged Sevenfold (2007)",
+      "explanation": "The 2007 self-titled album was the band's first solely self-produced studio album.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "albums-elizondo",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which producer worked on both Nightmare and Hail to the King?",
+      "answers": ["Joe Barresi", "Andrew Murdock", "Rick Rubin", "Mike Elizondo"],
+      "correctAnswer": "Mike Elizondo",
+      "explanation": "Mike Elizondo produced both albums.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-barresi",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Who co-produced The Stage and Life Is But a Dream... with the band?",
+      "answers": ["Mike Elizondo", "Andrew Murdock", "Joe Barresi", "Bob Rock"],
+      "correctAnswer": "Joe Barresi",
+      "explanation": "Both albums were produced by the band with Joe Barresi.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-nightmare-cover",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which letters are emphasised on the tombstone on Nightmare's cover?",
+      "answers": [
+        "A7X, in 'AVENGED'",
+        "REV, in 'FOREVER'",
+        "SYN, in 'SYNDROME'",
+        "END, in 'THE END'"
+      ],
+      "correctAnswer": "REV, in 'FOREVER'",
+      "explanation": "The tombstone reads FOREVER with the letters REV emphasised, a tribute to The Rev.",
+      "source": "Wikipedia: Nightmare (album) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-httk-influences",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "M. Shadows said Hail to the King went back to the sound of which bands?",
+      "answers": [
+        "Nirvana and Pearl Jam",
+        "Slipknot and Korn",
+        "Black Sabbath and Led Zeppelin",
+        "The Beatles and Queen"
+      ],
+      "correctAnswer": "Black Sabbath and Led Zeppelin",
+      "explanation": "He described a return to blues-based riffs inspired by Black Sabbath and Led Zeppelin.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-httk-no-rev",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Hail to the King was the first album with no contributions from whom?",
+      "answers": ["Synyster Gates", "Johnny Christ", "Zacky Vengeance", "The Rev"],
+      "correctAnswer": "The Rev",
+      "explanation": "It's the first Avenged Sevenfold album without any musical contributions from The Rev.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-stage-beach-boys",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which Beach Boys song did Avenged Sevenfold cover in 2017?",
+      "answers": ["Good Vibrations", "Wouldn't It Be Nice", "God Only Knows", "Surfin' U.S.A."],
+      "correctAnswer": "God Only Knows",
+      "explanation": "'God Only Knows' is one of the covers on The Stage deluxe edition.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-libad-camus",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Life Is But a Dream... was inspired by the philosophy of which writer?",
+      "answers": ["Friedrich Nietzsche", "Carl Sagan", "Albert Camus", "Hunter S. Thompson"],
+      "correctAnswer": "Albert Camus",
+      "explanation": "The lyrics draw on Camus, with existentialism and absurdism as major themes.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-libad-cover",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which artist made the cover art for Life Is But a Dream...?",
+      "answers": ["Micah Montague", "Wes Lang", "Shepard Fairey", "Banksy"],
+      "correctAnswer": "Wes Lang",
+      "explanation": "Wes Lang designed the cover and led the album's art direction.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-libad-rev",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which former member is credited as co-writer on two songs from Life Is But a Dream...?",
+      "answers": ["The Rev", "Justin Sane", "Matt Wendt", "Arin Ilejay"],
+      "correctAnswer": "The Rev",
+      "explanation": "James Sullivan is credited on 'Mattel' and 'Beautiful Morning', his first contributions since Nightmare.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-diamonds-content",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "What is Diamonds in the Rough (2008) mostly made of?",
+      "answers": [
+        "Live recordings from Long Beach",
+        "Acoustic re-recordings of hits",
+        "Demos from the first album",
+        "B-sides from the self-titled sessions, plus covers"
+      ],
+      "correctAnswer": "B-sides from the self-titled sessions, plus covers",
+      "explanation": "The CD collects B-sides recorded during the 2007 album sessions, plus covers and unheard material.",
+      "source": "Wikipedia: Live in the LBC & Diamonds in the Rough — https://en.wikipedia.org/wiki/Live_in_the_LBC_%26_Diamonds_in_the_Rough"
+    },
+    {
+      "slug": "albums-diamonds-maiden",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "Which Iron Maiden song did Avenged Sevenfold cover on Diamonds in the Rough?",
+      "answers": ["The Trooper", "Fear of the Dark", "Run to the Hills", "Flash of the Blade"],
+      "correctAnswer": "Flash of the Blade",
+      "explanation": "Their cover of 'Flash of the Blade' features The Rev on vocals.",
+      "source": "Wikipedia: Live in the LBC & Diamonds in the Rough — https://en.wikipedia.org/wiki/Live_in_the_LBC_%26_Diamonds_in_the_Rough"
+    },
+    {
+      "slug": "albums-black-reign-concept",
+      "category": "albums",
+      "difficulty": "medium",
+      "question": "What ties together the four songs on the 2018 EP Black Reign?",
+      "answers": [
+        "They're all covers",
+        "They were all made for Call of Duty: Black Ops games",
+        "They're all acoustic",
+        "They were all written by The Rev"
+      ],
+      "correctAnswer": "They were all made for Call of Duty: Black Ops games",
+      "explanation": "Black Reign compiles the band's original songs for the Call of Duty: Black Ops series.",
+      "source": "Wikipedia: Black Reign (EP) — https://en.wikipedia.org/wiki/Black_Reign_(EP)"
+    },
+    {
+      "slug": "albums-stst-days",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "How long did it take to record Sounding the Seventh Trumpet?",
+      "answers": ["Two days", "Eight days", "Three weeks", "Six months"],
+      "correctAnswer": "Eight days",
+      "explanation": "It was recorded in eight days in November 2000 at Westbeach Recorders in Hollywood.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-stst-first-week",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "How many copies did Sounding the Seventh Trumpet sell in its first week?",
+      "answers": ["About 3,000", "About 30,000", "About 300", "About 30"],
+      "correctAnswer": "About 300",
+      "explanation": "It sold 300 copies in week one; by 2010 it had sold around 370,000 worldwide.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "albums-wtf-click-track",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "What did the band use for the first time on Waking the Fallen, to The Rev's annoyance?",
+      "answers": ["An orchestra", "A drum machine", "A vocal coach", "A click track"],
+      "correctAnswer": "A click track",
+      "explanation": "M. Shadows recalled that recording to a click track for the first time upset The Rev.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "albums-wtf-resurrected-chart",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Where did Waking the Fallen: Resurrected peak on the Billboard 200 in 2014?",
+      "answers": ["No. 1", "No. 10", "No. 30", "No. 54"],
+      "correctAnswer": "No. 10",
+      "explanation": "The 2014 reissue charted at No. 10 on the Billboard 200.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "albums-coe-chart",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Where did City of Evil debut on the Billboard 200?",
+      "answers": ["No. 1", "No. 30", "No. 4", "No. 13"],
+      "correctAnswer": "No. 30",
+      "explanation": "It debuted at No. 30, selling over 30,000 copies in its first week.",
+      "source": "Wikipedia: City of Evil — https://en.wikipedia.org/wiki/City_of_Evil"
+    },
+    {
+      "slug": "albums-self-chart",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Where did the self-titled album debut on the Billboard 200 in 2007?",
+      "answers": ["No. 4", "No. 1", "No. 13", "No. 30"],
+      "correctAnswer": "No. 4",
+      "explanation": "It debuted at No. 4 with over 90,000 copies sold in its first week.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "albums-nightmare-rev-share",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "According to the band, roughly how much of Nightmare did The Rev write?",
+      "answers": ["Over 60%", "About 10%", "About 25%", "None of it"],
+      "correctAnswer": "Over 60%",
+      "explanation": "Every song has writing from The Rev, and the band said he wrote over 60% of the album.",
+      "source": "Wikipedia: Nightmare (album) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-httk-first-week",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "How many copies did Hail to the King sell in its first US week?",
+      "answers": ["159,000", "59,000", "90,000", "250,000"],
+      "correctAnswer": "159,000",
+      "explanation": "It topped the Billboard 200 with 159,000 first-week sales.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "albums-stage-inspiration",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Whose writings inspired the lyrics on The Stage?",
+      "answers": [
+        "Stephen King and H.P. Lovecraft",
+        "Albert Camus and Jean-Paul Sartre",
+        "Isaac Asimov and Philip K. Dick",
+        "Carl Sagan and Elon Musk"
+      ],
+      "correctAnswer": "Carl Sagan and Elon Musk",
+      "explanation": "The lyrical inspiration came from Carl Sagan and Elon Musk.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-stage-mr-bungle",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which Mr. Bungle song did the band cover for The Stage deluxe edition?",
+      "answers": [
+        "Retrovertigo",
+        "Quote Unquote",
+        "Squeeze Me Macaroni",
+        "Desert Search for Techno Allah"
+      ],
+      "correctAnswer": "Retrovertigo",
+      "explanation": "'Retrovertigo' came out on June 30, 2017.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-stage-stones",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which Rolling Stones song is on The Stage deluxe edition?",
+      "answers": ["As Tears Go By", "Paint It Black", "Angie", "Wild Horses"],
+      "correctAnswer": "As Tears Go By",
+      "explanation": "'As Tears Go By' was released on September 8, 2017.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-dose-game",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "The deluxe-edition original 'Dose' was tied to an easter egg in which mobile game?",
+      "answers": ["Dungeon Hunter 5", "Clash of Clans", "Infinity Blade", "Angry Birds"],
+      "correctAnswer": "Dungeon Hunter 5",
+      "explanation": "'Dose' (July 2017) was linked to a Dungeon Hunter 5 easter egg.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "albums-libad-stranger",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which Albert Camus novel especially influenced the song 'Nobody'?",
+      "answers": ["The Plague", "The Fall", "The Stranger", "The First Man"],
+      "correctAnswer": "The Stranger",
+      "explanation": "Camus's 1942 novel The Stranger was especially influential on 'Nobody'.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-libad-orchestra",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which orchestra recorded with the band for Life Is But a Dream...?",
+      "answers": [
+        "The London Symphony Orchestra",
+        "The San Bernardino Symphony",
+        "The Los Angeles Philharmonic",
+        "The Prague Philharmonic"
+      ],
+      "correctAnswer": "The San Bernardino Symphony",
+      "explanation": "The 78-piece San Bernardino Symphony recorded at the Sony Scoring Stage in Culver City.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-libad-chart",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Where did Life Is But a Dream... peak on the Billboard 200?",
+      "answers": ["No. 1", "No. 4", "No. 13", "No. 30"],
+      "correctAnswer": "No. 13",
+      "explanation": "It peaked at No. 13, the band's lowest since City of Evil.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-libad-metacritic",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which Metacritic score did Life Is But a Dream... receive, indicating 'universal acclaim'?",
+      "answers": ["56", "70", "74", "87"],
+      "correctAnswer": "87",
+      "explanation": "It scored 87 based on four reviews; The Stage got 74 and the self-titled album 56.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "albums-black-reign-new",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "Which song on Black Reign was new, made for Call of Duty: Black Ops 4?",
+      "answers": ["Carry On", "Not Ready to Die", "Mad Hatter", "Jade Helm"],
+      "correctAnswer": "Mad Hatter",
+      "explanation": "'Mad Hatter' was released in September 2018 for Black Ops 4.",
+      "source": "Wikipedia: Black Reign (EP) — https://en.wikipedia.org/wiki/Black_Reign_(EP)"
+    },
+    {
+      "slug": "albums-jade-helm",
+      "category": "albums",
+      "difficulty": "hard",
+      "question": "What makes 'Jade Helm' different from the other songs on Black Reign?",
+      "answers": [
+        "It's a live recording",
+        "It's sung by Zacky Vengeance",
+        "It's an instrumental",
+        "It's a cover"
+      ],
+      "correctAnswer": "It's an instrumental",
+      "explanation": "'Jade Helm' is an instrumental from Black Ops III, previously only available in-game.",
+      "source": "Wikipedia: Black Reign (EP) — https://en.wikipedia.org/wiki/Black_Reign_(EP)"
+    },
+    {
+      "slug": "members-shadows-real-name",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "What is M. Shadows' real name?",
+      "answers": ["Matthew Baker", "Brian Haner", "Matthew Sanders", "James Sullivan"],
+      "correctAnswer": "Matthew Sanders",
+      "explanation": "M. Shadows was born Matthew Charles Sanders on July 31, 1981.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "members-syn-instrument",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Which instrument does Synyster Gates play in Avenged Sevenfold?",
+      "answers": ["Rhythm guitar", "Lead guitar", "Bass", "Drums"],
+      "correctAnswer": "Lead guitar",
+      "explanation": "Synyster Gates (Syn) is the band's lead guitarist; he joined in early 2001.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-zacky-instrument",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Which member is the band's rhythm guitarist?",
+      "answers": ["Synyster Gates", "Johnny Christ", "Zacky Vengeance", "M. Shadows"],
+      "correctAnswer": "Zacky Vengeance",
+      "explanation": "Zacky Vengeance is a founding member and plays rhythm guitar.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-johnny-instrument",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Who plays bass in Avenged Sevenfold?",
+      "answers": ["Johnny Christ", "Zacky Vengeance", "Brooks Wackerman", "Synyster Gates"],
+      "correctAnswer": "Johnny Christ",
+      "explanation": "Johnny Christ has been the band's bassist since 2002.",
+      "source": "Wikipedia: Johnny Christ — https://en.wikipedia.org/wiki/Johnny_Christ"
+    },
+    {
+      "slug": "members-current-drummer",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Who has been Avenged Sevenfold's drummer since 2015?",
+      "answers": ["Arin Ilejay", "Mike Portnoy", "Jason Freese", "Brooks Wackerman"],
+      "correctAnswer": "Brooks Wackerman",
+      "explanation": "Brooks Wackerman was announced as the new drummer on November 4, 2015.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-rev-real-name",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "What was the real name of founding drummer The Rev?",
+      "answers": ["Jonathan Seward", "Zachary Baker", "Matt Wendt", "James 'Jimmy' Sullivan"],
+      "correctAnswer": "James 'Jimmy' Sullivan",
+      "explanation": "The Rev was born James Owen Sullivan on February 9, 1981.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-rev-year-died",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "In which year did The Rev pass away?",
+      "answers": ["2009", "2007", "2010", "2011"],
+      "correctAnswer": "2009",
+      "explanation": "The Rev died on December 28, 2009, at the age of 28.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-portnoy-nightmare",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Which drummer played on Nightmare (2010) after The Rev's death?",
+      "answers": ["Mike Portnoy", "Arin Ilejay", "Brooks Wackerman", "Lars Ulrich"],
+      "correctAnswer": "Mike Portnoy",
+      "explanation": "Dream Theater's Mike Portnoy recorded the drum parts The Rev hadn't finished and toured with the band through 2010.",
+      "source": "Wikipedia: Nightmare (album) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "members-portnoy-band",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Mike Portnoy, who drummed on Nightmare, is best known from which band?",
+      "answers": ["Bad Religion", "Pantera", "Dream Theater", "Slayer"],
+      "correctAnswer": "Dream Theater",
+      "explanation": "Portnoy was Dream Theater's drummer when he stepped in for the Nightmare sessions.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-no-stage-name",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Which current member doesn't use a stage name?",
+      "answers": ["Johnny Christ", "Zacky Vengeance", "Brooks Wackerman", "Synyster Gates"],
+      "correctAnswer": "Brooks Wackerman",
+      "explanation": "Unlike the rest of the band, Brooks Wackerman performs under his own name.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-lead-vocalist",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Who is Avenged Sevenfold's lead vocalist?",
+      "answers": ["M. Shadows", "Synyster Gates", "Zacky Vengeance", "Johnny Christ"],
+      "correctAnswer": "M. Shadows",
+      "explanation": "M. Shadows (Matt Sanders) has been the lead vocalist since the band formed in 1999.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "members-syn-nickname",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Which member is often simply called 'Syn'?",
+      "answers": ["Zacky Vengeance", "Synyster Gates", "M. Shadows", "Johnny Christ"],
+      "correctAnswer": "Synyster Gates",
+      "explanation": "Brian Haner Jr. is known as Synyster Gates, or simply Syn.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-rev-piano",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "Besides drums, which instrument did The Rev play for the band?",
+      "answers": ["Saxophone", "Violin", "Piano", "Harmonica"],
+      "correctAnswer": "Piano",
+      "explanation": "The Rev was the band's drummer, pianist, backing vocalist and occasional co-lead vocalist.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-line-up-size",
+      "category": "members",
+      "difficulty": "easy",
+      "question": "How many members are in Avenged Sevenfold's current line-up?",
+      "answers": ["Three", "Four", "Six", "Five"],
+      "correctAnswer": "Five",
+      "explanation": "M. Shadows, Synyster Gates, Zacky Vengeance, Johnny Christ and Brooks Wackerman.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-rev-stage-name",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "'The Rev' is short for which longer stage name?",
+      "answers": [
+        "The Reverend Bartholomew Pain",
+        "The Reverend Tholomew Plague",
+        "The Revelation",
+        "The Revenant Knight"
+      ],
+      "correctAnswer": "The Reverend Tholomew Plague",
+      "explanation": "Jimmy Sullivan first went by The Reverend Tholomew Plague, later shortened to The Rev.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-syn-real-name",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "What is Synyster Gates' birth name?",
+      "answers": [
+        "Brian James Baker",
+        "Brian Elwin Haner Jr.",
+        "Matthew Charles Sanders",
+        "Jonathan Lewis Seward"
+      ],
+      "correctAnswer": "Brian Elwin Haner Jr.",
+      "explanation": "Synyster Gates was born Brian Elwin Haner Jr. on July 7, 1981, in Long Beach, California.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-johnny-real-name",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "What is Johnny Christ's birth name?",
+      "answers": [
+        "Jonathan James Baker",
+        "Jonathan Lewis Seward",
+        "John Owen Sullivan",
+        "Jonathan Elwin Haner"
+      ],
+      "correctAnswer": "Jonathan Lewis Seward",
+      "explanation": "Johnny Christ was born Jonathan Lewis Seward on November 18, 1984, in Huntington Beach.",
+      "source": "Wikipedia: Johnny Christ — https://en.wikipedia.org/wiki/Johnny_Christ"
+    },
+    {
+      "slug": "members-zacky-real-name",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "What is Zacky Vengeance's birth name?",
+      "answers": [
+        "Zachary Lewis Seward",
+        "Zachary Charles Sanders",
+        "Zachary James Baker",
+        "Zachary Owen Wendt"
+      ],
+      "correctAnswer": "Zachary James Baker",
+      "explanation": "Zacky Vengeance was born Zachary James Baker on December 11, 1981.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-shadows-m",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Why is M. Shadows' first name shortened to just 'M.'?",
+      "answers": [
+        "It stands for 'Metal'",
+        "He didn't like how 'Matthew' sounded in the stage name",
+        "It's the initial of his middle name",
+        "It stands for 'Mister'"
+      ],
+      "correctAnswer": "He didn't like how 'Matthew' sounded in the stage name",
+      "explanation": "The 'M' replaces Matthew, which he didn't want in his stage name because of the way it sounded.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "members-shadows-syn-related",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "How are M. Shadows and Synyster Gates related?",
+      "answers": [
+        "They're cousins",
+        "They're half-brothers",
+        "They aren't related",
+        "They're brothers-in-law"
+      ],
+      "correctAnswer": "They're brothers-in-law",
+      "explanation": "They married twin sisters: Shadows married Valary DiBenedetto and Gates married Michelle DiBenedetto.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-papa-gates",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Synyster Gates' father, who plays guitar on several Avenged Sevenfold songs, is nicknamed what?",
+      "answers": ["Old Man Syn", "Big Gates", "Papa Gates", "Daddy Syn"],
+      "correctAnswer": "Papa Gates",
+      "explanation": "Brian Haner Sr. goes by 'Papa Gates' and has done session work for the band.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-brooks-bad-religion",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Which punk band did Brooks Wackerman drum for from 2001 to 2015?",
+      "answers": ["Suicidal Tendencies", "NOFX", "The Offspring", "Bad Religion"],
+      "correctAnswer": "Bad Religion",
+      "explanation": "Wackerman was Bad Religion's drummer from 2001 until October 2015, just before joining A7X.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-brooks-tenacious-d",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Brooks Wackerman was the main touring drummer for which comedy rock duo?",
+      "answers": ["Steel Panther", "The Lonely Island", "Tenacious D", "Flight of the Conchords"],
+      "correctAnswer": "Tenacious D",
+      "explanation": "He toured with Tenacious D from 2006 to 2015, starting with The Pick of Destiny tour.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-brooks-brothers",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Brooks Wackerman's brothers Chad and John are also known for playing which instrument?",
+      "answers": ["Bass", "Piano", "Drums", "Saxophone"],
+      "correctAnswer": "Drums",
+      "explanation": "Both of his brothers are drummers, and his father Chuck taught him drums from age five.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-arin-confide",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Before joining Avenged Sevenfold in 2011, Arin Ilejay drummed for which band?",
+      "answers": ["Atreyu", "Confide", "Bad Religion", "Bleeding Through"],
+      "correctAnswer": "Confide",
+      "explanation": "The band announced on January 20, 2011 that former Confide drummer Arin Ilejay would tour with them.",
+      "source": "Blabbermouth: Avenged Sevenfold taps former Confide drummer (2011) — https://blabbermouth.net/news/avenged-sevenfold-taps-former-confide-drummer"
+    },
+    {
+      "slug": "members-arin-only-album",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Which is the only Avenged Sevenfold studio album with Arin Ilejay on drums?",
+      "answers": ["Nightmare", "The Stage", "Life Is But a Dream...", "Hail to the King"],
+      "correctAnswer": "Hail to the King",
+      "explanation": "Ilejay played on Hail to the King (2013) and left the band in July 2015.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "members-johnny-joined",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "In which year did Johnny Christ join Avenged Sevenfold?",
+      "answers": ["1999", "2004", "2005", "2002"],
+      "correctAnswer": "2002",
+      "explanation": "Johnny Christ joined in September 2002, completing the band's best-known line-up.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-johnny-school",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "What did Johnny Christ give up to join Avenged Sevenfold?",
+      "answers": [
+        "A college scholarship",
+        "A job at a record store",
+        "High school",
+        "Another signed band"
+      ],
+      "correctAnswer": "High school",
+      "explanation": "He dropped out of high school in 2002 to replace Dameon Ash, who quit mid-tour.",
+      "source": "Wikipedia: Johnny Christ — https://en.wikipedia.org/wiki/Johnny_Christ"
+    },
+    {
+      "slug": "members-amy-sanders",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "M. Shadows' sister Amy Sanders played professionally in which league?",
+      "answers": ["The NWSL", "The LPGA Tour", "The WTA Tour", "The WNBA"],
+      "correctAnswer": "The WNBA",
+      "explanation": "His sister Amy Sanders is a former WNBA basketball player.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "members-syn-school",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Which Los Angeles music school did Synyster Gates attend?",
+      "answers": ["Musicians Institute", "Berklee College of Music", "Juilliard", "UCLA"],
+      "correctAnswer": "Musicians Institute",
+      "explanation": "He studied at the Musicians Institute, focusing on jazz and classical guitar.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-guitar-brand",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Which guitar company makes Synyster Gates' and Zacky Vengeance's signature models?",
+      "answers": ["Gibson", "Ibanez", "ESP", "Schecter"],
+      "correctAnswer": "Schecter",
+      "explanation": "Both guitarists have had Schecter signature guitars since around 2005.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "members-johnny-podcast",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "What is the name of Johnny Christ's podcast?",
+      "answers": ["Low End Theory", "Bass Talk", "Drinks with Johnny", "Johnny's Garage"],
+      "correctAnswer": "Drinks with Johnny",
+      "explanation": "Johnny Christ hosts a podcast called 'Drinks with Johnny'.",
+      "source": "Wikipedia: Johnny Christ — https://en.wikipedia.org/wiki/Johnny_Christ"
+    },
+    {
+      "slug": "members-zacky-solo-genre",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "Zacky Vengeance's 2025 solo debut 'Dark Horse' leans into which genre?",
+      "answers": ["Synthwave", "Hip hop", "Country", "Jazz"],
+      "correctAnswer": "Country",
+      "explanation": "Coverage of the single described Zacky as 'going country'.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-rev-age",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "How old was The Rev when he died?",
+      "answers": ["25", "31", "33", "28"],
+      "correctAnswer": "28",
+      "explanation": "He was found unresponsive at his Huntington Beach home on December 28, 2009, aged 28.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-shadows-cod-character",
+      "category": "members",
+      "difficulty": "medium",
+      "question": "In which game did M. Shadows become a playable character in 2019?",
+      "answers": [
+        "Call of Duty: Black Ops 4",
+        "Guitar Hero: Warriors of Rock",
+        "Fortnite",
+        "Mortal Kombat 11"
+      ],
+      "correctAnswer": "Call of Duty: Black Ops 4",
+      "explanation": "In July 2019 he was added as a playable character in Black Ops 4's Blackout mode.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "members-papa-gates-httk",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Papa Gates plays the outro guitar solo on which Hail to the King song?",
+      "answers": ["Coming Home", "Requiem", "Planets", "Acid Rain"],
+      "correctAnswer": "Coming Home",
+      "explanation": "Brian Haner Sr. plays the outro solo on 'Coming Home'.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "members-papa-gates-stage",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "On which song from The Stage does Papa Gates play the outro solo?",
+      "answers": ["Higher", "Roman Sky", "Angels", "Paradigm"],
+      "correctAnswer": "Angels",
+      "explanation": "'Angels' features an outro guitar solo by Papa Gates (Brian Haner Sr.).",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "members-brooks-thunderskin",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Who gave Brooks Wackerman the nickname 'Thunderskin'?",
+      "answers": ["Dave Grohl", "Jack Black", "M. Shadows", "Mike Portnoy"],
+      "correctAnswer": "Jack Black",
+      "explanation": "Jack Black gave him the nickname during Tenacious D's 2012 Rize of the Fenix tour.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "members-rev-suburban-legends",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Before Avenged Sevenfold, The Rev drummed in which ska band?",
+      "answers": ["Reel Big Fish", "Goldfinger", "Suburban Legends", "Less Than Jake"],
+      "correctAnswer": "Suburban Legends",
+      "explanation": "He was the drummer of the third-wave ska band Suburban Legends from 1998 to 1999.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-pinkly-smooth",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "What was the name of The Rev and Synyster Gates' avant-garde side project?",
+      "answers": ["Pinkly Smooth", "Mad Porno Action", "Society Down", "Successful Failure"],
+      "correctAnswer": "Pinkly Smooth",
+      "explanation": "Pinkly Smooth was formed in 2001, with The Rev on vocals and piano and Gates on guitar.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-pinkly-smooth-album",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "What is the title of Pinkly Smooth's only album?",
+      "answers": ["Pink Noise", "Smooth Operator", "Unfortunate Snort", "Warmness on the Soul"],
+      "correctAnswer": "Unfortunate Snort",
+      "explanation": "Pinkly Smooth released one album, Unfortunate Snort, in 2001.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-shadows-first-band",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "In which band did M. Shadows sing before Avenged Sevenfold?",
+      "answers": ["Successful Failure", "Society Down", "Suburban Legends", "Pinkly Smooth"],
+      "correctAnswer": "Successful Failure",
+      "explanation": "Sanders sang in the punk band Successful Failure, where original bassist Matt Wendt also played.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-zacky-first-band",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "What was Zacky Vengeance's first band, a crust punk group?",
+      "answers": ["MPA", "Successful Failure", "Suburban Legends", "Society Down"],
+      "correctAnswer": "Society Down",
+      "explanation": "His first band was Society Down, followed by the punk band MPA (Mad Porno Action).",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-original-bassist",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Who was the band's bassist when Avenged Sevenfold formed in 1999?",
+      "answers": ["Justin Sane", "Matt Wendt", "Dameon Ash", "Johnny Christ"],
+      "correctAnswer": "Matt Wendt",
+      "explanation": "The band was formed by Sanders, Sullivan, Baker and Matt Wendt, who later left for college.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-stst-bassist",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Who played bass on the debut album Sounding the Seventh Trumpet?",
+      "answers": ["Johnny Christ", "Matt Wendt", "Justin Sane", "Dameon Ash"],
+      "correctAnswer": "Justin Sane",
+      "explanation": "Justin Sane (Justin Meacham) is the bassist on the debut; it's the only album he appears on.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "members-dameon-ash",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Which bassist filled in for several months in 2001-2002, right before Johnny Christ joined?",
+      "answers": ["Dameon Ash", "Justin Sane", "Matt Wendt", "Johnny Christ"],
+      "correctAnswer": "Dameon Ash",
+      "explanation": "Dameon Ash stepped in after Justin Sane left in 2001; when he left in September 2002, Johnny Christ joined.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "members-johnny-name-by",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Which bandmate came up with the stage name 'Johnny Christ'?",
+      "answers": ["M. Shadows", "The Rev", "Zacky Vengeance", "Synyster Gates"],
+      "correctAnswer": "Zacky Vengeance",
+      "explanation": "Zacky Vengeance came up with Jonathan Seward's stage name.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-zacky-birthplace",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Where was Zacky Vengeance born?",
+      "answers": [
+        "Huntington Beach, California",
+        "Long Beach, California",
+        "Olympia, Washington",
+        "Portland, Oregon"
+      ],
+      "correctAnswer": "Olympia, Washington",
+      "explanation": "Baker was born in Olympia, Washington, and moved to Huntington Beach as a teenager.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-zacky-6661",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Zacky Vengeance's signature guitars carry a '6661' decal. What does it represent?",
+      "answers": [
+        "1999, the band's formation year, upside down and backwards",
+        "His birthday",
+        "The number of shows the band had played",
+        "The address of their first rehearsal space"
+      ],
+      "correctAnswer": "1999, the band's formation year, upside down and backwards",
+      "explanation": "'6661' is 1999 printed upside down and backwards.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "members-zacky-solo-name",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Under which name did Zacky Vengeance release his debut solo single 'Dark Horse' in December 2025?",
+      "answers": ["Zacky V.", "Zachary Baker", "Vengeance", "Z. Baker & the Horses"],
+      "correctAnswer": "Zachary Baker",
+      "explanation": "He released 'Dark Horse' on December 17, 2025 under his real name, Zachary Baker.",
+      "source": "Blabbermouth: Zacky Vengeance releases debut solo single 'Dark Horse' (2025) — https://blabbermouth.net/news/avenged-sevenfolds-zacky-vengeance-releases-debut-solo-single-dark-horse"
+    },
+    {
+      "slug": "members-rev-golden-gods",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Which award was The Rev given posthumously at the 2010 Revolver Golden Gods?",
+      "answers": ["Best Vocalist", "Best Drummer", "Album of the Year", "Comeback of the Year"],
+      "correctAnswer": "Best Drummer",
+      "explanation": "His family and the band accepted Best Drummer on his behalf.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-rev-double-octopus",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "The Rev's signature fill (16th notes on double bass drums and two ride cymbals at once) is nicknamed what?",
+      "answers": ["The Double Octopus", "The Rev Roll", "The Bat Blast", "The Sevenfold Shuffle"],
+      "correctAnswer": "The Double Octopus",
+      "explanation": "It's also called 'the double-ride thing' and can be heard on 'Almost Easy' and 'Critical Acclaim'.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "members-runaway-vocals",
+      "category": "members",
+      "difficulty": "hard",
+      "question": "Who sings lead vocals on the band's cover of Del Shannon's 'Runaway'?",
+      "answers": ["Synyster Gates", "Johnny Christ", "Zacky Vengeance", "Brooks Wackerman"],
+      "correctAnswer": "Zacky Vengeance",
+      "explanation": "The cover, released in August 2017 for The Stage deluxe edition, has Zacky on lead vocals.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "history-formed-year",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "In which year was Avenged Sevenfold formed?",
+      "answers": ["1997", "2001", "1999", "2003"],
+      "correctAnswer": "1999",
+      "explanation": "The band formed in 1999 in Huntington Beach, California.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-hometown",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which Californian city is Avenged Sevenfold from?",
+      "answers": ["Long Beach", "Huntington Beach", "San Diego", "Sacramento"],
+      "correctAnswer": "Huntington Beach",
+      "explanation": "The band was formed in Huntington Beach, Orange County.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-major-label-debut",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which album was the band's major-label debut?",
+      "answers": ["Waking the Fallen", "Avenged Sevenfold", "Nightmare", "City of Evil"],
+      "correctAnswer": "City of Evil",
+      "explanation": "City of Evil (2005) was their third album and first on a major label.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-vma-2006",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which award did Avenged Sevenfold win at the 2006 MTV Video Music Awards?",
+      "answers": ["Video of the Year", "Best Rock Video", "Best New Artist", "Best Group Video"],
+      "correctAnswer": "Best New Artist",
+      "explanation": "They won Best New Artist in a Video for 'Bat Country'.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-first-number-one",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which album was Avenged Sevenfold's first to debut at No. 1 on the Billboard 200?",
+      "answers": ["Nightmare", "City of Evil", "Avenged Sevenfold", "Hail to the King"],
+      "correctAnswer": "Nightmare",
+      "explanation": "Nightmare debuted at No. 1 in 2010, the band's first chart-topper.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-grammy-nomination",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which song earned Avenged Sevenfold a Grammy nomination for Best Rock Song?",
+      "answers": ["Nightmare", "Hail to the King", "The Stage", "Mattel"],
+      "correctAnswer": "The Stage",
+      "explanation": "'The Stage' was nominated for Best Rock Song at the 60th Annual Grammy Awards (2018).",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "history-2026-tour-partner",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which band co-headlined Avenged Sevenfold's 2026 North American summer tour?",
+      "answers": ["Volbeat", "Disturbed", "Bring Me the Horizon", "Good Charlotte"],
+      "correctAnswer": "Good Charlotte",
+      "explanation": "The co-headlining tour with Good Charlotte kicked off on July 25, 2026 in Ridgedale, Missouri.",
+      "source": "Loudwire: Avenged Sevenfold surprise drop STATICA EP (2026) — https://loudwire.com/avenged-sevenfold-statica-ep/"
+    },
+    {
+      "slug": "history-magic-game",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "The 2025 single 'Magic' debuted in which video game?",
+      "answers": ["Call of Duty: Black Ops 7", "Fortnite", "Halo Infinite", "Guitar Hero Live"],
+      "correctAnswer": "Call of Duty: Black Ops 7",
+      "explanation": "'Magic' arrived with Black Ops 7 Season 1 on December 5, 2025, with a VR 360 video.",
+      "source": "Blabbermouth: Avenged Sevenfold releases new song 'Magic' (2025) — https://blabbermouth.net/news/avenged-sevenfold-releases-new-song-magic-as-part-of-call-of-duty-black-ops-7-season-1"
+    },
+    {
+      "slug": "history-worldwired",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "In 2017 Avenged Sevenfold supported which band on its WorldWired stadium tour?",
+      "answers": ["Guns N' Roses", "Iron Maiden", "Foo Fighters", "Metallica"],
+      "correctAnswer": "Metallica",
+      "explanation": "They opened for Metallica on WorldWired, alongside Volbeat and Gojira.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-arin-replaced-rev",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Which drummer joined in 2011 and later became the official replacement for The Rev?",
+      "answers": ["Mike Portnoy", "Brooks Wackerman", "Travis Barker", "Arin Ilejay"],
+      "correctAnswer": "Arin Ilejay",
+      "explanation": "Arin Ilejay toured from 2011 and was confirmed as an official member in May 2013.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-cod-series",
+      "category": "history",
+      "difficulty": "easy",
+      "question": "Avenged Sevenfold have written several songs for which video game series?",
+      "answers": ["Halo", "Call of Duty: Black Ops", "Battlefield", "Grand Theft Auto"],
+      "correctAnswer": "Call of Duty: Black Ops",
+      "explanation": "Their Black Ops songs were collected on the Black Reign EP in 2018, and 'Magic' followed for Black Ops 7.",
+      "source": "Wikipedia: Black Reign (EP) — https://en.wikipedia.org/wiki/Black_Reign_(EP)"
+    },
+    {
+      "slug": "history-name-origin",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "The band name 'Avenged Sevenfold' refers to which biblical story?",
+      "answers": ["David and Goliath", "Noah's Ark", "Cain and Abel", "Jonah and the whale"],
+      "correctAnswer": "Cain and Abel",
+      "explanation": "The name comes from the story of Cain and Abel; the band says it is not a religious band.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-first-label",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Which label released the debut album Sounding the Seventh Trumpet in 2001?",
+      "answers": [
+        "Good Life Recordings",
+        "Hopeless Records",
+        "Warner Bros. Records",
+        "Capitol Records"
+      ],
+      "correctAnswer": "Good Life Recordings",
+      "explanation": "A demo sent to Good Life Recordings got them signed; the album came out on July 24, 2001.",
+      "source": "Wikipedia: Sounding the Seventh Trumpet — https://en.wikipedia.org/wiki/Sounding_the_Seventh_Trumpet"
+    },
+    {
+      "slug": "history-hopeless",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Which label released Waking the Fallen in 2003?",
+      "answers": [
+        "Good Life Recordings",
+        "Warner Bros. Records",
+        "Roadrunner Records",
+        "Hopeless Records"
+      ],
+      "correctAnswer": "Hopeless Records",
+      "explanation": "The band signed with Hopeless Records on January 18, 2002.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "history-warner-signing",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "In which year did Avenged Sevenfold sign with Warner Bros. Records?",
+      "answers": ["2001", "2005", "2007", "2003"],
+      "correctAnswer": "2003",
+      "explanation": "They signed with Warner Bros. on November 1, 2003, shortly after Waking the Fallen came out.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-first-uk-number-one",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Which album gave Avenged Sevenfold their first No. 1 on the UK Albums Chart?",
+      "answers": ["Nightmare", "Hail to the King", "The Stage", "City of Evil"],
+      "correctAnswer": "Hail to the King",
+      "explanation": "Hail to the King topped the UK chart in September 2013, a first for the band.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "history-troops-2010",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "In December 2010 the band played shows for US troops in which two countries?",
+      "answers": [
+        "Iraq and Kuwait",
+        "Germany and Italy",
+        "Japan and South Korea",
+        "Afghanistan and Qatar"
+      ],
+      "correctAnswer": "Iraq and Kuwait",
+      "explanation": "With Mike Portnoy they played three shows for soldiers in Iraq and Kuwait.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-stage-label",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "The Stage (2016) was the band's only release on which label?",
+      "answers": [
+        "Capitol Records",
+        "Warner Bros. Records",
+        "Hopeless Records",
+        "Roadrunner Records"
+      ],
+      "correctAnswer": "Capitol Records",
+      "explanation": "After a legal dispute with Warner, The Stage came out through Capitol Records.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "history-stage-surprise",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "How was The Stage released in October 2016?",
+      "answers": [
+        "After a year-long countdown",
+        "As a surprise, without advance announcement",
+        "On vinyl only, weeks before streaming",
+        "As a free download"
+      ],
+      "correctAnswer": "As a surprise, without advance announcement",
+      "explanation": "The album was surprise-released on October 28, 2016; the band cited the 'mystique of the record'.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "history-2018-cancelled",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Why did the band cancel the rest of their 2018 summer tour?",
+      "answers": [
+        "Synyster Gates broke his wrist",
+        "M. Shadows developed a blood blister on his vocal cords",
+        "Their tour bus crashed",
+        "A dispute with the promoter"
+      ],
+      "correctAnswer": "M. Shadows developed a blood blister on his vocal cords",
+      "explanation": "The remaining dates of the End of the World tour were cancelled after a blood blister formed on Shadows' throat.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-libad-gap",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "How long was the gap between The Stage and Life Is But a Dream...?",
+      "answers": ["Almost seven years", "Two years", "Four years", "Ten years"],
+      "correctAnswer": "Almost seven years",
+      "explanation": "Life Is But a Dream... arrived in June 2023, nearly seven years after The Stage; the band's longest gap.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "history-libad-label",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Life Is But a Dream... marked the band's return to which label?",
+      "answers": ["Warner", "Capitol", "Hopeless", "Good Life"],
+      "correctAnswer": "Warner",
+      "explanation": "It was their first Warner release since Hail to the King (2013).",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "history-statica-sound",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "What best describes the sound of the 2026 STATICA EP?",
+      "answers": [
+        "Acoustic folk",
+        "Old-school thrash metal",
+        "Electronic, with robotic vocals and sci-fi synths",
+        "Big band swing"
+      ],
+      "correctAnswer": "Electronic, with robotic vocals and sci-fi synths",
+      "explanation": "The EP uses robotic vocals, sci-fi synths and electronic dance beats.",
+      "source": "Blabbermouth: STATICA releases music video for 'Statica' (2026) — https://blabbermouth.net/news/avenged-sevenfolds-alter-ego-project-statica-releases-music-video-for-statica"
+    },
+    {
+      "slug": "history-kerrang-2008",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Which album won Album of the Year at the 2008 Kerrang! Awards?",
+      "answers": [
+        "City of Evil",
+        "Waking the Fallen",
+        "Avenged Sevenfold (self-titled)",
+        "Nightmare"
+      ],
+      "correctAnswer": "Avenged Sevenfold (self-titled)",
+      "explanation": "The self-titled album won Kerrang!'s Album of the Year (Best Album) in 2008.",
+      "source": "Wikipedia: Avenged Sevenfold (album) — https://en.wikipedia.org/wiki/Avenged_Sevenfold_(album)"
+    },
+    {
+      "slug": "history-download-headline",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "In 2014 the band headlined which famous UK festival?",
+      "answers": ["Glastonbury", "Reading Festival", "Download Festival", "Bloodstock"],
+      "correctAnswer": "Download Festival",
+      "explanation": "They headlined Download on June 13, 2014.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-cirque",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "For The Stage's live show, the band hired directors from which company?",
+      "answers": ["Disney Imagineering", "Pixar", "Cirque du Soleil", "Blue Man Group"],
+      "correctAnswer": "Cirque du Soleil",
+      "explanation": "The band brought in Cirque du Soleil directors for the stage show.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-ozzfest",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "Which touring festival did the band play in 2006, the same year they won their first VMA?",
+      "answers": ["Ozzfest", "Lollapalooza", "Coachella", "Rock in Rio"],
+      "correctAnswer": "Ozzfest",
+      "explanation": "They played Ozzfest in 2006, shortly before beating Rihanna and others to Best New Artist at the VMAs.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-set-me-free",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "The 2020 release 'Set Me Free' was an unreleased song from the sessions of which album?",
+      "answers": ["City of Evil", "Nightmare", "The Stage", "Hail to the King"],
+      "correctAnswer": "Hail to the King",
+      "explanation": "In January 2020 they released 'Set Me Free', an unreleased Hail to the King session song.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-arin-departure",
+      "category": "history",
+      "difficulty": "medium",
+      "question": "In which year did Avenged Sevenfold part ways with drummer Arin Ilejay?",
+      "answers": ["2015", "2012", "2013", "2017"],
+      "correctAnswer": "2015",
+      "explanation": "The band announced in July 2015 that they would move on without Ilejay.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-name-verse",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Which Bible verse inspired the band's name?",
+      "answers": ["Revelation 11:15", "Exodus 7:7", "Psalm 23:4", "Genesis 4:24"],
+      "correctAnswer": "Genesis 4:24",
+      "explanation": "The phrase comes from Genesis 4:24, part of the Cain and Abel story.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-first-show",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Where did Avenged Sevenfold play their first show, on February 11, 2000?",
+      "answers": [
+        "Walnut City Hall in Walnut, California",
+        "The House of Blues in Anaheim",
+        "The Whisky a Go Go in Hollywood",
+        "Long Beach Arena"
+      ],
+      "correctAnswer": "Walnut City Hall in Walnut, California",
+      "explanation": "Their first show was at Walnut City Hall in Walnut, California.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-first-label-country",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Good Life Recordings, the band's first label, was based in which country?",
+      "answers": ["The Netherlands", "Germany", "Belgium", "Sweden"],
+      "correctAnswer": "Belgium",
+      "explanation": "A second demo was sent to the Belgian label Good Life Recordings, which signed them.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-vma-2006-rivals",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Which of these artists did Avenged Sevenfold beat for Best New Artist at the 2006 VMAs?",
+      "answers": ["Taylor Swift", "Lady Gaga", "Katy Perry", "Rihanna"],
+      "correctAnswer": "Rihanna",
+      "explanation": "The other nominees were Rihanna, Chris Brown, Panic! at the Disco, Angels & Airwaves and James Blunt.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-nightmare-first-week",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Roughly how many units did Nightmare move in its first week in the US?",
+      "answers": ["30,000", "76,000", "163,000", "90,000"],
+      "correctAnswer": "163,000",
+      "explanation": "Nightmare debuted at No. 1 on the Billboard 200 with 163,000 units.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-warner-lawsuit",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Why did Warner Bros. sue Avenged Sevenfold in early 2016?",
+      "answers": [
+        "A song sampled another artist without permission",
+        "The band missed an album deadline",
+        "A tour was cancelled",
+        "The band tried to leave the label"
+      ],
+      "correctAnswer": "The band tried to leave the label",
+      "explanation": "Billboard reported in January 2016 that Warner sued the band for trying to leave the label.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-stage-rooftop",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Where did the band play a live-streamed show on The Stage's release day?",
+      "answers": [
+        "In front of the Hollywood Sign",
+        "On Alcatraz Island",
+        "On the roof of the Capitol Records Building",
+        "On the Las Vegas Strip"
+      ],
+      "correctAnswer": "On the roof of the Capitol Records Building",
+      "explanation": "Release-day promotion included a rooftop performance on the Capitol Records Building.",
+      "source": "Wikipedia: The Stage (album) — https://en.wikipedia.org/wiki/The_Stage_(album)"
+    },
+    {
+      "slug": "history-deathbat-projections",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "In October 2016 the Deathbat was projected onto buildings in which cities?",
+      "answers": [
+        "Tokyo, Sydney, Seoul and Rome",
+        "New York, Chicago, Miami and Denver",
+        "London, Berlin, Toronto and Paris",
+        "Oslo, Madrid, Dublin and Prague"
+      ],
+      "correctAnswer": "London, Berlin, Toronto and Paris",
+      "explanation": "The projections started in London on October 3, 2016, as a teaser for The Stage.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-voltaic-oceans",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Chris Jericho posted the Deathbat with which fake album title in 2016?",
+      "answers": ["Electric Seas", "Voltaic Oceans", "Neon Tides", "Static Waves"],
+      "correctAnswer": "Voltaic Oceans",
+      "explanation": "Jericho's post showed the date 12/9/16 and the supposed title Voltaic Oceans.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-2018-co-headliner",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Who were Avenged Sevenfold co-headlining The End of the World tour with in 2018?",
+      "answers": ["Metallica", "Volbeat", "Prophets of Rage", "Disturbed"],
+      "correctAnswer": "Prophets of Rage",
+      "explanation": "The tour with Prophets of Rage was cut short after M. Shadows' vocal injury.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-area15",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Where did the band play a surprise show in May 2023, their first concert in five years?",
+      "answers": [
+        "The Ritz in San Jose",
+        "Area15 in Las Vegas",
+        "The Wiltern in Los Angeles",
+        "Madison Square Garden"
+      ],
+      "correctAnswer": "Area15 in Las Vegas",
+      "explanation": "They played Area15 in Las Vegas on May 12, 2023, debuting 'Nobody', 'We Love You' and 'Game Over' live.",
+      "source": "Wikipedia: Life Is But a Dream... — https://en.wikipedia.org/wiki/Life_Is_But_a_Dream..."
+    },
+    {
+      "slug": "history-statica-debut",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "How did the band debut the STATICA EP live at their 2026 tour kickoff?",
+      "answers": [
+        "On a B-stage in the middle of the crowd",
+        "As a livestream from their studio",
+        "As the opener of their main set, in masks",
+        "They played it from backstage, billed as Statica"
+      ],
+      "correctAnswer": "They played it from backstage, billed as Statica",
+      "explanation": "On July 25, 2026 in Ridgedale, Missouri, they played the whole EP from backstage under the name Statica.",
+      "source": "Loudwire: Avenged Sevenfold play STATICA from backstage at tour kickoff (2026) — https://loudwire.com/avenged-sevenfold-undercover-statica-ep-2026-north-american-tour-kickoff-setlist-video/"
+    },
+    {
+      "slug": "history-golden-gods-2011",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Which album won Album of the Year at the 2011 Metal Hammer Golden Gods?",
+      "answers": ["Hail to the King", "City of Evil", "Avenged Sevenfold", "Nightmare"],
+      "correctAnswer": "Nightmare",
+      "explanation": "Nightmare won, and the band also took Best Vocalist and Best Guitarists that night.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-all-excess",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "What was the band's 2007 DVD that debuted as the No. 1 music DVD in the US?",
+      "answers": ["Live in the LBC", "Waking the Dead", "All Excess", "Nightmare After Christmas"],
+      "correctAnswer": "All Excess",
+      "explanation": "All Excess came out on July 17, 2007.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-lbc-venue",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Where was the Live in the LBC concert film recorded?",
+      "answers": [
+        "The Forum in Inglewood",
+        "The O2 in London",
+        "Long Beach Arena",
+        "Madison Square Garden"
+      ],
+      "correctAnswer": "Long Beach Arena",
+      "explanation": "It was filmed on April 10, 2008 at Long Beach Arena while headlining Taste of Chaos.",
+      "source": "Wikipedia: Live in the LBC & Diamonds in the Rough — https://en.wikipedia.org/wiki/Live_in_the_LBC_%26_Diamonds_in_the_Rough"
+    },
+    {
+      "slug": "history-us-bank-stadium",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "In August 2016 the band played the first rock show at which stadium, supporting Metallica?",
+      "answers": [
+        "SoFi Stadium in Los Angeles",
+        "Allegiant Stadium in Las Vegas",
+        "Wembley Stadium in London",
+        "U.S. Bank Stadium in Minneapolis"
+      ],
+      "correctAnswer": "U.S. Bank Stadium in Minneapolis",
+      "explanation": "On August 20, 2016 they supported Metallica with Volbeat at U.S. Bank Stadium.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "history-taste-of-chaos",
+      "category": "history",
+      "difficulty": "hard",
+      "question": "Which tour did Avenged Sevenfold headline in 2008 with Atreyu and Bullet for My Valentine?",
+      "answers": ["Ozzfest", "Mayhem Festival", "Taste of Chaos", "Uproar Festival"],
+      "correctAnswer": "Taste of Chaos",
+      "explanation": "They headlined Taste of Chaos 2008 with Atreyu, Bullet for My Valentine, Blessthefall and Idiot Pilot.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "fun-facts-a7x-meaning",
+      "category": "fun_facts",
+      "difficulty": "easy",
+      "question": "What does the abbreviation 'A7X' stand for?",
+      "answers": ["Album Seven X", "Avenge 7 Times", "Angels Seven Cross", "Avenged Sevenfold"],
+      "correctAnswer": "Avenged Sevenfold",
+      "explanation": "A7X is the common shorthand for Avenged Sevenfold.",
+      "source": "Wikipedia: Avenged Sevenfold — https://en.wikipedia.org/wiki/Avenged_Sevenfold"
+    },
+    {
+      "slug": "fun-facts-deathbat-name",
+      "category": "fun_facts",
+      "difficulty": "easy",
+      "question": "What is the band's winged-skull logo called?",
+      "answers": ["The Deathbat", "The Skullwing", "The Batskull", "The Nightwing"],
+      "correctAnswer": "The Deathbat",
+      "explanation": "The Deathbat is the band's logo and mascot.",
+      "source": "Louder: The story behind every Avenged Sevenfold album cover — https://www.loudersound.com/features/the-story-behind-every-avenged-sevenfold-album-cover-art"
+    },
+    {
+      "slug": "fun-facts-lbc-meaning",
+      "category": "fun_facts",
+      "difficulty": "easy",
+      "question": "The 'LBC' in Live in the LBC refers to which city?",
+      "answers": ["Los Angeles", "Las Vegas", "Long Beach", "London"],
+      "correctAnswer": "Long Beach",
+      "explanation": "The concert film was recorded at Long Beach Arena in 2008.",
+      "source": "Wikipedia: Live in the LBC & Diamonds in the Rough — https://en.wikipedia.org/wiki/Live_in_the_LBC_%26_Diamonds_in_the_Rough"
+    },
+    {
+      "slug": "fun-facts-deathbat-look",
+      "category": "fun_facts",
+      "difficulty": "easy",
+      "question": "What does the Deathbat look like?",
+      "answers": [
+        "A skull with bat wings",
+        "A bat with a crown",
+        "A raven with a skull",
+        "A skeleton riding a bat"
+      ],
+      "correctAnswer": "A skull with bat wings",
+      "explanation": "The Deathbat is a winged skull and has been the band's logo since the early days.",
+      "source": "Loudwire: Deathbat vs. Heartbeast, Metal Mascot Madness — https://loudwire.com/avenged-sevenfold-vs-kataklysm-march-metal-mascot-madness-round-1/ | Louder: The story behind every Avenged Sevenfold album cover — https://www.loudersound.com/features/the-story-behind-every-avenged-sevenfold-album-cover-art"
+    },
+    {
+      "slug": "fun-facts-deathbat-game",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "What was the band's self-funded 2014 video game called?",
+      "answers": [
+        "Hail to the King: Deathbat",
+        "Deathbat Rising",
+        "City of Evil: The Game",
+        "Nightmare Run"
+      ],
+      "correctAnswer": "Hail to the King: Deathbat",
+      "explanation": "It's a fantasy RPG set in the kingdom of Haides about the origins of the Deathbat.",
+      "source": "Louder: The A-Z of Avenged Sevenfold — https://www.loudersound.com/features/the-a-z-of-avenged-sevenfold"
+    },
+    {
+      "slug": "fun-facts-halo-wtf",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "Which video game did the band play a lot while recording Waking the Fallen?",
+      "answers": [
+        "Grand Theft Auto: Vice City",
+        "Tony Hawk's Pro Skater 4",
+        "Halo: Combat Evolved",
+        "Super Smash Bros. Melee"
+      ],
+      "correctAnswer": "Halo: Combat Evolved",
+      "explanation": "Synyster Gates said they played Halo: Combat Evolved frequently during the sessions.",
+      "source": "Wikipedia: Waking the Fallen — https://en.wikipedia.org/wiki/Waking_the_Fallen"
+    },
+    {
+      "slug": "fun-facts-bat-country-movie",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "'Bat Country' appears in which comedy film?",
+      "answers": ["Big Momma's House 2", "Superbad", "Step Brothers", "Napoleon Dynamite"],
+      "correctAnswer": "Big Momma's House 2",
+      "explanation": "The song was used in Big Momma's House 2 and the TV series Bones.",
+      "source": "Wikipedia: Bat Country — https://en.wikipedia.org/wiki/Bat_Country"
+    },
+    {
+      "slug": "fun-facts-black-ops-2-cameo",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "In which game did M. Shadows and Synyster Gates appear in 2012, with voice and motion capture?",
+      "answers": [
+        "Guitar Hero: Warriors of Rock",
+        "Rock Band 3",
+        "Call of Duty: Black Ops II",
+        "Brütal Legend"
+      ],
+      "correctAnswer": "Call of Duty: Black Ops II",
+      "explanation": "Both appeared in Black Ops II, thanks to the band's friendship with Treyarch's David Vonderhaar.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "fun-facts-syn-sexiest",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "Synyster Gates was voted what in the 2008 Kerrang! Readers Poll?",
+      "answers": ["Best Dressed", "Villain of the Year", "Best Hair", "Sexiest Male"],
+      "correctAnswer": "Sexiest Male",
+      "explanation": "He was voted Sexiest Male in the 2008 Kerrang! Readers Poll.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "fun-facts-zacky-lessons",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "How did Zacky Vengeance learn to play guitar?",
+      "answers": [
+        "Lessons from Papa Gates",
+        "He taught himself by copying his favourite albums",
+        "At the Musicians Institute",
+        "From his father, a session player"
+      ],
+      "correctAnswer": "He taught himself by copying his favourite albums",
+      "explanation": "He's self-taught and has never had a guitar lesson.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "fun-facts-fortnite-nightmare",
+      "category": "fun_facts",
+      "difficulty": "medium",
+      "question": "'Nightmare' is playable in which Epic Games music mode?",
+      "answers": ["Fortnite Festival", "Rocket League Rhythm", "Fall Guys Beats", "Unreal Jam"],
+      "correctAnswer": "Fortnite Festival",
+      "explanation": "'Nightmare' is available in Rock Band 2, Rocksmith and Fortnite Festival.",
+      "source": "Wikipedia: Nightmare (song) — https://en.wikipedia.org/wiki/Nightmare_(Avenged_Sevenfold_song)"
+    },
+    {
+      "slug": "fun-facts-deathbat-designer",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "Who originally designed the Deathbat?",
+      "answers": [
+        "Micah Montague, a high school friend of the band",
+        "Wes Lang",
+        "Synyster Gates",
+        "Rob Zombie"
+      ],
+      "correctAnswer": "Micah Montague, a high school friend of the band",
+      "explanation": "The Deathbat was designed by the band's high school friend Micah Montague.",
+      "source": "Louder: The story behind every Avenged Sevenfold album cover — https://www.loudersound.com/features/the-story-behind-every-avenged-sevenfold-album-cover-art"
+    },
+    {
+      "slug": "fun-facts-shadows-slash",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "Which song did M. Shadows sing on Slash's 2010 solo album?",
+      "answers": ["Nothing to Say", "Back from Cali", "Starlight", "By the Sword"],
+      "correctAnswer": "Nothing to Say",
+      "explanation": "Shadows sang 'Nothing to Say' on Slash's self-titled solo album.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "fun-facts-shadows-steel-panther",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "M. Shadows sang a verse on which Steel Panther song?",
+      "answers": [
+        "Death to All but Metal",
+        "Turn Out the Lights",
+        "Community Property",
+        "Party All Day"
+      ],
+      "correctAnswer": "Turn Out the Lights",
+      "explanation": "He appears on 'Turn Out the Lights' from Feel the Steel (2009).",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "fun-facts-gaytes",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "How was Synyster Gates' name misspelled on the Warmness on the Soul EP?",
+      "answers": ["Synyster Gaytes", "Sinister Gates", "Synister Gate", "Synyster Gaites"],
+      "correctAnswer": "Synyster Gaytes",
+      "explanation": "His name appeared as 'Synyster Gaytes' on the EP.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "fun-facts-syn-sweep",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "According to Synyster Gates, which technique did he teach his father?",
+      "answers": ["Fingerstyle", "Sweep picking", "Slide guitar", "Chicken picking"],
+      "correctAnswer": "Sweep picking",
+      "explanation": "Gates says he taught Papa Gates sweep picking.",
+      "source": "Wikipedia: Synyster Gates — https://en.wikipedia.org/wiki/Synyster_Gates"
+    },
+    {
+      "slug": "fun-facts-rev-kit-gatlinburg",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "One of The Rev's drum kits is displayed at a Hard Rock Cafe in which city?",
+      "answers": [
+        "Huntington Beach, California",
+        "Gatlinburg, Tennessee",
+        "Nashville, Tennessee",
+        "Orlando, Florida"
+      ],
+      "correctAnswer": "Gatlinburg, Tennessee",
+      "explanation": "A kit is on display in Gatlinburg; his Taste of Chaos triple-bass kit used to be in Las Vegas.",
+      "source": "Wikipedia: The Rev — https://en.wikipedia.org/wiki/The_Rev"
+    },
+    {
+      "slug": "fun-facts-brooks-blink",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "In 2013 Brooks Wackerman filled in for which drummer on Blink-182's Australian tour?",
+      "answers": ["Tommy Lee", "Taylor Hawkins", "Josh Freese", "Travis Barker"],
+      "correctAnswer": "Travis Barker",
+      "explanation": "He filled in for Travis Barker on Blink-182's 2013 Soundwave tour in Australia.",
+      "source": "Wikipedia: Brooks Wackerman — https://en.wikipedia.org/wiki/Brooks_Wackerman"
+    },
+    {
+      "slug": "fun-facts-zacky-first-concert",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "What was the first concert Zacky Vengeance ever saw?",
+      "answers": ["The Monkees", "Metallica", "Poison", "Green Day"],
+      "correctAnswer": "The Monkees",
+      "explanation": "His first concert was The Monkees, at a minor league baseball stadium.",
+      "source": "Wikipedia: Zacky Vengeance — https://en.wikipedia.org/wiki/Zacky_Vengeance"
+    },
+    {
+      "slug": "fun-facts-shadows-mlg",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "In June 2013 M. Shadows placed in the top 48 of a tournament for which game at MLG Anaheim?",
+      "answers": ["Halo 4", "StarCraft II", "League of Legends", "Call of Duty"],
+      "correctAnswer": "Call of Duty",
+      "explanation": "He made the top 48 of a Call of Duty bracket at MLG Anaheim.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "fun-facts-shadows-frontman-rank",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "Where did Ultimate Guitar rank M. Shadows in its 2017 list of greatest modern frontmen?",
+      "answers": ["First", "Tenth", "Third", "Twenty-fifth"],
+      "correctAnswer": "Third",
+      "explanation": "He was voted third in Ultimate Guitar's Top 25 Greatest Modern Frontmen.",
+      "source": "Wikipedia: M. Shadows — https://en.wikipedia.org/wiki/M._Shadows"
+    },
+    {
+      "slug": "fun-facts-sad-but-true",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "Critics compared 'This Means War' to which Metallica song?",
+      "answers": ["Enter Sandman", "One", "Master of Puppets", "Sad but True"],
+      "correctAnswer": "Sad but True",
+      "explanation": "AllMusic said 'This Means War' resembled Metallica's 'Sad but True' too closely.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    },
+    {
+      "slug": "fun-facts-robb-flynn",
+      "category": "fun_facts",
+      "difficulty": "hard",
+      "question": "Which musician jokingly called Hail to the King a 'cover album'?",
+      "answers": [
+        "James Hetfield of Metallica",
+        "Corey Taylor of Slipknot",
+        "Phil Anselmo of Pantera",
+        "Robb Flynn of Machine Head"
+      ],
+      "correctAnswer": "Robb Flynn of Machine Head",
+      "explanation": "Flynn wrote it in a blog post, later saying he was joking; Shadows felt it went 'kind of overboard'.",
+      "source": "Wikipedia: Hail to the King (album) — https://en.wikipedia.org/wiki/Hail_to_the_King_(Avenged_Sevenfold_album)"
+    }
+  ]
+}

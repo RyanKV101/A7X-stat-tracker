@@ -38,6 +38,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:types`            | Regenerate `src/types/database.types.ts` from the linked project           |
 | `npm run discography:fetch`   | Fetch albums and tracks from Spotify into `supabase/seed/discography.json` |
 | `npm run db:seed`             | Load `discography.json` into the albums and songs tables                   |
+| `npm run quiz:seed`           | Load `quiz-questions.json` into the quiz_questions table                   |
 
 ## Supabase
 
@@ -70,6 +71,20 @@ Albums and songs come from the Spotify Web API and are stored in `supabase/seed/
 - **What's included** is set in `scripts/discography/releases.json`: the 8 studio albums, the EPs (Warmness on the Soul if it's on Spotify, Black Reign, STATICA), Diamonds in the Rough (B-sides) and the standalone single Magic. The studio bonus tracks of The Stage deluxe edition (Dose + covers) are stored as disc 2 of The Stage. Live albums and live tracks are left out. Release years are the original ones, not Spotify's reissue dates.
 - **Fetch** (`npm run discography:fetch`) needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from an app on the [Spotify dashboard](https://developer.spotify.com/dashboard) (client credentials, no user login). The artist's release list from Spotify (capped at 30 releases in dev mode) misses the newest ones (Magic, STATICA), so those have `spotifyId` set. It pins the chosen edition of every release in the JSON, so later runs pick the same one; use `-- --refresh` to resolve them again. At the end it lists Spotify releases that aren't in `releases.json`, so non-album singles can be added there.
 - **Seed** (`npm run db:seed`) uses the service role key. Albums upsert on `slug`; songs are matched on Spotify URI (or position + title), so re-running never creates duplicates and song ids (and the plays pointing at them) stay the same. `-- --dry-run` shows what would change, `-- --prune` deletes songs that are no longer in the JSON.
+
+## Quiz question bank
+
+The hand-checked quiz questions live in `supabase/seed/quiz-questions.json` (220 questions). Every question has:
+
+- a `slug` (lowercase kebab-case, prefixed with its category), used as the stable key
+- a `category` (`songs`, `albums`, `members`, `history`, `fun_facts`) and a `difficulty` (`easy`, `medium`, `hard`)
+- 4 `answers`, of which `correctAnswer` is one, plus a short `explanation`
+- a `source` note with the page(s) the fact was checked against (`Title — URL`, several joined with `|`)
+
+Facts come from sources that were checked by hand (mostly Wikipedia, plus Loudwire, Louder and Blabbermouth for recent news); nothing is AI-generated. Questions that can be generated from the songs and albums tables ("Which album is <song> on?") are left to #12.
+
+- **Seed** (`npm run quiz:seed`) uses the service role key and validates the JSON first (4 distinct answers, correct answer among them, known category/difficulty, unique slugs and questions, a URL in every source). Questions upsert on `slug`, so rewording a question keeps its id and the attempts pointing at it. Questions removed from the JSON are set to `is_active = false` (hidden from the quiz); `-- --prune` deletes them instead, `-- --dry-run` only shows what would change.
+- **Adding a question:** add an object to the JSON with a new slug, run `npm run quiz:seed -- --dry-run`, then `npm run quiz:seed`.
 
 ## Deployment
 

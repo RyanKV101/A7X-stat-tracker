@@ -171,10 +171,17 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
     <p className="text-muted text-sm">
       Playing as a guest, so your score isn&apos;t saved.{" "}
       <Link
-        href="/login"
+        href="/login?next=/quiz"
         className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
       >
         Log in
+      </Link>{" "}
+      or{" "}
+      <Link
+        href="/signup"
+        className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+      >
+        create an account
       </Link>{" "}
       to keep track of it.
     </p>

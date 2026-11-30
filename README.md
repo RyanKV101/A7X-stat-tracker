@@ -64,6 +64,30 @@ Clients live in `src/lib/supabase/`:
 - `server.ts`: for Server Components, Server Actions and Route Handlers
 - `proxy.ts`: refreshes the auth session on every request (wired up in `src/proxy.ts`)
 
+## Accounts
+
+Sign-up, login, logout and password reset (#15) use Supabase Auth with email + password.
+
+| Route              | What it does                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button |
+| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)     |
+| `/forgot-password` | sends a reset link (never says whether an account exists)                           |
+| `/reset-password`  | sets a new password; needs the session the reset link creates                       |
+| `/auth/confirm`    | where email links land: verifies the token and logs you in                          |
+
+- **Logic:** server actions in `src/app/auth/actions.ts`; rules shared by forms and actions in `src/lib/auth/validation.ts` (username `^[A-Za-z0-9_]{3,20}$`, password 8-72 characters with a letter and a number); Supabase errors become readable messages in `src/lib/auth/errors.ts`. Forms live in `src/components/auth/` (`useActionState`); they check fields on blur (incl. whether the username is free), keep the typed values after a failed submit (never passwords) and move focus to the first error. The server actions repeat every check.
+- **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
+- **Email links:** our templates (`supabase/templates/`) link to `{{ .RedirectTo }}?token_hash=...&type=...`, and the app passes `<site URL>/auth/confirm` as the redirect, so links work on localhost, previews and production, in any browser. If the redirect URL isn't allowed, Supabase falls back to the Site URL; `src/proxy.ts` forwards `/?token_hash=` and `/?code=` to `/auth/confirm`. Expired or used links go back to `/login` or `/forgot-password` with a message.
+- **Logout:** on `/profile` and in the mobile menu.
+
+### Supabase dashboard setup (hosted project)
+
+1. **Authentication -> URL Configuration:** Site URL = the production URL. Redirect URLs: `http://localhost:3000/**`, `http://127.0.0.1:3000/**`, `https://*-<vercel-scope>.vercel.app/**` and `<production URL>/**`.
+2. **Authentication -> Sign In / Providers -> Email:** "Confirm email" on, minimum password length 8, password requirements "letters and digits".
+3. **Authentication -> Emails -> Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `supabase/templates/recovery.html` into "Reset password", with the subjects from `supabase/config.toml`.
+4. **Authentication -> Emails -> SMTP Settings:** Supabase's built-in mailer only delivers to members of the Supabase organization and a few emails per hour. Set up a custom SMTP provider (e.g. Resend) before real users sign up.
+
 ## Discography data
 
 Albums and songs come from the Spotify Web API and are stored in `supabase/seed/discography.json`, which is committed, so seeding doesn't need Spotify access.
@@ -148,7 +172,7 @@ Set in Vercel under Project Settings -> Environment Variables:
 
 Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. Last.fm keys are added with #22. The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
-Supabase Auth needs the deployed URLs too: Authentication -> URL Configuration, set the Site URL to the production URL and add `https://*-<scope>.vercel.app/**` to the Redirect URLs.
+Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 
 ## Project structure
 

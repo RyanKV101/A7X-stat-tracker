@@ -67,9 +67,17 @@ Clients live in `src/lib/supabase/`:
 
 Albums and songs come from the Spotify Web API and are stored in `supabase/seed/discography.json`, which is committed, so seeding doesn't need Spotify access.
 
-- **What's included** is set in `scripts/discography/releases.json`: the 8 studio albums, the EPs (Warmness on the Soul if it's on Spotify, Black Reign) and Diamonds in the Rough (B-sides). The studio bonus tracks of The Stage deluxe edition (Dose + covers) are stored as disc 2 of The Stage. Live albums and live tracks are left out. Release years are the original ones, not Spotify's reissue dates.
-- **Fetch** (`npm run discography:fetch`) needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from an app on the [Spotify dashboard](https://developer.spotify.com/dashboard) (client credentials, no user login). It pins the chosen edition of every release in the JSON, so later runs pick the same one; use `-- --refresh` to resolve them again. At the end it lists Spotify releases that aren't in `releases.json`, so non-album singles can be added there.
+- **What's included** is set in `scripts/discography/releases.json`: the 8 studio albums, the EPs (Warmness on the Soul if it's on Spotify, Black Reign, STATICA), Diamonds in the Rough (B-sides) and the standalone single Magic. The studio bonus tracks of The Stage deluxe edition (Dose + covers) are stored as disc 2 of The Stage. Live albums and live tracks are left out. Release years are the original ones, not Spotify's reissue dates.
+- **Fetch** (`npm run discography:fetch`) needs `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` from an app on the [Spotify dashboard](https://developer.spotify.com/dashboard) (client credentials, no user login). The artist's release list from Spotify (capped at 30 releases in dev mode) misses the newest ones (Magic, STATICA), so those have `spotifyId` set. It pins the chosen edition of every release in the JSON, so later runs pick the same one; use `-- --refresh` to resolve them again. At the end it lists Spotify releases that aren't in `releases.json`, so non-album singles can be added there.
 - **Seed** (`npm run db:seed`) uses the service role key. Albums upsert on `slug`; songs are matched on Spotify URI (or position + title), so re-running never creates duplicates and song ids (and the plays pointing at them) stay the same. `-- --dry-run` shows what would change, `-- --prune` deletes songs that are no longer in the JSON.
+
+## Songs
+
+`/songs` shows every song as a card (album cover, title, album, year, duration) in discography order, in a 2 / 3 / 4 / 5 column grid.
+
+- **Data:** `getSongs()` in `src/lib/songs.ts` reads songs + albums with `createPublicClient()` (`src/lib/supabase/public.ts`, no cookies, so it works inside `"use cache"`). The list is cached on the server for an hour (`cacheTag("songs")`).
+- **Rendering:** the grid (`src/components/songs/`) renders at request time inside a `<Suspense>` (`connection()`), so `next build` doesn't need the database (CI builds with placeholder keys).
+- **Covers:** `AlbumCover` uses `next/image` (lazy, `i.scdn.co` is allowed in `next.config.ts`) and falls back to a placeholder when the URL is missing or fails to load.
 
 ## Project structure
 

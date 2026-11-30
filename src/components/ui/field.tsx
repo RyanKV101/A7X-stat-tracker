@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Shared classes for text inputs and selects. */
-export const controlClasses = cn(
-  "h-10 w-full rounded-sm border border-border-strong bg-ink-950 px-3 text-sm text-foreground",
+/** Shared classes for text inputs, textareas and selects, without a height. */
+export const controlBaseClasses = cn(
+  "w-full rounded-sm border border-border-strong bg-ink-950 px-3 text-sm text-foreground",
   "placeholder:text-subtle",
   "transition-[border-color,box-shadow] duration-200 ease-out-soft",
   "hover:border-bone-400 focus-visible:border-gold-400 focus-visible:shadow-glow-gold focus-visible:outline-none",
   "disabled:cursor-not-allowed disabled:opacity-50",
   "aria-invalid:border-crimson-400 aria-invalid:focus-visible:shadow-glow-crimson",
 );
+
+/** Shared classes for single-line inputs and selects. */
+export const controlClasses = cn("h-10", controlBaseClasses);
 
 type FieldProps = {
   id: string;

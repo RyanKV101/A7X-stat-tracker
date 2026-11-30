@@ -191,7 +191,9 @@ export type Database = {
       };
       profiles: {
         Row: {
+          avatar_path: string | null;
           avatar_url: string | null;
+          banner_path: string | null;
           banner_url: string | null;
           bio: string | null;
           created_at: string;
@@ -201,7 +203,9 @@ export type Database = {
           username: string;
         };
         Insert: {
+          avatar_path?: string | null;
           avatar_url?: string | null;
+          banner_path?: string | null;
           banner_url?: string | null;
           bio?: string | null;
           created_at?: string;
@@ -211,7 +215,9 @@ export type Database = {
           username: string;
         };
         Update: {
+          avatar_path?: string | null;
           avatar_url?: string | null;
+          banner_path?: string | null;
           banner_url?: string | null;
           bio?: string | null;
           created_at?: string;
@@ -364,7 +370,7 @@ export type Database = {
           easy_correct: number;
           hard_answered: number;
           hard_correct: number;
-          last_answered_at: string | null;
+          last_answered_at: string;
           medium_answered: number;
           medium_correct: number;
           total_answered: number;

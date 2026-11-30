@@ -83,7 +83,7 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   // "Confirm email" switched off in Supabase: the user is logged in right away.
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/profile?welcome=1");
+    redirect("/profile/setup?welcome=1");
   }
 
   // Also the case when the email already has an account: Supabase doesn't say so (to avoid

@@ -34,13 +34,13 @@ export async function GET(request: NextRequest) {
     if (error) redirect(failed);
     if (isRecovery) redirect("/reset-password");
     if (type === "email_change") redirect("/profile");
-    redirect("/profile?welcome=1");
+    redirect("/profile/setup?welcome=1");
   }
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) redirect(failed);
-    redirect("/profile?welcome=1");
+    redirect("/profile/setup?welcome=1");
   }
 
   redirect("/login?error=link_invalid");

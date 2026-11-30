@@ -80,6 +80,7 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 - **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
 - **Email links:** our templates (`supabase/templates/`) link to `{{ .RedirectTo }}?token_hash=...&type=...`, and the app passes `<site URL>/auth/confirm` as the redirect, so links work on localhost, previews and production, in any browser. If the redirect URL isn't allowed, Supabase falls back to the Site URL; `src/proxy.ts` forwards `/?token_hash=` and `/?code=` to `/auth/confirm`. Expired or used links go back to `/login` or `/forgot-password` with a message.
 - **Logout:** on `/profile` and in the mobile menu.
+- **After verifying:** the email link logs you in and opens `/profile/setup?welcome=1` (#16).
 
 ### Supabase dashboard setup (hosted project)
 
@@ -87,6 +88,15 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 2. **Authentication -> Sign In / Providers -> Email:** "Confirm email" on, minimum password length 8, password requirements "letters and digits".
 3. **Authentication -> Emails -> Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `supabase/templates/recovery.html` into "Reset password", with the subjects from `supabase/config.toml`.
 4. **Authentication -> Emails -> SMTP Settings:** Supabase's built-in mailer only delivers to members of the Supabase organization and a few emails per hour. Set up a custom SMTP provider (e.g. Resend) before real users sign up.
+
+## Profile setup
+
+`/profile/setup` (#16) lets logged-in users add a profile picture, a banner, a nickname and a bio. New users land there after verifying their email (`?welcome=1`); `/profile` links to it ("Edit profile" / "Set up your profile").
+
+- **Images:** picked in the browser (JPG, PNG or WebP, max 5 MB; at least 200 × 200 for the picture, 600 × 200 for the banner), cropped with `react-easy-crop` in a modal (picture 1:1 shown as a circle, banner 3:1; drag, zoom slider/scroll/pinch, arrow keys) and re-encoded on a canvas to WebP (JPEG where WebP encoding isn't supported): picture max 512 × 512, banner max 1500 × 500, never upscaled. Logic in `src/lib/profile/images.ts` (rules, paths) and `src/lib/profile/crop.ts` (browser-only).
+- **Storage:** public bucket `profile-images` (migration `20261201090000_profile_setup.sql`, max 2 MB, WebP/JPEG only). Files go to `<user id>/avatar-<timestamp>.webp` / `banner-...`; Storage RLS only lets you upload, list and delete in your own folder. Every upload gets a new name (cached for a year, no stale CDN copies); the old file is removed after switching.
+- **Database:** `profiles.avatar_path` / `banner_path` store the Storage path, not a URL; a check constraint only accepts paths in the row's own folder, so nobody can point their profile at another site. `profileImageUrl()` in `src/lib/profile/profile.ts` builds the public URL. (The old `avatar_url` / `banner_url` columns are unused and get dropped after this is released.)
+- **Flow:** the browser uploads straight to Storage, then the `saveProfileImage` server action (`src/app/profile/actions.ts`) checks the path and that the file exists, updates the profile and removes the previous file. `removeProfileImage` clears it. Nickname (max 40) and bio (max 300) are saved by `updateProfileDetails`; both are trimmed and empty means none (rules in `src/lib/profile/validation.ts`, also enforced by DB checks).
 
 ## Discography data
 

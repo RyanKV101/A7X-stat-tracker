@@ -8,3 +8,4 @@ export { Modal, type ModalProps } from "./modal";
 export { Select, type SelectOption, type SelectProps } from "./select";
 export { Skeleton } from "./skeleton";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+export { Textarea, type TextareaProps } from "./textarea";

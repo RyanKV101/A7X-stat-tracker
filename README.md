@@ -64,6 +64,30 @@ Clients live in `src/lib/supabase/`:
 - `server.ts`: for Server Components, Server Actions and Route Handlers
 - `proxy.ts`: refreshes the auth session on every request (wired up in `src/proxy.ts`)
 
+## Accounts
+
+Sign-up, login, logout and password reset (#15) use Supabase Auth with email + password.
+
+| Route              | What it does                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button |
+| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)     |
+| `/forgot-password` | sends a reset link (never says whether an account exists)                           |
+| `/reset-password`  | sets a new password; needs the session the reset link creates                       |
+| `/auth/confirm`    | where email links land: verifies the token and logs you in                          |
+
+- **Logic:** server actions in `src/app/auth/actions.ts`; rules shared by forms and actions in `src/lib/auth/validation.ts` (username `^[A-Za-z0-9_]{3,20}$`, password 8-72 characters with a letter and a number); Supabase errors become readable messages in `src/lib/auth/errors.ts`. Forms live in `src/components/auth/` (`useActionState`); they check fields on blur (incl. whether the username is free), keep the typed values after a failed submit (never passwords) and move focus to the first error. The server actions repeat every check.
+- **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
+- **Email links:** our templates (`supabase/templates/`) link to `{{ .RedirectTo }}?token_hash=...&type=...`, and the app passes `<site URL>/auth/confirm` as the redirect, so links work on localhost, previews and production, in any browser. If the redirect URL isn't allowed, Supabase falls back to the Site URL; `src/proxy.ts` forwards `/?token_hash=` and `/?code=` to `/auth/confirm`. Expired or used links go back to `/login` or `/forgot-password` with a message.
+- **Logout:** on `/profile` and in the mobile menu.
+
+### Supabase dashboard setup (hosted project)
+
+1. **Authentication -> URL Configuration:** Site URL = the production URL. Redirect URLs: `http://localhost:3000/**`, `http://127.0.0.1:3000/**`, `https://*-<vercel-scope>.vercel.app/**` and `<production URL>/**`.
+2. **Authentication -> Sign In / Providers -> Email:** "Confirm email" on, minimum password length 8, password requirements "letters and digits".
+3. **Authentication -> Emails -> Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `supabase/templates/recovery.html` into "Reset password", with the subjects from `supabase/config.toml`.
+4. **Authentication -> Emails -> SMTP Settings:** Supabase's built-in mailer only delivers to members of the Supabase organization and a few emails per hour. Set up a custom SMTP provider (e.g. Resend) before real users sign up.
+
 ## Discography data
 
 Albums and songs come from the Spotify Web API and are stored in `supabase/seed/discography.json`, which is committed, so seeding doesn't need Spotify access.
@@ -113,7 +137,15 @@ So the quiz never runs out, extra questions are generated on the fly from the so
 - **Picking:** `nextQuestion()` in `src/lib/quiz/deck.ts` (pure) takes a bank question half of the time (`BANK_SHARE`) while both pools have questions left, otherwise a generated one. Bank answers are shuffled on display.
 - **No repeats:** asked keys (`bank-<slug>` / `gen-...`) are kept in `sessionStorage` (`a7x-quiz-asked`), so a refresh doesn't bring them back. When a difficulty runs out, the player can pick another one or start over (clears the list).
 - **After answering:** right/wrong, the correct answer, the explanation and (for bank questions) the source links, then "Next question". Score, streak and best streak for this visit are shown above the question.
-- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). For bank questions the server checks the answer itself; generated questions have no row, so the browser's result is stored with `question_id` null. Guests play without saving.
+- **Saving:** logged-in users get a `quiz_attempts` row per answer via the `saveQuizAnswer` server action (`src/app/quiz/actions.ts`). The browser only sends the chosen answer; the server decides `correct` and `difficulty` itself. Bank questions are checked against their `quiz_questions` row; generated questions (no row, `question_id` null) are rebuilt from their key with `findGeneratedAnswer()` and the cached song data. Guests play without saving.
+
+## Quiz stats
+
+Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`QuizStatsSection` in `src/components/quiz/quiz-stats.tsx`, inside `<Suspense>`): answered, accuracy overall and per difficulty, best streak and current streak.
+
+- **Database:** `public.quiz_stats(p_user_id)` (migration `20261130150000_quiz_stats.sql`) aggregates `quiz_attempts` in one query and always returns one row. Streaks follow answer order (`answered_at`, then `id`): best = longest run of correct answers, current = correct answers since the last wrong one.
+- **Access:** `SECURITY INVOKER`, so RLS decides whose attempts count. Today that's only your own (anyone else's come back as zeros); opening up other people's quiz stats (#30 / #32) only needs a wider `quiz_attempts` select policy. Executable by `authenticated` and `service_role`, not `anon`.
+- **App:** `getQuizStats(userId)` in `src/lib/quiz/stats.ts` calls it via `supabase.rpc` and returns null on failure (the card then shows an error message instead of zeros); `accuracy()` rounds to whole percentages.
 
 ## Deployment
 
@@ -140,7 +172,7 @@ Set in Vercel under Project Settings -> Environment Variables:
 
 Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. Last.fm keys are added with #22. The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
-Supabase Auth needs the deployed URLs too: Authentication -> URL Configuration, set the Site URL to the production URL and add `https://*-<scope>.vercel.app/**` to the Redirect URLs.
+Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 
 ## Project structure
 

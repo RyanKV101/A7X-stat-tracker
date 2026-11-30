@@ -355,7 +355,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      quiz_stats: {
+        Args: { p_user_id: string };
+        Returns: {
+          best_streak: number;
+          current_streak: number;
+          easy_answered: number;
+          easy_correct: number;
+          hard_answered: number;
+          hard_correct: number;
+          last_answered_at: string | null;
+          medium_answered: number;
+          medium_correct: number;
+          total_answered: number;
+          total_correct: number;
+        }[];
+      };
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";

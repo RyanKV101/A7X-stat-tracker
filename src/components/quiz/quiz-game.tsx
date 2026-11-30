@@ -141,7 +141,7 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
       saveQuizAnswer(
         question.questionId !== null
           ? { questionId: question.questionId, answer: option }
-          : { questionId: null, difficulty: question.difficulty, correct },
+          : { questionId: null, key: question.key, answer: option },
       )
         .catch((): SaveQuizAnswerResult => ({ status: "error" }))
         .then(({ status }) => {
@@ -171,12 +171,32 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
     <p className="text-muted text-sm">
       Playing as a guest, so your score isn&apos;t saved.{" "}
       <Link
-        href="/login"
+        href="/login?next=/quiz"
         className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
       >
         Log in
       </Link>{" "}
+      or{" "}
+      <Link
+        href="/signup"
+        className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+      >
+        create an account
+      </Link>{" "}
       to keep track of it.
+    </p>
+  );
+
+  const statsNote = loggedIn && (
+    <p className="text-muted text-sm">
+      Your answers are saved. See your all-time accuracy and streaks on{" "}
+      <Link
+        href="/profile"
+        className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+      >
+        your profile
+      </Link>
+      .
     </p>
   );
 
@@ -193,6 +213,7 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
             Pick a difficulty
           </h2>
           {guestNote}
+          {statsNote}
         </div>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {QUIZ_MODES.map((m) => (

@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { profileImageUrl } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -25,7 +26,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("username, nickname, avatar_url")
+      .select("username, nickname, avatar_path")
       .eq("id", claims.sub)
       .maybeSingle();
 
@@ -35,7 +36,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       id: claims.sub,
       name: profile?.nickname || profile?.username || email?.split("@")[0] || "Fan",
       username: profile?.username ?? null,
-      avatarUrl: profile?.avatar_url ?? null,
+      avatarUrl: profileImageUrl(profile?.avatar_path),
     };
   } catch (error) {
     // Let Next.js handle its own control-flow errors (e.g. switching to dynamic rendering).

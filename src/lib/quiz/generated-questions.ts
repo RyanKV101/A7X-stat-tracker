@@ -451,3 +451,23 @@ export function countGeneratedQuestions(
 ): number {
   return candidatesFor(toQuizData(songs), difficulty).reduce((sum, group) => sum + group.length, 0);
 }
+
+/**
+ * Looks a generated question up by its key and returns what's needed to check an
+ * answer (#14), so the server decides `correct` instead of trusting the browser.
+ * The correct answer only depends on the subject, not on the random wrong answers.
+ * Null when the key doesn't exist (anymore) for these songs.
+ */
+export function findGeneratedAnswer(
+  songs: SongListItem[],
+  key: string,
+): { difficulty: QuizDifficulty; correctAnswer: string } | null {
+  const template = TEMPLATES.find(({ id }) => key.startsWith(`gen-${id}-`));
+  if (!template) return null;
+  const candidate = template.candidates(toQuizData(songs)).find((c) => c.key === key);
+  if (!candidate) return null;
+  return {
+    difficulty: template.difficulty,
+    correctAnswer: candidate.build(Math.random).correctAnswer,
+  };
+}

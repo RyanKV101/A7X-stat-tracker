@@ -129,6 +129,13 @@ Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Pa
 - **Mobile menu:** below `md`. Closes on Escape, on navigation and when the window grows past `md`; locks page scroll while open.
 - **States:** `Skeleton` and `EmptyState` in `@/components/ui`. Default page skeleton in `src/app/loading.tsx` (sections can add their own, see `songs/loading.tsx`), plus `error.tsx`, `global-error.tsx` and `not-found.tsx`.
 
+## Songs page
+
+`/songs` shows every song as a card. `getSongs()` (`src/lib/songs.ts`) loads all songs with their album once, cached on the server for an hour; the page renders at request time, so builds never need the database.
+
+- **Search, filter and sort** happen in the browser on that list (`src/components/songs/song-browser.tsx`, logic in `src/lib/song-filters.ts`). Search matches every word of the title, ignoring case, accents and apostrophes. Albums can be combined. Sorts: release (oldest/newest first), title (A-Z/Z-A), duration (longest/shortest first).
+- **The URL holds the view**, so it can be shared: `/songs?q=bat&album=city-of-evil,nightmare&sort=title`. Defaults are left out, unknown album slugs and sorts are ignored. Changes use `history.replaceState`, so filtering doesn't add back-button steps.
+
 ## Branches
 
 - `main`: production

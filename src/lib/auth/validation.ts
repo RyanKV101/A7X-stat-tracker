@@ -15,6 +15,8 @@ export const PASSWORD_MAX = 72;
 export const USERNAME_HINT = `${USERNAME_MIN}-${USERNAME_MAX} characters: letters, numbers and underscores.`;
 export const PASSWORD_HINT = `At least ${PASSWORD_MIN} characters, with at least one letter and one number.`;
 
+export const USERNAME_TAKEN = "That username is already taken. Try another one.";
+
 /** Returns an error message, or null when the value is fine. */
 export function validateUsername(value: string): string | null {
   if (!value) return "Pick a username.";
@@ -48,6 +50,14 @@ export function validateNewPassword(value: string): string | null {
     return "Use at least one letter and one number.";
   }
   return null;
+}
+
+/**
+ * Whether the username typed in the delete-account dialog (#18) matches the account's username.
+ * Case-insensitive, like usernames themselves.
+ */
+export function confirmsUsername(typed: string, username: string): boolean {
+  return typed.trim().toLowerCase() === username.toLowerCase();
 }
 
 /** Reads a text field from a submitted form; trims everything except passwords. */

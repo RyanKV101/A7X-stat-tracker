@@ -10,6 +10,8 @@ export type ModalProps = {
   description?: string;
   /** Buttons, shown bottom-right. */
   footer?: ReactNode;
+  /** Width: `md` (default, max 32rem) or `lg` (max 42rem, e.g. for an image cropper). */
+  size?: "md" | "lg";
   className?: string;
   children?: ReactNode;
 };
@@ -24,6 +26,7 @@ export function Modal({
   title,
   description,
   footer,
+  size = "md",
   className,
   children,
 }: ModalProps) {
@@ -48,7 +51,8 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "border-border bg-surface text-foreground shadow-raised m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border p-0",
+        "border-border bg-surface text-foreground shadow-raised m-auto w-[calc(100%-2rem)] rounded-lg border p-0",
+        size === "lg" ? "max-w-2xl" : "max-w-lg",
         "backdrop:bg-black/75 backdrop:backdrop-blur-sm",
         "open:animate-[modal-in_200ms_var(--ease-out-soft)]",
         className,

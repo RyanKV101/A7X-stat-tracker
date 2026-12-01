@@ -2,45 +2,38 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { FormAlert } from "@/components/auth/form-alert";
 import { LogOutButton } from "@/components/auth/logout-button";
-import { LockIcon, ProfileIcon } from "@/components/icons";
+import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { ListeningStatsPreview } from "@/components/profile/listening-stats-preview";
+import { ProfileHeader, ProfileHeaderSkeleton } from "@/components/profile/profile-header";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
-import { buttonClasses, EmptyState } from "@/components/ui";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { buttonClasses, Card, EmptyState } from "@/components/ui";
+import { getMyProfile, type MyProfile } from "@/lib/profile/profile";
 
 export const metadata: Metadata = { title: "Profile" };
 
-export default async function ProfilePage({ searchParams }: PageProps<"/profile">) {
-  const [user, { welcome }] = await Promise.all([getCurrentUser(), searchParams]);
-
+export default function ProfilePage() {
   return (
-    <Container className="flex flex-col gap-10 py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHeader eyebrow="Your corner" title="Profile" />
-        {user && <LogOutButton />}
+    <Container className="py-12">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+        <Suspense fallback={<ProfileSkeleton />}>
+          <Profile />
+        </Suspense>
       </div>
-      {user ? (
-        <>
-          {/* Set by /auth/confirm after verifying the sign-up email (#15). */}
-          {welcome === "1" && (
-            <FormAlert tone="success">
-              Your email is verified and you&apos;re logged in. Welcome to the A7X Stat Tracker,{" "}
-              {user.username ? `@${user.username}` : user.name}!
-            </FormAlert>
-          )}
-          <Suspense fallback={<QuizStatsSkeleton />}>
-            <QuizStatsSection userId={user.id} />
-          </Suspense>
-          <EmptyState
-            icon={<ProfileIcon />}
-            title={`Welcome, ${user.name}`}
-            description="Your picture, banner, bio and listening stats are coming soon."
-          />
-        </>
-      ) : (
+    </Container>
+  );
+}
+
+/** Reads the session, so it streams in inside <Suspense>. */
+async function Profile() {
+  const result = await getMyProfile();
+
+  if (result.status === "logged-out") {
+    return (
+      <>
+        <PageHeader eyebrow="Your corner" title="Profile" />
         <EmptyState
           icon={<LockIcon />}
           title="Log in to see your profile"
@@ -56,7 +49,79 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
             </>
           }
         />
-      )}
-    </Container>
+      </>
+    );
+  }
+
+  if (result.status === "error") {
+    // Never send a logged-in user to /login on a failed query (see getMyProfile).
+    return (
+      <>
+        <PageHeader eyebrow="Your corner" title="Profile" />
+        <EmptyState
+          icon={<AlertIcon />}
+          title="Couldn't load your profile"
+          description="Something went wrong on our side. Please try again in a moment."
+        />
+      </>
+    );
+  }
+
+  const { profile } = result;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <PageHeader eyebrow="Your corner" title="Profile" />
+        <div className="flex flex-wrap gap-3">
+          <Link href="/profile/edit" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            <EditIcon className="size-4" />
+            Edit profile
+          </Link>
+          <Link href="/account" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            <SettingsIcon className="size-4" />
+            Account
+          </Link>
+          <LogOutButton />
+        </div>
+      </div>
+      <ProfileHeader profile={profile} editable />
+      {isEmptyProfile(profile) && <SetUpNudge />}
+      <Suspense fallback={<QuizStatsSkeleton />}>
+        <QuizStatsSection userId={profile.id} />
+      </Suspense>
+      <ListeningStatsPreview />
+    </>
+  );
+}
+
+function isEmptyProfile(profile: MyProfile): boolean {
+  return !profile.nickname && !profile.bio && !profile.avatarPath && !profile.bannerPath;
+}
+
+/** Shown until the user has added anything to their profile (e.g. after skipping the setup). */
+function SetUpNudge() {
+  return (
+    <Card className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-h3 text-foreground">Make your profile yours</h2>
+        <p className="text-muted text-sm">
+          Add a profile picture, a banner, a nickname and a short bio.
+        </p>
+      </div>
+      <Link href="/profile/edit" className={buttonClasses()}>
+        Set up your profile
+      </Link>
+    </Card>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <>
+      <PageHeader eyebrow="Your corner" title="Profile" />
+      <ProfileHeaderSkeleton />
+      <QuizStatsSkeleton />
+    </>
   );
 }

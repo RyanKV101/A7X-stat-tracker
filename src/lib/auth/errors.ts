@@ -25,6 +25,10 @@ export function authErrorMessage(error: AuthError): string {
       return "Please verify your email address first. Check your inbox for the link.";
     case "email_address_invalid":
       return "That email address can't be used. Try another one.";
+    case "email_exists":
+      return "That email address is already used by another account.";
+    case "reauthentication_needed":
+      return "For your security, log out and log in again, then retry.";
     case "email_address_not_authorized":
       return "We can't send email to that address yet. Try another one.";
     case "same_password":

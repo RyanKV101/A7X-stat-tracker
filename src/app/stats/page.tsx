@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { StatsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { EmptyState } from "@/components/ui";
+import { StatsGate, StatsGateSkeleton } from "@/components/stats/stats-gate";
 
-export const metadata: Metadata = { title: "Stats" };
+export const metadata: Metadata = {
+  title: "Stats",
+  description:
+    "Unlock your Avenged Sevenfold listening stats with your Spotify streaming history or Last.fm.",
+};
 
 export default function StatsPage() {
   return (
-    <Container className="flex flex-col gap-10 py-12">
-      <PageHeader
-        eyebrow="Your listening"
-        title="Stats"
-        description="Minutes listened, top songs and fun facts, from your Spotify history or Last.fm."
-      />
-      <EmptyState
-        icon={<StatsIcon />}
-        title="No listening data yet"
-        description="Soon you can upload your Spotify streaming history or connect Last.fm to unlock your stats."
-      />
+    <Container className="py-12">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+        <PageHeader
+          eyebrow="Your listening"
+          title="Stats"
+          description="Minutes listened, top songs and fun facts, from your Spotify history or Last.fm."
+        />
+        <Suspense fallback={<StatsGateSkeleton />}>
+          <StatsGate />
+        </Suspense>
+      </div>
     </Container>
   );
 }

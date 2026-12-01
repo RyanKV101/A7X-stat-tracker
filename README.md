@@ -79,8 +79,8 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 - **Logic:** server actions in `src/app/auth/actions.ts`; rules shared by forms and actions in `src/lib/auth/validation.ts` (username `^[A-Za-z0-9_]{3,20}$`, password 8-72 characters with a letter and a number); Supabase errors become readable messages in `src/lib/auth/errors.ts`. Forms live in `src/components/auth/` (`useActionState`); they check fields on blur (incl. whether the username is free), keep the typed values after a failed submit (never passwords) and move focus to the first error. The server actions repeat every check.
 - **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
 - **Email links:** our templates (`supabase/templates/`) link to `{{ .RedirectTo }}?token_hash=...&type=...`, and the app passes `<site URL>/auth/confirm` as the redirect, so links work on localhost, previews and production, in any browser. If the redirect URL isn't allowed, Supabase falls back to the Site URL; `src/proxy.ts` forwards `/?token_hash=` and `/?code=` to `/auth/confirm`. Expired or used links go back to `/login` or `/forgot-password` with a message.
-- **Logout:** on `/profile` and in the mobile menu.
-- **After verifying:** the email link logs you in and opens `/profile/setup?welcome=1` (#16).
+- **Logout:** on `/profile`, in the account menu (desktop header) and in the mobile menu.
+- **After verifying:** the email link logs you in and opens `/profile/edit?welcome=1` (#16, was `/profile/setup`).
 
 ### Supabase dashboard setup (hosted project)
 
@@ -89,9 +89,13 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 3. **Authentication -> Emails -> Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `supabase/templates/recovery.html` into "Reset password", with the subjects from `supabase/config.toml`.
 4. **Authentication -> Emails -> SMTP Settings:** Supabase's built-in mailer only delivers to members of the Supabase organization and a few emails per hour. Set up a custom SMTP provider (e.g. Resend) before real users sign up.
 
-## Profile setup
+## Profile
 
-`/profile/setup` (#16) lets logged-in users add a profile picture, a banner, a nickname and a bio. New users land there after verifying their email (`?welcome=1`); `/profile` links to it ("Edit profile" / "Set up your profile").
+`/profile` (#17) is the logged-in user's own profile: banner, picture, nickname, @username, listener title (placeholder until #26), bio, quiz stats (#14) and listening stats (placeholder linking to `/stats` until #24). Profile data comes from `getMyProfile()` (`src/lib/profile/profile.ts`); a failed query shows an error instead of sending you to the login page. Until you've added anything, a "Make your profile yours" card links to the edit page.
+
+`/profile/edit` (#16 as `/profile/setup`, which now redirects there with its query string, via `next.config.ts`) edits the profile picture, banner, nickname, bio and username. Each part saves on its own; every save calls `revalidatePath("/", "layout")`, so the profile and the header show the change right away. New users land there after verifying their email (`?welcome=1`, with "Skip for now").
+
+- **Username (#17):** `updateUsername` + on-blur `checkNewUsername` in `src/app/profile/actions.ts`. Same rules as sign-up (`validateUsername`), availability via `usernameAvailability()` (`src/lib/auth/username.ts`, shared with sign-up) with your own row left out, so changing only the casing is allowed. The case-insensitive unique index has the final say (a race gives "taken").
 
 - **Images:** picked in the browser (JPG, PNG or WebP, max 5 MB; at least 200 × 200 for the picture, 600 × 200 for the banner), cropped with `react-easy-crop` in a modal (picture 1:1 shown as a circle, banner 3:1; drag, zoom slider/scroll/pinch, arrow keys) and re-encoded on a canvas to WebP (JPEG where WebP encoding isn't supported): picture max 512 × 512, banner max 1500 × 500, never upscaled. Logic in `src/lib/profile/images.ts` (rules, paths) and `src/lib/profile/crop.ts` (browser-only).
 - **Storage:** public bucket `profile-images` (migration `20261201090000_profile_setup.sql`, max 2 MB, WebP/JPEG only). Files go to `<user id>/avatar-<timestamp>.webp` / `banner-...`; Storage RLS only lets you upload, list and delete in your own folder. Every upload gets a new name (cached for a year, no stale CDN copies); the old file is removed after switching.
@@ -211,7 +215,7 @@ Dark, crimson and antique gold. Cinzel for headings (`font-display`), Inter for 
 Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Page content renders inside `<main>`, so pages start with a `Container` (`@/components/layout/container`) and a `PageHeader` (the page's `h1`), not their own `<main>`.
 
 - **Navigation:** sections are listed once in `src/lib/nav.ts` (header, mobile menu and footer all read from it). The current section gets `aria-current="page"`.
-- **Header:** `src/components/layout/site-header.tsx`. Shows "Log in" when logged out and your avatar when logged in (`getCurrentUser()` in `src/lib/auth/current-user.ts`, cached per request). That part sits in a `<Suspense>` because `cacheComponents` is on: anything reading cookies must be inside a Suspense boundary (or a route with a `loading.tsx`).
+- **Header:** `src/components/layout/site-header.tsx`. Shows "Log in" when logged out and your avatar when logged in; on desktop the avatar opens the account menu (`user-menu.tsx`: Your profile, Edit profile, Log out; closes on Escape, outside click, focus leaving and navigation), on mobile it links to `/profile` (`getCurrentUser()` in `src/lib/auth/current-user.ts`, cached per request). That part sits in a `<Suspense>` because `cacheComponents` is on: anything reading cookies must be inside a Suspense boundary (or a route with a `loading.tsx`).
 - **Mobile menu:** below `md`. Closes on Escape, on navigation and when the window grows past `md`; locks page scroll while open.
 - **States:** `Skeleton` and `EmptyState` in `@/components/ui`. Default page skeleton in `src/app/loading.tsx` (sections can add their own, see `songs/loading.tsx`), plus `error.tsx`, `global-error.tsx` and `not-found.tsx`.
 

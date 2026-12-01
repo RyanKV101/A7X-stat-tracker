@@ -10,8 +10,10 @@ import {
   safeNextPath,
   validateEmail,
   validateNewPassword,
+  USERNAME_TAKEN,
   validateUsername,
 } from "@/lib/auth/validation";
+import { usernameAvailability } from "@/lib/auth/username";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
@@ -83,28 +85,12 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   // "Confirm email" switched off in Supabase: the user is logged in right away.
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/profile/setup?welcome=1");
+    redirect("/profile/edit?welcome=1");
   }
 
   // Also the case when the email already has an account: Supabase doesn't say so (to avoid
   // revealing who is registered), and the page tells them to log in or reset their password.
   return { status: "success", email };
-}
-
-const USERNAME_TAKEN = "That username is already taken. Try another one.";
-
-/** `profiles.username` is citext, so this match is case-insensitive like the unique index. */
-async function usernameAvailability(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  username: string,
-): Promise<"available" | "taken" | "unknown"> {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("username", username)
-    .maybeSingle();
-  if (error) return "unknown";
-  return data ? "taken" : "available";
 }
 
 /** Live check for the sign-up form (on blur). Returns an error message, or null when it's free. */

@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { Container } from "./container";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
+import { UserMenu } from "./user-menu";
 import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
@@ -32,16 +33,26 @@ export function SiteHeader() {
   );
 }
 
-/** Log in button or avatar, plus the mobile menu (which also shows the account). */
+/** Log in button or the account menu (avatar), plus the mobile menu (which also shows the account). */
 async function AccountSlot() {
   const user = await getCurrentUser();
 
   return (
     <>
       {user ? (
-        <Link href="/profile" className="rounded-full" aria-label={`Your profile (${user.name})`}>
-          <Avatar name={user.name} src={user.avatarUrl} size="sm" ring />
-        </Link>
+        <>
+          <div className="hidden md:block">
+            <UserMenu user={user} />
+          </div>
+          {/* Small screens: the avatar links straight to the profile; the menu has the rest. */}
+          <Link
+            href="/profile"
+            className="rounded-full md:hidden"
+            aria-label={`Your profile (${user.name})`}
+          >
+            <Avatar name={user.name} src={user.avatarUrl} size="sm" ring />
+          </Link>
+        </>
       ) : (
         // Wrapped, because cn() doesn't drop the button's own inline-flex in favour of hidden.
         <div className="hidden md:block">

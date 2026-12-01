@@ -189,6 +189,14 @@ export function EditIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </Icon>
+  );
+}
+
 export const navIcons = {
   songs: SongsIcon,
   quiz: QuizIcon,

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import type { FormState } from "@/lib/auth/form-state";
-import { formText } from "@/lib/auth/validation";
+import { usernameAvailability } from "@/lib/auth/username";
+import { formText, USERNAME_TAKEN, validateUsername } from "@/lib/auth/validation";
 import {
   isOwnProfileImagePath,
   isProfileImageKind,
@@ -65,6 +66,76 @@ export async function updateProfileDetails(
 
   revalidatePath("/", "layout");
   return { status: "success", message: "Your profile is saved.", values };
+}
+
+// ---------------------------------------------------------------------------
+// Username (#17)
+// ---------------------------------------------------------------------------
+
+export type UsernameState = FormState<"username">;
+
+/** Postgres error codes the profiles update can hit. */
+const UNIQUE_VIOLATION = "23505";
+const CHECK_VIOLATION = "23514";
+
+export async function updateUsername(
+  _prev: UsernameState,
+  formData: FormData,
+): Promise<UsernameState> {
+  const username = formText(formData, "username");
+  const values = { username };
+
+  const formatError = validateUsername(username);
+  if (formatError) return { status: "error", fieldErrors: { username: formatError }, values };
+
+  const supabase = await createClient();
+  const userId = await currentUserId(supabase);
+  if (!userId) return { status: "error", message: NOT_LOGGED_IN, values };
+
+  // Own row left out, so changing only the casing (devbat -> DevBat) is allowed.
+  const availability = await usernameAvailability(supabase, username, { exceptUserId: userId });
+  if (availability === "taken") {
+    return { status: "error", fieldErrors: { username: USERNAME_TAKEN }, values };
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ username })
+    .eq("id", userId)
+    .select("username");
+
+  if (error?.code === UNIQUE_VIOLATION) {
+    // Someone took it between the check and the update.
+    return { status: "error", fieldErrors: { username: USERNAME_TAKEN }, values };
+  }
+  if (error?.code === CHECK_VIOLATION) {
+    const message = "Use only letters, numbers and underscores (no spaces).";
+    return { status: "error", fieldErrors: { username: message }, values };
+  }
+  if (error || !data?.length) return { status: "error", message: SOMETHING_WENT_WRONG, values };
+
+  revalidatePath("/", "layout");
+  return {
+    status: "success",
+    message: "Your username is saved.",
+    values: { username: data[0].username },
+  };
+}
+
+/**
+ * Live check for the username field (on blur). Like the sign-up check, but the user's own
+ * username counts as free. Returns an error message, or null when it's fine.
+ */
+export async function checkNewUsername(username: string): Promise<string | null> {
+  if (typeof username !== "string") return null;
+  const value = username.trim();
+  const formatError = validateUsername(value);
+  if (formatError) return formatError;
+  const supabase = await createClient();
+  const userId = await currentUserId(supabase);
+  if (!userId) return null;
+  const availability = await usernameAvailability(supabase, value, { exceptUserId: userId });
+  return availability === "taken" ? USERNAME_TAKEN : null;
 }
 
 // ---------------------------------------------------------------------------

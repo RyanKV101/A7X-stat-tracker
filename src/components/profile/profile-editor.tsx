@@ -8,14 +8,16 @@ import { getMyProfile } from "@/lib/profile/profile";
 
 import { ProfileDetailsForm } from "./profile-details-form";
 import { ProfileImagesEditor } from "./profile-images-editor";
+import { ProfileUsernameForm } from "./profile-username-form";
 
 /**
- * Profile setup (#16): pictures + nickname/bio for the logged-in user. Reads cookies, so
- * render it inside <Suspense>. Logged-out visitors go to the login page and come back here.
+ * Edit profile (#16 setup, #17 edit): pictures, nickname/bio and username for the logged-in
+ * user. Every part saves on its own. Reads cookies, so render it inside <Suspense>.
+ * Logged-out visitors go to the login page and come back here.
  */
-export async function ProfileSetup({ welcome }: { welcome: Promise<boolean> }) {
+export async function ProfileEditor({ welcome }: { welcome: Promise<boolean> }) {
   const [result, isWelcome] = await Promise.all([getMyProfile(), welcome]);
-  if (result.status === "logged-out") redirect("/login?next=/profile/setup");
+  if (result.status === "logged-out") redirect("/login?next=/profile/edit");
   if (result.status === "error") {
     return (
       <EmptyState
@@ -49,16 +51,17 @@ export async function ProfileSetup({ welcome }: { welcome: Promise<boolean> }) {
         bannerUrl={profile.bannerUrl}
       />
       <ProfileDetailsForm nickname={profile.nickname} bio={profile.bio} />
+      <ProfileUsernameForm username={profile.username} />
       <div className="flex flex-wrap gap-3">
         <Link href="/profile" className={buttonClasses({ variant: "outline" })}>
-          {isWelcome ? "Skip for now" : "Back to my profile"}
+          {isWelcome ? "Skip for now" : "View my profile"}
         </Link>
       </div>
     </div>
   );
 }
 
-export function ProfileSetupSkeleton() {
+export function ProfileEditorSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true">
       <Card className="overflow-hidden">
@@ -82,6 +85,11 @@ export function ProfileSetupSkeleton() {
         <Skeleton className="h-10" />
         <Skeleton className="h-28" />
         <Skeleton className="h-10 w-24" />
+      </Card>
+      <Card className="flex flex-col gap-5 p-6">
+        <Skeleton className="h-6 w-28" />
+        <Skeleton className="h-10" />
+        <Skeleton className="h-10 w-36" />
       </Card>
     </div>
   );

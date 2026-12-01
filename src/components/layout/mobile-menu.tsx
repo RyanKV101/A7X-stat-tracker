@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { LogOutButton } from "@/components/auth/logout-button";
-import { CloseIcon, MenuIcon } from "@/components/icons";
+import { CloseIcon, EditIcon, MenuIcon } from "@/components/icons";
 import { Avatar, buttonClasses } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
@@ -98,6 +98,14 @@ export function MobileMenu({ user }: { user: CurrentUser | null }) {
                   <span className="text-foreground font-semibold">{user.name}</span>
                   {user.username && <span className="text-subtle text-sm">@{user.username}</span>}
                 </span>
+              </Link>
+              <Link
+                href="/profile/edit"
+                onClick={close}
+                className={buttonClasses({ variant: "outline", size: "md", className: "w-full" })}
+              >
+                <EditIcon className="size-4" />
+                Edit profile
               </Link>
               <LogOutButton variant="ghost" size="md" className="w-full" />
             </div>

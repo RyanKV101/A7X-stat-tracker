@@ -6,7 +6,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { logOut } from "@/app/auth/actions";
-import { ChevronDownIcon, EditIcon, LogOutIcon, ProfileIcon } from "@/components/icons";
+import {
+  ChevronDownIcon,
+  EditIcon,
+  LogOutIcon,
+  ProfileIcon,
+  SettingsIcon,
+} from "@/components/icons";
 import { Avatar } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
@@ -16,9 +22,9 @@ const itemClasses =
 
 /**
  * Account menu in the desktop header (#17): the avatar opens a small panel with Profile,
- * Edit profile and Log out. Disclosure pattern (button + `aria-expanded`), so links stay links
- * and Tab works as usual. Closes on Escape (focus back to the button), a click outside,
- * focus leaving the menu and navigation. Below `md` the mobile menu has these instead.
+ * Edit profile, Account settings (#18) and Log out. Disclosure pattern (button +
+ * `aria-expanded`), so links stay links and Tab works as usual. Closes on Escape (focus back
+ * to the button), a click outside, focus leaving the menu and navigation. Below `md` the mobile menu has these instead.
  */
 export function UserMenu({ user }: { user: CurrentUser }) {
   const pathname = usePathname();
@@ -110,6 +116,17 @@ export function UserMenu({ user }: { user: CurrentUser }) {
             >
               <EditIcon />
               Edit profile
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/account"
+              onClick={close}
+              className={itemClasses}
+              aria-current={pathname === "/account" ? "page" : undefined}
+            >
+              <SettingsIcon />
+              Account settings
             </Link>
           </li>
           <li className="border-border mt-1 border-t pt-1">

@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
-/** Email link types this app sends (sign-up, password reset; email change follows in #18). */
+/** Email link types this app sends (sign-up, password reset, email change since #18). */
 const OTP_TYPES = new Set<EmailOtpType>(["signup", "email", "recovery", "email_change"]);
 
 /**
@@ -23,17 +23,25 @@ export async function GET(request: NextRequest) {
   const type = params.get("type") as EmailOtpType | null;
   const code = params.get("code");
   const isRecovery = type === "recovery";
-  const failed = isRecovery ? "/forgot-password?error=link_expired" : "/login?error=link_expired";
+  const failed = isRecovery
+    ? "/forgot-password?error=link_expired"
+    : type === "email_change"
+      ? "/account?email=link-expired"
+      : "/login?error=link_expired";
 
   if (params.has("error") || params.has("error_code")) redirect(failed);
 
   const supabase = await createClient();
 
   if (tokenHash && type && OTP_TYPES.has(type)) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) redirect(failed);
     if (isRecovery) redirect("/reset-password");
-    if (type === "email_change") redirect("/profile");
+    if (type === "email_change") {
+      // With "Secure email change" both the old and the new address get a link (#18). The first
+      // one only returns a message, no session; the second one finishes the change.
+      redirect(data.session ? "/account?email=changed" : "/account?email=confirm-other");
+    }
     redirect("/profile/edit?welcome=1");
   }
 

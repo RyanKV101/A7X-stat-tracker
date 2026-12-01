@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LogOutButton } from "@/components/auth/logout-button";
-import { AlertIcon, EditIcon, LockIcon } from "@/components/icons";
+import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ListeningStatsPreview } from "@/components/profile/listening-stats-preview";
@@ -77,6 +77,10 @@ async function Profile() {
           <Link href="/profile/edit" className={buttonClasses({ variant: "outline", size: "sm" })}>
             <EditIcon className="size-4" />
             Edit profile
+          </Link>
+          <Link href="/account" className={buttonClasses({ variant: "outline", size: "sm" })}>
+            <SettingsIcon className="size-4" />
+            Account
           </Link>
           <LogOutButton />
         </div>

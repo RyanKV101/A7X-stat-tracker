@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
+import { AUTH_CONFIRM_URL } from "@/lib/auth/urls";
 import {
   formText,
   safeNextPath,
@@ -14,16 +15,7 @@ import {
   validateUsername,
 } from "@/lib/auth/validation";
 import { usernameAvailability } from "@/lib/auth/username";
-import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-
-/**
- * Where the links in auth emails land (#15). The email templates append `?token_hash=...&type=...`
- * to this URL; `src/app/auth/confirm/route.ts` verifies the token and logs the user in.
- * It must match an entry in Supabase's Redirect URLs, or Supabase falls back to the Site URL
- * (the proxy forwards those links to /auth/confirm as well).
- */
-const AUTH_CONFIRM_URL = `${siteUrl}/auth/confirm`;
 
 // ---------------------------------------------------------------------------
 // Sign up

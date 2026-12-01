@@ -52,6 +52,14 @@ export function validateNewPassword(value: string): string | null {
   return null;
 }
 
+/**
+ * Whether the username typed in the delete-account dialog (#18) matches the account's username.
+ * Case-insensitive, like usernames themselves.
+ */
+export function confirmsUsername(typed: string, username: string): boolean {
+  return typed.trim().toLowerCase() === username.toLowerCase();
+}
+
 /** Reads a text field from a submitted form; trims everything except passwords. */
 export function formText(formData: FormData, name: string, { trim = true } = {}): string {
   const value = formData.get(name);

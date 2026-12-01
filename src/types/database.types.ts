@@ -356,6 +356,29 @@ export type Database = {
           },
         ];
       };
+      spotify_export_requests: {
+        Row: {
+          requested_at: string;
+          user_id: string;
+        };
+        Insert: {
+          requested_at?: string;
+          user_id: string;
+        };
+        Update: {
+          requested_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "spotify_export_requests_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

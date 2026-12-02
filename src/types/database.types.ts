@@ -124,6 +124,77 @@ export type Database = {
           },
         ];
       };
+      listenbrainz_connections: {
+        Row: {
+          created_at: string;
+          export_id: number | null;
+          export_month: string | null;
+          export_progress: string | null;
+          export_status: string | null;
+          last_synced_at: string | null;
+          plays_imported: number;
+          sync_cursor: number | null;
+          sync_done: number;
+          sync_error: string | null;
+          sync_mode: string | null;
+          sync_total: number | null;
+          sync_window_from: string | null;
+          sync_window_to: string | null;
+          synced_until: string | null;
+          token: string;
+          user_id: string;
+          username: string;
+        };
+        Insert: {
+          created_at?: string;
+          export_id?: number | null;
+          export_month?: string | null;
+          export_progress?: string | null;
+          export_status?: string | null;
+          last_synced_at?: string | null;
+          plays_imported?: number;
+          sync_cursor?: number | null;
+          sync_done?: number;
+          sync_error?: string | null;
+          sync_mode?: string | null;
+          sync_total?: number | null;
+          sync_window_from?: string | null;
+          sync_window_to?: string | null;
+          synced_until?: string | null;
+          token: string;
+          user_id: string;
+          username: string;
+        };
+        Update: {
+          created_at?: string;
+          export_id?: number | null;
+          export_month?: string | null;
+          export_progress?: string | null;
+          export_status?: string | null;
+          last_synced_at?: string | null;
+          plays_imported?: number;
+          sync_cursor?: number | null;
+          sync_done?: number;
+          sync_error?: string | null;
+          sync_mode?: string | null;
+          sync_total?: number | null;
+          sync_window_from?: string | null;
+          sync_window_to?: string | null;
+          synced_until?: string | null;
+          token?: string;
+          user_id?: string;
+          username?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listenbrainz_connections_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       listening_imports: {
         Row: {
           export_end_date: string;
@@ -421,7 +492,7 @@ export type Database = {
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
-      play_source: "spotify_file" | "lastfm";
+      play_source: "spotify_file" | "lastfm" | "listenbrainz";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
       quiz_difficulty: "easy" | "medium" | "hard";
     };
@@ -546,7 +617,7 @@ export const Constants = {
   public: {
     Enums: {
       album_type: ["studio", "live", "ep", "single", "compilation"],
-      play_source: ["spotify_file", "lastfm"],
+      play_source: ["spotify_file", "lastfm", "listenbrainz"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],
       quiz_difficulty: ["easy", "medium", "hard"],
     },

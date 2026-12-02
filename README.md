@@ -7,7 +7,7 @@ Fan site for Avenged Sevenfold: browse every song, play the quiz, track your lis
 - [Next.js](https://nextjs.org) (App Router, TypeScript)
 - [Tailwind CSS](https://tailwindcss.com)
 - [Supabase](https://supabase.com) (auth, Postgres, storage)
-- Spotify Extended Streaming History upload + [Last.fm](https://www.last.fm/api) for listening data
+- Spotify Extended Streaming History upload + [ListenBrainz](https://listenbrainz.org) for listening data
 
 ## Getting started
 
@@ -87,7 +87,7 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 - **Account settings (#18):** server actions in `src/app/account/actions.ts`, forms in `src/components/account/`, linked from the account menu, the mobile menu and `/profile`. Every change needs your current password, checked by `verifyPassword()` (`src/lib/auth/verify-password.ts`): it signs in on a separate client without cookies and ends that extra session right away, so your own session isn't touched.
   - **Email:** `updateUser({ email })` sends a confirmation link (template `supabase/templates/email_change.html`). With "Secure email change" on, the current address gets one too and both must be clicked; until then you keep logging in with the old address and `/account` shows the pending change. `/auth/confirm` sends you to `/account?email=confirm-other` after the first link and `/account?email=changed` once it's done. An address that's already in use gives an error.
   - **Password:** current password + new password twice (same rules as sign-up). Afterwards your other devices are logged out (`signOut({ scope: "others" })`).
-  - **Delete account:** a confirmation dialog where you retype your username and current password. Then the action removes everything in `profile-images/<user id>/` (Storage files don't cascade; if that fails nothing is deleted) and deletes the auth user with the admin API (`src/lib/supabase/admin.ts`, needs `SUPABASE_SECRET_KEY` on the server). All tables cascade from `auth.users` -> `profiles`: quiz attempts, plays, imports, the Last.fm connection and follows. The session cookies are cleared and you land on `/account/deleted`.
+  - **Delete account:** a confirmation dialog where you retype your username and current password. Then the action removes everything in `profile-images/<user id>/` (Storage files don't cascade; if that fails nothing is deleted) and deletes the auth user with the admin API (`src/lib/supabase/admin.ts`, needs `SUPABASE_SECRET_KEY` on the server). All tables cascade from `auth.users` -> `profiles`: quiz attempts, plays, imports, the ListenBrainz connection and follows. The session cookies are cleared and you land on `/account/deleted`.
 
 ### Supabase dashboard setup (hosted project)
 
@@ -173,9 +173,9 @@ Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`Qui
 `/stats` stays locked until the user has at least one play (`getStatsAccess()` in `src/lib/stats/access.ts`, rendered by `StatsGate` in `src/components/stats/` inside `<Suspense>`):
 
 - **Logged out:** how unlocking works, with log-in / sign-up links (`?next=/stats`).
-- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm, with a "Connect Last.fm" button (#22).
+- **Locked:** the two options (Spotify Extended Streaming History upload, ListenBrainz), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to ListenBrainz, ending in the token form (#22).
 - **Waiting for your Spotify export:** after "I've requested my export" the request date is stored in `spotify_export_requests` (owner-only table, one row per user, migration `20261201150000_stats_unlock.sql`), so the waiting state shows on every device: requested date, "expected by" (+30 days), a calendar reminder (`.ics`, built by `src/lib/stats/export-request.ts`), "I requested it again" and "Stop waiting". After 30 days it nudges to check spam or request again. Dates are shown in Europe/Amsterdam.
-- **Unlocked:** placeholder until the real stats arrive (#24), plus "Your Last.fm" (or a card to connect it, #22) and "Your Spotify data" (#21): "data up to" and "last uploaded" from the newest `listening_imports` row, how to request a new export, and the upload for a newer export.
+- **Unlocked:** placeholder until the real stats arrive (#24), plus "Your ListenBrainz" (or a card to connect it, #22) and "Your Spotify data" (#21): "data up to" and "last uploaded" from the newest `listening_imports` row, how to request a new export, and the upload for a newer export.
 
 ### Spotify upload
 
@@ -196,17 +196,22 @@ Once unlocked, `/stats` keeps an upload card (`SpotifyUpload` with `variant="upd
 - **No new A7X plays:** on the unlocked page a newer export without new Avenged Sevenfold plays is still recorded (0 new plays), so "data up to" moves forward. On the locked page a file without matched plays still shows "No Avenged Sevenfold plays we could match" and saves nothing.
 - **Summary:** new plays, plays already there, how "data up to" changed, untracked plays, and "Upload another file". The page refreshes right after the upload so the "Your Spotify data" card shows the new date while the summary stays on screen.
 
-### Last.fm
+### ListenBrainz
 
-Users can connect Last.fm next to (or instead of) the Spotify file (#22). Code in `src/lib/lastfm/`, UI in `src/components/stats/lastfm-*.tsx`.
+Users can connect [ListenBrainz](https://listenbrainz.org) next to (or instead of) the Spotify file (#22). The first version used Last.fm, but since 1 December 2026 every Last.fm API key needs a paid Last.fm Pro subscription, so it was swapped for ListenBrainz (free, open source, can record Spotify listening itself). Code in `src/lib/listenbrainz/`, UI in `src/components/stats/listenbrainz-*.tsx`.
 
-- **Connecting:** "Connect Last.fm" goes to `/stats/lastfm/connect` (route handler: logged in? sets a short-lived httpOnly cookie with the user id + a nonce, redirects to Last.fm's web auth). Last.fm comes back to `/stats/lastfm/callback?token=...`, which checks the cookie, trades the token for a session key (`auth.getSession`, signed with `LASTFM_API_SECRET`) and stores it with the secret-key client. Then `/stats?lastfm=connected#lastfm` (or `failed` / `expired` / `unavailable`). Connecting the same Last.fm account again keeps the synced plays; another account replaces them.
-- **Sync:** `syncLastfmStep()` (`src/lib/lastfm/sync.ts`) reads `user.getRecentTracks` (200 per page, signed with the session key so hidden listening works too) for a fixed window, from the oldest page to the newest, and saves the cursor after every step, so it can stop anywhere and continue later. The first run (no `synced_until` yet) is the full history import; later runs start 3 days before `synced_until` to catch scrobbles that reach Last.fm late. Only Avenged Sevenfold scrobbles that match one of our songs are kept (same matcher as the Spotify upload, without URI).
-- **What's stored:** `plays` rows with `source = 'lastfm'`, `ms_played` = the song's length and `is_estimate = true` (minutes = plays × song length), `skipped = null`. The `plays` unique key makes re-reading a page harmless.
-- **When it runs:** right after connecting (the browser calls the `syncLastfm` server action in a loop with a progress bar; big histories take a few minutes and continue later if the tab closes), when `/stats` opens and the last sync is older than 6 hours, on "Sync now", and every night via Vercel Cron (`/api/cron/lastfm-sync`, `vercel.json`, needs `CRON_SECRET`; oldest synced first, 45 s budget per run).
-- **Errors:** a session key Last.fm no longer accepts (access removed on Last.fm, account renamed) sets `sync_error = 'session_expired'`: syncing stops and `/stats` asks to reconnect. Rate limits and outages keep the progress and try again later.
-- **Disconnect:** `disconnectLastfm` deletes the connection and every Last.fm play; Spotify file plays stay. The dialog also links to Last.fm's Applications settings to revoke our access there.
-- **Database:** migration `20261202100000_lastfm_sync.sql` adds the sync columns to `lastfm_connections` and takes away `insert`/`update` and the `session_key` column from the `authenticated` role, so the browser can read the status but not the key, and only the server can create or change a connection.
+- **Connecting:** the user pastes their ListenBrainz user token (listenbrainz.org/settings). The `connectListenBrainz` action checks it with `GET /1/validate-token` (gives the account name) and stores it with the secret-key client. The token proves the account is theirs and is needed for the export API. Connecting the same account again (e.g. with a reset token) keeps the synced plays; another account replaces them. No app key is needed.
+- **API etiquette:** every call sends `User-Agent: A7X-Stat-Tracker/1.0 ( <site URL> )` (ListenBrainz requires a contact), calls are spaced ~1 s apart, 429 answers become "try again later". ListenBrainz's bot protection now and then answers with an HTML page instead of JSON; that call is retried once.
+- **Sync:** `syncListenBrainzStep()` (`src/lib/listenbrainz/sync.ts`) runs one step and saves its state in `listenbrainz_connections`, so it can stop anywhere and continue later.
+  - First import up to 10,000 listens: the listens endpoint (`max_ts`, 1,000 per call) walking back from now.
+  - First import above 10,000: ListenBrainz asks apps to use its export API instead. We request (or reuse) a full export, check back until it's ready (it can take a while), download the ZIP and import its `listens/<year>/<month>.jsonl` files one by one (read with the ZIP reader from the Spotify upload, `src/lib/stats/zip.ts`). Then a normal sync picks up what came after the export.
+  - Later syncs: the listens endpoint from 3 days before `synced_until` (late listens) up to now.
+  - Only Avenged Sevenfold listens that match one of our songs are kept (same matcher as the Spotify upload; ListenBrainz often knows the Spotify track, which matches on URI).
+- **What's stored:** `plays` rows with `source = 'listenbrainz'`, `ms_played` = the song's length and `is_estimate = true` (minutes = plays × song length), `skipped = null`. The `plays` unique key makes re-reading listens harmless.
+- **When it runs:** right after connecting (the browser calls the `syncListenBrainz` server action in a loop with a progress bar, every 30 s while an export is being prepared; it continues later if the tab closes), when `/stats` opens and the last sync is older than 6 hours, on "Sync now", and every night via Vercel Cron (`/api/cron/listenbrainz-sync`, `vercel.json`, needs `CRON_SECRET`; oldest synced first, 4 minute budget per run).
+- **Errors:** a token ListenBrainz no longer accepts (only noticed by the export API, which is the only call that needs it) or an account that's gone sets `sync_error = 'token_invalid'`: syncing stops and `/stats` shows the token form to reconnect. Rate limits and outages keep the progress and try again later.
+- **Disconnect:** `disconnectListenBrainz` deletes the connection (and so the token) and every ListenBrainz play; Spotify file plays stay.
+- **Database:** migration `20261202150000_listenbrainz.sql` adds `listenbrainz` to the `play_source` enum and the `listenbrainz_connections` table. Users can read their own row except `token` (column grants) and delete it; only the server writes it. `lastfm_connections` (from the Last.fm version) is unused now; drop it in a migration once this is live on `main`.
 
 ## Deployment
 
@@ -230,11 +235,9 @@ Set in Vercel under Project Settings -> Environment Variables:
 | `NEXT_PUBLIC_SUPABASE_URL`             | ✓              | ✓             |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓              | ✓             |
 | `SUPABASE_SECRET_KEY`                  | ✓ (sensitive)  | ✓ (sensitive) |
-| `LASTFM_API_KEY`                       | ✓              | ✓             |
-| `LASTFM_API_SECRET`                    | ✓ (sensitive)  | ✓ (sensitive) |
 | `CRON_SECRET`                          | ✓ (sensitive)  |               |
 
-Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly Last.fm sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
+Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly ListenBrainz sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
 Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 

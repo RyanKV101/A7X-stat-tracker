@@ -46,7 +46,7 @@ export function DeleteAccount({ username }: { username: string }) {
           <ul className="text-muted list-disc space-y-1 pl-5 text-sm">
             <li>Your profile: username, nickname, bio, profile picture and banner</li>
             <li>Your quiz answers and quiz stats</li>
-            <li>Your listening history, uploads and Last.fm connection</li>
+            <li>Your listening history, uploads and ListenBrainz connection</li>
             <li>Who you follow and who follows you</li>
           </ul>
           <div>

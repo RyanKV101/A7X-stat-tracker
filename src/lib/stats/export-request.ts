@@ -4,8 +4,6 @@
  */
 
 export const SPOTIFY_PRIVACY_URL = "https://www.spotify.com/account/privacy/";
-export const LASTFM_APPLICATIONS_URL = "https://www.last.fm/settings/applications";
-export const LASTFM_SIGNUP_URL = "https://www.last.fm/join";
 
 /** Spotify says the Extended Streaming History can take up to 30 days. */
 export const SPOTIFY_EXPORT_MAX_DAYS = 30;
@@ -72,7 +70,7 @@ export function formatStatsDate(date: Date): string {
   }).format(date);
 }
 
-/** "2 December 2026 at 14:05" in STATS_TIME_ZONE, e.g. when Last.fm last synced (#22). */
+/** "2 December 2026 at 14:05" in STATS_TIME_ZONE, e.g. when ListenBrainz last synced (#22). */
 export function formatStatsDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: STATS_TIME_ZONE,

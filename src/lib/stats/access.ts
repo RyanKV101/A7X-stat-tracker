@@ -1,12 +1,12 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
-import { getLastfmStatus, type LastfmStatus } from "@/lib/lastfm/connection";
+import { getListenBrainzStatus, type ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 import { createClient } from "@/lib/supabase/server";
 
 export type StatsAccess = {
   userId: string;
-  /** At least one play stored (from a Spotify file or Last.fm). Unlocks the stats page. */
+  /** At least one play stored (from a Spotify file or ListenBrainz). Unlocks the stats page. */
   hasData: boolean;
   /** Set while the user waits for their Spotify export (#19). ISO timestamp. */
   exportRequestedAt: string | null;
@@ -15,8 +15,8 @@ export type StatsAccess = {
    * it was uploaded. Null when no upload finished yet (also after an interrupted upload).
    */
   spotifyImport: SpotifyImportInfo | null;
-  /** The Last.fm connection (#22), null when not connected. */
-  lastfm: LastfmStatus | null;
+  /** The ListenBrainz connection (#22), null when not connected. */
+  listenBrainz: ListenBrainzStatus | null;
 };
 
 export type SpotifyImportInfo = { exportEndDate: string; uploadedAt: string };
@@ -37,7 +37,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
     const userId = data?.claims?.sub;
     if (!userId) return { status: "logged-out" };
 
-    const [plays, request, latestImport, lastfm] = await Promise.all([
+    const [plays, request, latestImport, listenBrainz] = await Promise.all([
       supabase.from("plays").select("id").eq("user_id", userId).limit(1),
       supabase
         .from("spotify_export_requests")
@@ -52,7 +52,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
         .order("uploaded_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
-      getLastfmStatus(supabase, userId),
+      getListenBrainzStatus(supabase, userId),
     ]);
     if (plays.error || request.error || latestImport.error) return { status: "error" };
 
@@ -68,7 +68,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
               uploadedAt: latestImport.data.uploaded_at,
             }
           : null,
-        lastfm,
+        listenBrainz,
       },
     };
   } catch (error) {

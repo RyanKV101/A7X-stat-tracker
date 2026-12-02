@@ -5,7 +5,7 @@ import { buttonClasses, Card, CardContent, CardHeader, EmptyState } from "@/comp
 
 /**
  * Listening stats on the profile (#17). There's no listening data yet (#19-#24 add the upload,
- * Last.fm and the numbers), so this points to the stats page; replace it with the real summary
+ * ListenBrainz and the numbers), so this points to the stats page; replace it with the real summary
  * (minutes, plays, top song for the selected range) once #24 exists.
  */
 export function ListeningStatsPreview() {
@@ -22,7 +22,7 @@ export function ListeningStatsPreview() {
             as="h3"
             icon={<StatsIcon />}
             title="No listening data yet"
-            description="Upload your Spotify streaming history or connect Last.fm to see your minutes, top songs and your listener title here."
+            description="Upload your Spotify streaming history or connect ListenBrainz to see your minutes, top songs and your listener title here."
             action={
               <Link href="/stats" className={buttonClasses({ variant: "outline" })}>
                 Unlock your stats

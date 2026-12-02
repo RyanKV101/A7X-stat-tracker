@@ -8,7 +8,14 @@ import {
   type ImportPlay,
   validateImportPlay,
 } from "@/lib/stats/spotify-history";
-import { type SyncFailure, type SyncStepResult, syncLastfmStep } from "@/lib/lastfm/sync";
+import { ListenBrainzError, validateToken } from "@/lib/listenbrainz/api";
+import { saveListenBrainzConnection } from "@/lib/listenbrainz/connection";
+import { cleanListenBrainzToken } from "@/lib/listenbrainz/listens";
+import {
+  type SyncFailure,
+  type SyncStepResult,
+  syncListenBrainzStep,
+} from "@/lib/listenbrainz/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -151,44 +158,100 @@ export async function finishSpotifyImport(input: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Last.fm (#22)
+// ListenBrainz (#22)
 // ---------------------------------------------------------------------------------------------
 
-export type LastfmSyncResult =
+export type ConnectListenBrainzState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+};
+
+/**
+ * "Connect ListenBrainz" (#22): checks the pasted user token with ListenBrainz
+ * (`validate-token` gives the account it belongs to) and stores it with the secret-key client.
+ * The browser then starts the first import (`syncListenBrainz`).
+ */
+export async function connectListenBrainz(
+  _previous: ConnectListenBrainzState,
+  formData: FormData,
+): Promise<ConnectListenBrainzState> {
+  const token = cleanListenBrainzToken(formData.get("token"));
+  if (!token) {
+    return {
+      status: "error",
+      message:
+        "That doesn't look like a ListenBrainz user token. Copy it again from your settings.",
+    };
+  }
+  const { userId } = await currentUser();
+  if (!userId) return { status: "error", message: NOT_LOGGED_IN };
+
+  let account: { username: string } | null;
+  try {
+    account = await validateToken(token);
+  } catch (error) {
+    const busy = error instanceof ListenBrainzError && error.kind === "rate-limited";
+    return {
+      status: "error",
+      message: busy
+        ? "ListenBrainz asked us to slow down. Try again in a minute."
+        : "We couldn't reach ListenBrainz. Please try again in a moment.",
+    };
+  }
+  if (!account) {
+    return {
+      status: "error",
+      message:
+        "ListenBrainz doesn't know this token. Copy it again from your settings (it changes when you reset it).",
+    };
+  }
+
+  try {
+    await saveListenBrainzConnection(userId, { username: account.username, token });
+  } catch (error) {
+    console.error("Saving the ListenBrainz connection failed", error);
+    return { status: "error", message: SOMETHING_WENT_WRONG };
+  }
+  revalidatePath("/stats");
+  return { status: "success" };
+}
+
+export type ListenBrainzSyncResult =
   | Exclude<SyncStepResult, { status: "error" }>
   | { status: "error"; reason: SyncFailure | "logged-out"; added: number };
 
-/** One step of this user's Last.fm sync: max this long / this many pages per call. */
-const SYNC_STEP_MS = 8_000;
-const SYNC_STEP_PAGES = 20;
+/** One step: max this long / this many pages per call (an export file always finishes). */
+const SYNC_STEP_MS = 10_000;
+const SYNC_STEP_PAGES = 8;
 
 /**
- * Runs one Last.fm sync step for the logged-in user (#22): the browser calls it in a loop for the
- * full history import (with a progress bar), for "Sync now" and when /stats opens with stale
- * data. The sync itself uses the secret-key client (it needs the session key), always for the
- * user id from the session.
+ * Runs one ListenBrainz sync step for the logged-in user (#22): the browser calls it in a loop
+ * for the first import (progress bar; every 30 s while ListenBrainz prepares an export), for
+ * "Sync now" and when /stats opens with stale data. Uses the secret-key client (it needs the
+ * token), always for the user id from the session.
  */
-export async function syncLastfm(): Promise<LastfmSyncResult> {
+export async function syncListenBrainz(): Promise<ListenBrainzSyncResult> {
   const { userId } = await currentUser();
   if (!userId) return { status: "error", reason: "logged-out", added: 0 };
-  return syncLastfmStep(createAdminClient(), userId, {
+  return syncListenBrainzStep(createAdminClient(), userId, {
     deadline: Date.now() + SYNC_STEP_MS,
     maxPages: SYNC_STEP_PAGES,
   });
 }
 
-export type DisconnectLastfmResult = { status: "ok" } | { status: "error"; message: string };
+export type DisconnectListenBrainzResult = { status: "ok" } | { status: "error"; message: string };
 
 /**
- * "Disconnect Last.fm" (#22): removes the connection (stops every sync) and then every Last.fm
- * play, with the user's own session (RLS: own rows only). Spotify file plays stay.
+ * "Disconnect ListenBrainz" (#22): removes the connection (stops every sync, forgets the token)
+ * and then every ListenBrainz play, with the user's own session (RLS: own rows only). Spotify
+ * file plays stay.
  */
-export async function disconnectLastfm(): Promise<DisconnectLastfmResult> {
+export async function disconnectListenBrainz(): Promise<DisconnectListenBrainzResult> {
   const { supabase, userId } = await currentUser();
   if (!userId) return { status: "error", message: NOT_LOGGED_IN };
 
   const { error: connectionError } = await supabase
-    .from("lastfm_connections")
+    .from("listenbrainz_connections")
     .delete()
     .eq("user_id", userId);
   if (connectionError) return { status: "error", message: SOMETHING_WENT_WRONG };
@@ -197,11 +260,11 @@ export async function disconnectLastfm(): Promise<DisconnectLastfmResult> {
     .from("plays")
     .delete()
     .eq("user_id", userId)
-    .eq("source", "lastfm");
+    .eq("source", "listenbrainz");
   if (playsError) {
     return {
       status: "error",
-      message: "Last.fm is disconnected, but removing its plays failed. Please try again.",
+      message: "ListenBrainz is disconnected, but removing its plays failed. Please try again.",
     };
   }
 

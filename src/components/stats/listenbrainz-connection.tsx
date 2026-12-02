@@ -3,57 +3,80 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { disconnectLastfm, type LastfmSyncResult, syncLastfm } from "@/app/stats/actions";
+import {
+  disconnectListenBrainz,
+  type ListenBrainzSyncResult,
+  syncListenBrainz,
+} from "@/app/stats/actions";
 import { FormAlert } from "@/components/auth/form-alert";
 import { RadioIcon } from "@/components/icons";
-import { Badge, Button, buttonClasses, Card, Modal } from "@/components/ui";
-import type { LastfmStatus } from "@/lib/lastfm/connection";
-import { lastfmProfileUrl } from "@/lib/lastfm/recent-tracks";
-import { formatStatsDateTime, LASTFM_APPLICATIONS_URL } from "@/lib/stats/export-request";
+import { Badge, Button, Card, Modal } from "@/components/ui";
+import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
+import { LISTENBRAINZ_SETTINGS_URL, listenBrainzProfileUrl } from "@/lib/listenbrainz/listens";
+import type { SyncProgress } from "@/lib/listenbrainz/sync";
+import { formatStatsDateTime } from "@/lib/stats/export-request";
 
 import { ExternalLink } from "./external-link";
+import { ListenBrainzConnectForm } from "./listenbrainz-connect-form";
 
 /** Sync by itself when the page opens and the last sync is older than this. */
-export const LASTFM_STALE_MS = 6 * 60 * 60 * 1000;
+export const LISTENBRAINZ_STALE_MS = 6 * 60 * 60 * 1000;
+/** While ListenBrainz prepares an export, check back this often. */
+const EXPORT_POLL_MS = 30_000;
 /** Safety net against a sync that never says "done" (e.g. two tabs racing forever). */
 const MAX_STEPS = 2_000;
-
-export const LASTFM_CONNECT_HREF = "/stats/lastfm/connect";
 
 const numberFormat = new Intl.NumberFormat("en-GB");
 const count = (value: number) => numberFormat.format(value);
 const plural = (value: number, one: string, many: string) =>
   `${count(value)} ${value === 1 ? one : many}`;
 
+type FailureReason = Extract<ListenBrainzSyncResult, { status: "error" }>["reason"];
+
 type SyncState =
   | { step: "idle" }
-  | { step: "syncing"; progress: { done: number; total: number } | null; added: number }
+  | { step: "syncing"; progress: SyncProgress | null; added: number }
   | { step: "done"; added: number }
-  | { step: "error"; reason: Extract<LastfmSyncResult, { status: "error" }>["reason"] };
+  | { step: "error"; reason: FailureReason };
 
-const ERROR_MESSAGES: Record<
-  Exclude<Extract<SyncState, { step: "error" }>["reason"], "session">,
-  string
-> = {
+const ERROR_MESSAGES: Record<Exclude<FailureReason, "token">, string> = {
   "rate-limited":
-    "Last.fm asked us to slow down. Plays found so far are saved; try again in a few minutes.",
-  unavailable: "Last.fm isn't answering right now. Plays found so far are saved; try again later.",
+    "ListenBrainz asked us to slow down. Plays found so far are saved; try again in a few minutes.",
+  unavailable:
+    "ListenBrainz isn't answering right now. Plays found so far are saved; try again later.",
   failed: "Syncing didn't work. Plays found so far are saved; please try again.",
   "logged-out": "You're no longer logged in. Log in again and retry.",
 };
 
+function progressLabel(progress: SyncProgress | null, importing: boolean): string {
+  if (!progress) return importing ? "Importing your ListenBrainz history…" : "Syncing new plays…";
+  switch (progress.phase) {
+    case "importing":
+    case "importing-export":
+      return progress.total
+        ? `Importing your ListenBrainz history: ${count(Math.min(progress.done, progress.total))} of ${count(progress.total)} listens`
+        : "Importing your ListenBrainz history…";
+    case "preparing":
+      return progress.note
+        ? `ListenBrainz is preparing your history: ${progress.note}`
+        : "ListenBrainz is preparing your history…";
+    case "syncing":
+      return "Syncing new plays…";
+  }
+}
+
 /**
- * "Your Last.fm" card on /stats (#22): who's connected, the full history import with a progress
- * bar, last sync, "Sync now" and "Disconnect". The sync runs in steps (`syncLastfm`, a few pages
- * per call) and starts by itself when the import isn't finished or the last sync is stale; the
- * daily cron does the same for everyone. After plays were added the page refreshes, which
- * unlocks /stats after a first import.
+ * "Your ListenBrainz" card on /stats (#22): who's connected, the first import with progress
+ * (for big histories first a wait while ListenBrainz prepares an export), last sync, "Sync now"
+ * and "Disconnect". The sync runs in steps (`syncListenBrainz`) and starts by itself when the
+ * import isn't finished or the last sync is stale; the daily cron does the same for everyone.
+ * After plays were added the page refreshes, which unlocks /stats after a first import.
  */
-export function LastfmConnection({
+export function ListenBrainzConnection({
   status,
   hasData,
 }: {
-  status: LastfmStatus;
+  status: ListenBrainzStatus;
   /** /stats is already unlocked. */
   hasData: boolean;
 }) {
@@ -66,8 +89,8 @@ export function LastfmConnection({
   const running = useRef(false);
   const mounted = useRef(true);
 
-  const sessionExpired =
-    status.error === "session_expired" || (sync.step === "error" && sync.reason === "session");
+  const tokenInvalid =
+    status.error === "token_invalid" || (sync.step === "error" && sync.reason === "token");
   const syncing = sync.step === "syncing";
 
   // Each run gets an id; the loop starts in an effect once "Syncing…" is on screen. Calling the
@@ -88,7 +111,7 @@ export function LastfmConnection({
     (async () => {
       try {
         for (let steps = 0; steps < MAX_STEPS; steps++) {
-          const result = await syncLastfm();
+          const result = await syncListenBrainz();
           if (!mounted.current) return;
           if (result.status === "not-connected") {
             router.refresh();
@@ -98,7 +121,7 @@ export function LastfmConnection({
           added += result.added;
           if (result.status === "error") {
             setSync({ step: "error", reason: result.reason });
-            if (added > 0) router.refresh();
+            if (added > 0 || result.reason === "token") router.refresh();
             return;
           }
           if (result.status === "done") {
@@ -107,6 +130,10 @@ export function LastfmConnection({
             return;
           }
           setSync({ step: "syncing", progress: result.progress, added });
+          if (result.status === "waiting") {
+            await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_MS));
+            if (!mounted.current) return;
+          }
         }
         setSync({ step: "error", reason: "failed" });
       } catch {
@@ -119,14 +146,15 @@ export function LastfmConnection({
 
   // Continue an unfinished import or refresh stale data when the page opens.
   const autoStart = useRef(
-    status.error !== "session_expired" &&
+    status.error !== "token_invalid" &&
       (status.importing || status.progress !== null || !status.lastSyncedAt),
   );
   const lastSyncedAt = status.lastSyncedAt;
   useEffect(() => {
     mounted.current = true;
-    const stale = lastSyncedAt !== null && Date.now() - Date.parse(lastSyncedAt) > LASTFM_STALE_MS;
-    if (autoStart.current || (stale && status.error !== "session_expired")) {
+    const stale =
+      lastSyncedAt !== null && Date.now() - Date.parse(lastSyncedAt) > LISTENBRAINZ_STALE_MS;
+    if (autoStart.current || (stale && status.error !== "token_invalid")) {
       autoStart.current = false;
       startSync();
     }
@@ -140,7 +168,7 @@ export function LastfmConnection({
   async function onDisconnect() {
     setDisconnecting(true);
     setDisconnectError(null);
-    const result = await disconnectLastfm();
+    const result = await disconnectListenBrainz();
     if (!mounted.current) return;
     setDisconnecting(false);
     if (result.status === "error") {
@@ -153,6 +181,13 @@ export function LastfmConnection({
 
   const importing = status.importing && sync.step !== "done";
   const progress = syncing ? sync.progress : status.progress;
+  const preparing = progress?.phase === "preparing";
+  const bar =
+    progress &&
+    (progress.phase === "importing" || progress.phase === "importing-export") &&
+    progress.total
+      ? { value: Math.min(progress.done, progress.total), max: progress.total }
+      : null;
 
   return (
     <Card className="flex flex-col gap-6 p-6 sm:p-8">
@@ -162,10 +197,10 @@ export function LastfmConnection({
         </div>
         <div className="flex flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="lastfm-heading" className="text-h3 text-foreground">
-              Your Last.fm
+            <h2 id="listenbrainz-heading" className="text-h3 text-foreground">
+              Your ListenBrainz
             </h2>
-            {sessionExpired ? (
+            {tokenInvalid ? (
               <Badge variant="crimson">Reconnect needed</Badge>
             ) : (
               <Badge variant="gold">Connected</Badge>
@@ -173,43 +208,36 @@ export function LastfmConnection({
           </div>
           <p className="text-muted text-sm">
             Connected as{" "}
-            <ExternalLink href={lastfmProfileUrl(status.username)}>{status.username}</ExternalLink>.
-            New Avenged Sevenfold plays are added automatically every day. Minutes are an estimate:
-            plays × song length.
+            <ExternalLink href={listenBrainzProfileUrl(status.username)}>
+              {status.username}
+            </ExternalLink>
+            . New Avenged Sevenfold plays are added automatically every day. Minutes are an
+            estimate: plays × song length.
           </p>
         </div>
       </div>
 
-      {sessionExpired ? (
+      {tokenInvalid ? (
         <FormAlert>
           <p>
-            Last.fm doesn&apos;t accept our connection anymore (access was removed on Last.fm, or
-            the account changed). Connect again to keep your stats updating; nothing you already
-            synced is lost.
+            ListenBrainz doesn&apos;t accept your token anymore (it was reset, or the account
+            changed). Paste your current token from{" "}
+            <ExternalLink href={LISTENBRAINZ_SETTINGS_URL}>ListenBrainz settings</ExternalLink> to
+            keep your stats updating; nothing you already synced is lost.
           </p>
-          <div>
-            <a href={LASTFM_CONNECT_HREF} className={buttonClasses({ size: "sm" })}>
-              Reconnect Last.fm
-            </a>
-          </div>
+          <ListenBrainzConnectForm submitLabel="Reconnect" />
         </FormAlert>
       ) : (
         <>
           {(syncing || importing) && (
             <div className="flex w-full max-w-md flex-col gap-3">
               <p id={statusId} role="status" className="text-foreground text-sm font-medium">
-                {importing
-                  ? progress
-                    ? `Importing your Last.fm history: page ${count(Math.min(progress.done + 1, progress.total))} of ${count(progress.total)}`
-                    : "Importing your Last.fm history…"
-                  : progress
-                    ? `Syncing new plays: page ${count(Math.min(progress.done + 1, progress.total))} of ${count(progress.total)}`
-                    : "Syncing new plays…"}
+                {progressLabel(progress, importing)}
               </p>
               <progress
                 aria-labelledby={statusId}
-                value={progress?.done ?? undefined}
-                max={progress?.total ?? undefined}
+                value={bar?.value}
+                max={bar?.max}
                 className="[&::-moz-progress-bar]:bg-gold-400 [&::-webkit-progress-bar]:bg-ink-800 [&::-webkit-progress-value]:bg-gold-400 h-2 w-full overflow-hidden rounded-full"
               />
               {syncing && sync.added > 0 && (
@@ -218,11 +246,18 @@ export function LastfmConnection({
                   far.
                 </p>
               )}
-              {importing && (
+              {preparing ? (
                 <p className="text-subtle text-xs">
-                  Big histories take a few minutes. You can leave this page: the import continues
-                  when you come back, and every night.
+                  Big histories come as an export that ListenBrainz builds first. That can take a
+                  while; you can leave this page, we import it as soon as it&apos;s ready.
                 </p>
+              ) : (
+                importing && (
+                  <p className="text-subtle text-xs">
+                    You can leave this page: the import continues when you come back, and every
+                    night.
+                  </p>
+                )
               )}
             </div>
           )}
@@ -234,12 +269,12 @@ export function LastfmConnection({
                   ? `Up to date: ${plural(sync.added, "new Avenged Sevenfold play", "new Avenged Sevenfold plays")} added.`
                   : hasData || status.playsImported > 0
                     ? "Up to date: no new Avenged Sevenfold plays since the last sync."
-                    : "Your Last.fm is connected, but it has no Avenged Sevenfold plays yet. Play something and it shows up here after the next sync."}
+                    : "Your ListenBrainz is connected, but it has no Avenged Sevenfold plays yet. Play something and it shows up here after the next sync."}
               </p>
             </FormAlert>
           )}
 
-          {sync.step === "error" && sync.reason !== "session" && (
+          {sync.step === "error" && sync.reason !== "token" && (
             <FormAlert>
               <p>{ERROR_MESSAGES[sync.reason]}</p>
             </FormAlert>
@@ -260,13 +295,13 @@ export function LastfmConnection({
           }
         />
         <StatusTile
-          label="Plays from Last.fm"
+          label="Plays from ListenBrainz"
           value={plural(status.playsImported, "Avenged Sevenfold play", "Avenged Sevenfold plays")}
         />
       </dl>
 
       <div className="flex flex-wrap gap-3">
-        {!sessionExpired && (
+        {!tokenInvalid && (
           <Button size="sm" onClick={startSync} disabled={syncing}>
             {syncing ? "Syncing…" : "Sync now"}
           </Button>
@@ -288,8 +323,8 @@ export function LastfmConnection({
         onClose={() => {
           if (!disconnecting) setConfirming(false);
         }}
-        title="Disconnect Last.fm?"
-        description="We stop syncing and remove every play that came from Last.fm. Plays from your Spotify file stay."
+        title="Disconnect ListenBrainz?"
+        description="We stop syncing, forget your token and remove every play that came from ListenBrainz. Plays from your Spotify file stay."
         footer={
           <>
             <Button variant="outline" onClick={() => setConfirming(false)} disabled={disconnecting}>
@@ -304,12 +339,11 @@ export function LastfmConnection({
         <div className="flex flex-col gap-4 text-sm">
           <p className="text-muted">
             {status.playsImported > 0
-              ? `That's ${plural(status.playsImported, "play", "plays")} from Last.fm. `
+              ? `That's ${plural(status.playsImported, "play", "plays")} from ListenBrainz. `
               : ""}
-            To also remove our access on Last.fm itself, open{" "}
-            <ExternalLink href={LASTFM_APPLICATIONS_URL}>
-              Last.fm settings → Applications
-            </ExternalLink>{" "}
+            Your listens on ListenBrainz itself stay where they are. To be extra safe you can reset
+            your token in{" "}
+            <ExternalLink href={LISTENBRAINZ_SETTINGS_URL}>ListenBrainz settings</ExternalLink>{" "}
             afterwards. You can connect again any time.
           </p>
           {disconnectError && (

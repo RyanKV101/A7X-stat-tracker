@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["dub1"],
-  "crons": [{ "path": "/api/cron/lastfm-sync", "schedule": "17 4 * * *" }]
+  "crons": [{ "path": "/api/cron/listenbrainz-sync", "schedule": "17 4 * * *" }]
 }

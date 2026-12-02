@@ -168,6 +168,15 @@ Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`Qui
 - **Access:** `SECURITY INVOKER`, so RLS decides whose attempts count. Today that's only your own (anyone else's come back as zeros); opening up other people's quiz stats (#30 / #32) only needs a wider `quiz_attempts` select policy. Executable by `authenticated` and `service_role`, not `anon`.
 - **App:** `getQuizStats(userId)` in `src/lib/quiz/stats.ts` calls it via `supabase.rpc` and returns null on failure (the card then shows an error message instead of zeros); `accuracy()` rounds to whole percentages.
 
+## Stats page
+
+`/stats` stays locked until the user has at least one play (`getStatsAccess()` in `src/lib/stats/access.ts`, rendered by `StatsGate` in `src/components/stats/` inside `<Suspense>`):
+
+- **Logged out:** how unlocking works, with log-in / sign-up links (`?next=/stats`).
+- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm. Connecting Last.fm (#22) and uploading (#20) aren't built yet; their buttons show "Coming soon".
+- **Waiting for your Spotify export:** after "I've requested my export" the request date is stored in `spotify_export_requests` (owner-only table, one row per user, migration `20261201150000_stats_unlock.sql`), so the waiting state shows on every device: requested date, "expected by" (+30 days), a calendar reminder (`.ics`, built by `src/lib/stats/export-request.ts`), "I requested it again" and "Stop waiting". After 30 days it nudges to check spam or request again. Dates are shown in Europe/Amsterdam.
+- **Unlocked:** placeholder until the real stats arrive (#24).
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

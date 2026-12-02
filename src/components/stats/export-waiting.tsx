@@ -1,5 +1,5 @@
 import { CalendarIcon, ClockIcon } from "@/components/icons";
-import { Badge, Button, buttonClasses, Card } from "@/components/ui";
+import { Badge, buttonClasses, Card } from "@/components/ui";
 import {
   daysAgo,
   exportReminderHref,
@@ -13,7 +13,7 @@ import { CancelExportForm, RequestExportForm } from "./export-request-forms";
 
 /**
  * "Waiting for your Spotify export" (#19): shown after the user said they requested it, until
- * they upload the file (#20) or stop waiting. Includes a calendar reminder to come back.
+ * they upload the file (#20; "Upload my export" jumps to the upload card) or stop waiting. Includes a calendar reminder to come back.
  */
 export function ExportWaiting({ wait, statsUrl }: { wait: ExportWait; statsUrl: string }) {
   return (
@@ -61,9 +61,10 @@ export function ExportWaiting({ wait, statsUrl }: { wait: ExportWait; statsUrl: 
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button disabled>Upload my export</Button>
-          <Badge>Upload coming soon</Badge>
+        <div>
+          <a href="#spotify-upload" className={buttonClasses()}>
+            Upload my export
+          </a>
         </div>
 
         <div className="border-border flex flex-wrap items-start gap-3 border-t pt-6">

@@ -221,6 +221,14 @@ export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function UploadIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M12 16V4M7 9l5-5 5 5M4 21h16" />
+    </Icon>
+  );
+}
+
 export function RadioIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

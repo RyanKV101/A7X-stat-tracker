@@ -8,6 +8,8 @@ import {
   type ImportPlay,
   validateImportPlay,
 } from "@/lib/stats/spotify-history";
+import { type SyncFailure, type SyncStepResult, syncLastfmStep } from "@/lib/lastfm/sync";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type ExportRequestState = { status: "idle" | "success" | "error"; message?: string };
@@ -145,5 +147,64 @@ export async function finishSpotifyImport(input: {
 
   // Best effort: a leftover request only means the waiting card shows until "Stop waiting".
   await supabase.from("spotify_export_requests").delete().eq("user_id", userId);
+  return { status: "ok" };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Last.fm (#22)
+// ---------------------------------------------------------------------------------------------
+
+export type LastfmSyncResult =
+  | Exclude<SyncStepResult, { status: "error" }>
+  | { status: "error"; reason: SyncFailure | "logged-out"; added: number };
+
+/** One step of this user's Last.fm sync: max this long / this many pages per call. */
+const SYNC_STEP_MS = 8_000;
+const SYNC_STEP_PAGES = 20;
+
+/**
+ * Runs one Last.fm sync step for the logged-in user (#22): the browser calls it in a loop for the
+ * full history import (with a progress bar), for "Sync now" and when /stats opens with stale
+ * data. The sync itself uses the secret-key client (it needs the session key), always for the
+ * user id from the session.
+ */
+export async function syncLastfm(): Promise<LastfmSyncResult> {
+  const { userId } = await currentUser();
+  if (!userId) return { status: "error", reason: "logged-out", added: 0 };
+  return syncLastfmStep(createAdminClient(), userId, {
+    deadline: Date.now() + SYNC_STEP_MS,
+    maxPages: SYNC_STEP_PAGES,
+  });
+}
+
+export type DisconnectLastfmResult = { status: "ok" } | { status: "error"; message: string };
+
+/**
+ * "Disconnect Last.fm" (#22): removes the connection (stops every sync) and then every Last.fm
+ * play, with the user's own session (RLS: own rows only). Spotify file plays stay.
+ */
+export async function disconnectLastfm(): Promise<DisconnectLastfmResult> {
+  const { supabase, userId } = await currentUser();
+  if (!userId) return { status: "error", message: NOT_LOGGED_IN };
+
+  const { error: connectionError } = await supabase
+    .from("lastfm_connections")
+    .delete()
+    .eq("user_id", userId);
+  if (connectionError) return { status: "error", message: SOMETHING_WENT_WRONG };
+
+  const { error: playsError } = await supabase
+    .from("plays")
+    .delete()
+    .eq("user_id", userId)
+    .eq("source", "lastfm");
+  if (playsError) {
+    return {
+      status: "error",
+      message: "Last.fm is disconnected, but removing its plays failed. Please try again.",
+    };
+  }
+
+  revalidatePath("/stats");
   return { status: "ok" };
 }

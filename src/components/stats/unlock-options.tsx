@@ -13,16 +13,23 @@ type Option = {
   href: string;
   linkLabel: string;
   upload?: boolean;
+  /** Primary action next to the guide link, e.g. "Connect Last.fm" (#22). */
+  action?: ReactNode;
 };
 
 /** The two ways to unlock /stats (#19), each linking to its guide further down the page. */
 export function UnlockOptions({
   spotifyBadge,
   canUpload = false,
+  lastfmBadge,
+  lastfmAction,
 }: {
   spotifyBadge?: ReactNode;
   /** Logged in: the Spotify card also links to the upload (#20). */
   canUpload?: boolean;
+  lastfmBadge?: ReactNode;
+  /** "Connect Last.fm" when logged in and not connected yet (#22). */
+  lastfmAction?: ReactNode;
 }) {
   const options: Option[] = [
     {
@@ -45,7 +52,7 @@ export function UnlockOptions({
       id: "lastfm",
       icon: <RadioIcon />,
       title: "Connect Last.fm",
-      badge: <Badge>Coming soon</Badge>,
+      badge: lastfmBadge ?? <Badge>Automatic</Badge>,
       description:
         "Link Spotify to Last.fm and connect it here. Your stats keep updating by themselves.",
       points: [
@@ -55,6 +62,7 @@ export function UnlockOptions({
       ],
       href: "#lastfm-guide",
       linkLabel: "How to set it up",
+      action: lastfmAction,
     },
   ];
 
@@ -91,6 +99,7 @@ export function UnlockOptions({
                   Upload my file
                 </a>
               )}
+              {option.action}
               <a href={option.href} className={buttonClasses({ variant: "outline", size: "sm" })}>
                 {option.linkLabel}
               </a>

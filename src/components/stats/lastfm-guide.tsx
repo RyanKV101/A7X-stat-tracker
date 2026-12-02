@@ -1,14 +1,15 @@
-import { Badge, Button } from "@/components/ui";
+import type { ReactNode } from "react";
+
 import { LASTFM_APPLICATIONS_URL, LASTFM_SIGNUP_URL } from "@/lib/stats/export-request";
 
 import { ExternalLink } from "./external-link";
 import { Step, Steps } from "./steps";
 
 /**
- * What Last.fm gives you and how to link Spotify to it (#19). Connecting Last.fm here is #22,
- * so the last step's button is disabled for now.
+ * What Last.fm gives you and how to link Spotify to it (#19). The last step holds `connect`: the
+ * "Connect Last.fm" button, a log-in link, or "connected" (#22).
  */
-export function LastfmSteps() {
+export function LastfmSteps({ connect }: { connect: ReactNode }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-muted text-sm">
@@ -36,11 +37,12 @@ export function LastfmSteps() {
           </p>
         </Step>
         <Step number={3} title="Connect Last.fm here">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="outline" size="sm" disabled>
-              Connect Last.fm
-            </Button>
-            <Badge>Coming soon</Badge>
+          <div className="flex flex-col gap-3">
+            <p>
+              You&apos;ll go to Last.fm to allow access, then come back here. We import your full
+              Last.fm history right away and add new plays every day.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">{connect}</div>
           </div>
         </Step>
       </Steps>

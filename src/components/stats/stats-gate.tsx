@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { AlertIcon, LockIcon, StatsIcon } from "@/components/icons";
 import { Badge, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import { siteUrl } from "@/lib/site-url";
+import { type LastfmNotice, parseLastfmNotice } from "@/lib/lastfm/connect-cookie";
+import type { LastfmStatus } from "@/lib/lastfm/connection";
 import { getSongs } from "@/lib/songs";
 import { getStatsAccess } from "@/lib/stats/access";
 import { exportWait } from "@/lib/stats/export-request";
@@ -12,7 +14,9 @@ import type { MatchableSong } from "@/lib/stats/spotify-history";
 
 import { ExportWaiting } from "./export-waiting";
 import { RequestExportForm } from "./export-request-forms";
+import { LastfmConnection, LASTFM_CONNECT_HREF } from "./lastfm-connection";
 import { LastfmSteps } from "./lastfm-guide";
+import { LastfmNoticeAlert } from "./lastfm-notice";
 import { SpotifyDataStatus } from "./spotify-data";
 import { SpotifyExportSteps } from "./spotify-export-guide";
 import { SpotifyUpload } from "./spotify-upload";
@@ -24,13 +28,20 @@ import { UnlockOptions } from "./unlock-options";
  * - no data, nothing requested: unlock screen with both options and their guides
  * - waiting for a Spotify export: waiting card first, guides below
  * Logged-in users without data also get the Spotify upload (#20) right below the options.
- * - has data: the stats (placeholder until #24) + "Your Spotify data" with a newer-export
- *   upload (#21)
+ * - has data: the stats (placeholder until #24), "Your Last.fm" (#22) and "Your Spotify data"
+ *   with a newer-export upload (#21)
+ * A Last.fm connection shows its card (import progress, sync, disconnect) in both states;
+ * `?lastfm=` = outcome of the connect flow (#22).
  * Reads cookies, so render it inside <Suspense>.
  */
-export async function StatsGate() {
+export async function StatsGate({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
-  const result = await getStatsAccess();
+  const [result, params] = await Promise.all([getStatsAccess(), searchParams]);
+  const notice = parseLastfmNotice(params.lastfm);
 
   if (result.status === "error") {
     // Never send a logged-in user to /login on a failed query.
@@ -44,7 +55,7 @@ export async function StatsGate() {
   }
 
   if (result.status === "ok" && result.access.hasData) {
-    const { spotifyImport } = result.access;
+    const { spotifyImport, lastfm } = result.access;
     const songs = await matchableSongs();
     return (
       <div className="flex flex-col gap-12">
@@ -53,6 +64,17 @@ export async function StatsGate() {
           title="Your stats are unlocked"
           description="We've got your listening data. Minutes, top songs and fun facts show up here soon."
         />
+        <LastfmSection lastfm={lastfm} notice={notice} hasData>
+          {!lastfm && (
+            <GuideSection
+              id="lastfm-guide"
+              title="Keep your stats updating with Last.fm"
+              description="Connect Last.fm and new plays are added every day, so you don't have to upload a new Spotify file all the time."
+            >
+              <LastfmSteps connect={<ConnectLastfm lastfm={null} loggedIn />} />
+            </GuideSection>
+          )}
+        </LastfmSection>
         <section
           id="spotify-data"
           aria-labelledby="spotify-data-heading"
@@ -80,6 +102,7 @@ export async function StatsGate() {
   }
 
   const loggedIn = result.status === "ok";
+  const lastfm = loggedIn ? result.access.lastfm : null;
   const wait = loggedIn ? exportWait(result.access.exportRequestedAt, new Date()) : null;
   const songs = loggedIn ? await matchableSongs() : null;
 
@@ -91,6 +114,8 @@ export async function StatsGate() {
         <LockedIntro loggedIn={loggedIn} />
       )}
 
+      {(lastfm || notice) && <LastfmSection lastfm={lastfm} notice={notice} hasData={false} />}
+
       <section aria-labelledby="unlock-options-heading" className="flex flex-col gap-5">
         <h2 id="unlock-options-heading" className="text-h3 text-foreground">
           {wait ? "Two ways to unlock" : "Choose how to unlock"}
@@ -98,6 +123,14 @@ export async function StatsGate() {
         <UnlockOptions
           spotifyBadge={wait ? <Badge variant="gold">Requested</Badge> : undefined}
           canUpload={loggedIn}
+          lastfmBadge={lastfm ? <Badge variant="gold">Connected</Badge> : undefined}
+          lastfmAction={
+            loggedIn && !lastfm ? (
+              <a href={LASTFM_CONNECT_HREF} className={buttonClasses({ size: "sm" })}>
+                Connect Last.fm
+              </a>
+            ) : undefined
+          }
         />
       </section>
 
@@ -119,7 +152,7 @@ export async function StatsGate() {
             title="While you wait: connect Last.fm"
             description="Last.fm starts counting right away, so nothing you play from now on gets lost."
           >
-            <LastfmSteps />
+            <LastfmSteps connect={<ConnectLastfm lastfm={lastfm} loggedIn={loggedIn} />} />
           </GuideSection>
           <GuideSection id="spotify-guide" title="How to request your Spotify history">
             <details className="group">
@@ -168,7 +201,7 @@ export async function StatsGate() {
             </div>
           </GuideSection>
           <GuideSection id="lastfm-guide" title="How to connect Last.fm">
-            <LastfmSteps />
+            <LastfmSteps connect={<ConnectLastfm lastfm={lastfm} loggedIn={loggedIn} />} />
           </GuideSection>
         </>
       )}
@@ -189,6 +222,63 @@ async function matchableSongs(): Promise<MatchableSong[] | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Last.fm on /stats (#22): the connect-flow notice and, when connected, the "Your Last.fm" card.
+ * `id="lastfm"` is where the callback lands. `children` = what to show when not connected.
+ */
+function LastfmSection({
+  lastfm,
+  notice,
+  hasData,
+  children,
+}: {
+  lastfm: LastfmStatus | null;
+  notice: LastfmNotice | null;
+  hasData: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <section
+      id="lastfm"
+      aria-labelledby={lastfm ? "lastfm-heading" : undefined}
+      aria-label={lastfm ? undefined : "Last.fm"}
+      className="flex scroll-mt-24 flex-col gap-5"
+    >
+      {notice && <LastfmNoticeAlert notice={notice} />}
+      {lastfm ? <LastfmConnection status={lastfm} hasData={hasData} /> : children}
+    </section>
+  );
+}
+
+/** The last step of the Last.fm guide: connect, log in first, or already connected (#22). */
+function ConnectLastfm({ lastfm, loggedIn }: { lastfm: LastfmStatus | null; loggedIn: boolean }) {
+  if (!loggedIn) {
+    return (
+      <Link href="/login?next=/stats" className={buttonClasses({ variant: "outline", size: "sm" })}>
+        Log in to connect
+      </Link>
+    );
+  }
+  if (lastfm) {
+    return (
+      <>
+        <Badge variant="gold">Connected as {lastfm.username}</Badge>
+        <a
+          href="#lastfm"
+          className="text-gold-300 hover:text-gold-200 text-sm font-medium underline underline-offset-4"
+        >
+          See your Last.fm
+        </a>
+      </>
+    );
+  }
+  return (
+    <a href={LASTFM_CONNECT_HREF} className={buttonClasses({ size: "sm" })}>
+      Connect Last.fm
+    </a>
+  );
 }
 
 function LockedIntro({ loggedIn }: { loggedIn: boolean }) {

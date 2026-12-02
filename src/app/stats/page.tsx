@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Unlock your Avenged Sevenfold listening stats with your Spotify streaming history or Last.fm.",
 };
 
-export default function StatsPage() {
+export default function StatsPage({ searchParams }: PageProps<"/stats">) {
   return (
     <Container className="py-12">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
@@ -21,7 +21,7 @@ export default function StatsPage() {
           description="Minutes listened, top songs and fun facts, from your Spotify history or Last.fm."
         />
         <Suspense fallback={<StatsGateSkeleton />}>
-          <StatsGate />
+          <StatsGate searchParams={searchParams} />
         </Suspense>
       </div>
     </Container>

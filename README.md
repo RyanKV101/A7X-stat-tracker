@@ -173,9 +173,9 @@ Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`Qui
 `/stats` stays locked until the user has at least one play (`getStatsAccess()` in `src/lib/stats/access.ts`, rendered by `StatsGate` in `src/components/stats/` inside `<Suspense>`):
 
 - **Logged out:** how unlocking works, with log-in / sign-up links (`?next=/stats`).
-- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm. Connecting Last.fm (#22) isn't built yet; its button shows "Coming soon".
+- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm, with a "Connect Last.fm" button (#22).
 - **Waiting for your Spotify export:** after "I've requested my export" the request date is stored in `spotify_export_requests` (owner-only table, one row per user, migration `20261201150000_stats_unlock.sql`), so the waiting state shows on every device: requested date, "expected by" (+30 days), a calendar reminder (`.ics`, built by `src/lib/stats/export-request.ts`), "I requested it again" and "Stop waiting". After 30 days it nudges to check spam or request again. Dates are shown in Europe/Amsterdam.
-- **Unlocked:** placeholder until the real stats arrive (#24), plus "Your Spotify data" (#21): "data up to" and "last uploaded" from the newest `listening_imports` row, how to request a new export, and the upload for a newer export.
+- **Unlocked:** placeholder until the real stats arrive (#24), plus "Your Last.fm" (or a card to connect it, #22) and "Your Spotify data" (#21): "data up to" and "last uploaded" from the newest `listening_imports` row, how to request a new export, and the upload for a newer export.
 
 ### Spotify upload
 
@@ -195,6 +195,18 @@ Once unlocked, `/stats` keeps an upload card (`SpotifyUpload` with `variant="upd
 - **Data up to:** every finished upload adds its own `listening_imports` row; "data up to" is the latest `export_end_date` of all of them (`getStatsAccess().spotifyImport`), so uploading an older file never moves it back. `exportEndChange()` in `src/lib/stats/spotify-history.ts` decides the sentence in the summary (first / newer / not newer).
 - **No new A7X plays:** on the unlocked page a newer export without new Avenged Sevenfold plays is still recorded (0 new plays), so "data up to" moves forward. On the locked page a file without matched plays still shows "No Avenged Sevenfold plays we could match" and saves nothing.
 - **Summary:** new plays, plays already there, how "data up to" changed, untracked plays, and "Upload another file". The page refreshes right after the upload so the "Your Spotify data" card shows the new date while the summary stays on screen.
+
+### Last.fm
+
+Users can connect Last.fm next to (or instead of) the Spotify file (#22). Code in `src/lib/lastfm/`, UI in `src/components/stats/lastfm-*.tsx`.
+
+- **Connecting:** "Connect Last.fm" goes to `/stats/lastfm/connect` (route handler: logged in? sets a short-lived httpOnly cookie with the user id + a nonce, redirects to Last.fm's web auth). Last.fm comes back to `/stats/lastfm/callback?token=...`, which checks the cookie, trades the token for a session key (`auth.getSession`, signed with `LASTFM_API_SECRET`) and stores it with the secret-key client. Then `/stats?lastfm=connected#lastfm` (or `failed` / `expired` / `unavailable`). Connecting the same Last.fm account again keeps the synced plays; another account replaces them.
+- **Sync:** `syncLastfmStep()` (`src/lib/lastfm/sync.ts`) reads `user.getRecentTracks` (200 per page, signed with the session key so hidden listening works too) for a fixed window, from the oldest page to the newest, and saves the cursor after every step, so it can stop anywhere and continue later. The first run (no `synced_until` yet) is the full history import; later runs start 3 days before `synced_until` to catch scrobbles that reach Last.fm late. Only Avenged Sevenfold scrobbles that match one of our songs are kept (same matcher as the Spotify upload, without URI).
+- **What's stored:** `plays` rows with `source = 'lastfm'`, `ms_played` = the song's length and `is_estimate = true` (minutes = plays × song length), `skipped = null`. The `plays` unique key makes re-reading a page harmless.
+- **When it runs:** right after connecting (the browser calls the `syncLastfm` server action in a loop with a progress bar; big histories take a few minutes and continue later if the tab closes), when `/stats` opens and the last sync is older than 6 hours, on "Sync now", and every night via Vercel Cron (`/api/cron/lastfm-sync`, `vercel.json`, needs `CRON_SECRET`; oldest synced first, 45 s budget per run).
+- **Errors:** a session key Last.fm no longer accepts (access removed on Last.fm, account renamed) sets `sync_error = 'session_expired'`: syncing stops and `/stats` asks to reconnect. Rate limits and outages keep the progress and try again later.
+- **Disconnect:** `disconnectLastfm` deletes the connection and every Last.fm play; Spotify file plays stay. The dialog also links to Last.fm's Applications settings to revoke our access there.
+- **Database:** migration `20261202100000_lastfm_sync.sql` adds the sync columns to `lastfm_connections` and takes away `insert`/`update` and the `session_key` column from the `authenticated` role, so the browser can read the status but not the key, and only the server can create or change a connection.
 
 ## Deployment
 
@@ -218,8 +230,11 @@ Set in Vercel under Project Settings -> Environment Variables:
 | `NEXT_PUBLIC_SUPABASE_URL`             | ✓              | ✓             |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ✓              | ✓             |
 | `SUPABASE_SECRET_KEY`                  | ✓ (sensitive)  | ✓ (sensitive) |
+| `LASTFM_API_KEY`                       | ✓              | ✓             |
+| `LASTFM_API_SECRET`                    | ✓ (sensitive)  | ✓ (sensitive) |
+| `CRON_SECRET`                          | ✓ (sensitive)  |               |
 
-Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. Last.fm keys are added with #22. The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
+Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly Last.fm sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
 Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 

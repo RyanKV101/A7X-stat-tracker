@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { getLastfmStatus, type LastfmStatus } from "@/lib/lastfm/connection";
 import { createClient } from "@/lib/supabase/server";
 
 export type StatsAccess = {
@@ -14,6 +15,8 @@ export type StatsAccess = {
    * it was uploaded. Null when no upload finished yet (also after an interrupted upload).
    */
   spotifyImport: SpotifyImportInfo | null;
+  /** The Last.fm connection (#22), null when not connected. */
+  lastfm: LastfmStatus | null;
 };
 
 export type SpotifyImportInfo = { exportEndDate: string; uploadedAt: string };
@@ -34,7 +37,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
     const userId = data?.claims?.sub;
     if (!userId) return { status: "logged-out" };
 
-    const [plays, request, latestImport] = await Promise.all([
+    const [plays, request, latestImport, lastfm] = await Promise.all([
       supabase.from("plays").select("id").eq("user_id", userId).limit(1),
       supabase
         .from("spotify_export_requests")
@@ -49,6 +52,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
         .order("uploaded_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      getLastfmStatus(supabase, userId),
     ]);
     if (plays.error || request.error || latestImport.error) return { status: "error" };
 
@@ -64,6 +68,7 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
               uploadedAt: latestImport.data.uploaded_at,
             }
           : null,
+        lastfm,
       },
     };
   } catch (error) {

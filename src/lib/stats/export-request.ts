@@ -72,6 +72,19 @@ export function formatStatsDate(date: Date): string {
   }).format(date);
 }
 
+/** "2 December 2026 at 14:05" in STATS_TIME_ZONE, e.g. when Last.fm last synced (#22). */
+export function formatStatsDateTime(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: STATS_TIME_ZONE,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+}
+
 /** "1 December 2026" for a calendar day from `exportWait` (midnight UTC). */
 export function formatCalendarDay(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {

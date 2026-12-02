@@ -175,7 +175,7 @@ Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`Qui
 - **Logged out:** how unlocking works, with log-in / sign-up links (`?next=/stats`).
 - **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm. Connecting Last.fm (#22) isn't built yet; its button shows "Coming soon".
 - **Waiting for your Spotify export:** after "I've requested my export" the request date is stored in `spotify_export_requests` (owner-only table, one row per user, migration `20261201150000_stats_unlock.sql`), so the waiting state shows on every device: requested date, "expected by" (+30 days), a calendar reminder (`.ics`, built by `src/lib/stats/export-request.ts`), "I requested it again" and "Stop waiting". After 30 days it nudges to check spam or request again. Dates are shown in Europe/Amsterdam.
-- **Unlocked:** placeholder until the real stats arrive (#24).
+- **Unlocked:** placeholder until the real stats arrive (#24), plus "Your Spotify data" (#21): "data up to" and "last uploaded" from the newest `listening_imports` row, how to request a new export, and the upload for a newer export.
 
 ### Spotify upload
 
@@ -186,6 +186,15 @@ Logged-in users without data get an upload card (`SpotifyUpload` in `src/compone
 - **Matching:** Spotify track URI first, then the title (case/accent/punctuation-insensitive), then the title without same-recording suffixes ("- 2014 Remaster", "(Radio Edit)", "Deluxe"...). Suffixes like Live, Demo, Acoustic, Alternate or Remix never match, and plays from live albums only match songs whose own album is part of the release name (the B-sides on "Live in the LBC & Diamonds in the Rough" still count). Unmatched A7X plays are not stored; the summary lists them per track.
 - **What's stored:** every matched play, also very short ones (stats decide later what counts). `played_at` = Spotify's `ts` (UTC, when the play ended); `skipped` = Spotify's value or null. The export end date = the latest `ts` in the files (any artist).
 - **Saving:** server actions in `src/app/stats/actions.ts`: `importSpotifyPlays` (batches of 1,000, every value re-checked with `validateImportPlay`, `insert ... on conflict do nothing` on the `plays` unique key, so retries and re-uploads never count a play twice; returns how many were new) and `finishSpotifyImport` (one `listening_imports` row with the end date + new plays, clears the waiting state from #19). No migration needed. The summary shows new plays, plays that were already there, "data up to" and the untracked plays; "See my stats" refreshes the page into its unlocked state.
+
+### Newer Spotify exports
+
+Once unlocked, `/stats` keeps an upload card (`SpotifyUpload` with `variant="update"`) under "Your Spotify data" (`src/components/stats/spotify-data.tsx`), so users can upload a newer export whenever they like (#21).
+
+- **No double counting:** Spotify always sends the full history, so a new export repeats every play we already have. `importSpotifyPlays` skips those on the `plays` unique key (user, source, song, `played_at`); only new plays are added and counted.
+- **Data up to:** every finished upload adds its own `listening_imports` row; "data up to" is the latest `export_end_date` of all of them (`getStatsAccess().spotifyImport`), so uploading an older file never moves it back. `exportEndChange()` in `src/lib/stats/spotify-history.ts` decides the sentence in the summary (first / newer / not newer).
+- **No new A7X plays:** on the unlocked page a newer export without new Avenged Sevenfold plays is still recorded (0 new plays), so "data up to" moves forward. On the locked page a file without matched plays still shows "No Avenged Sevenfold plays we could match" and saves nothing.
+- **Summary:** new plays, plays already there, how "data up to" changed, untracked plays, and "Upload another file". The page refreshes right after the upload so the "Your Spotify data" card shows the new date while the summary stays on screen.
 
 ## Deployment
 

@@ -14,6 +14,8 @@ import {
   batches,
   type CollectedHistory,
   createSongMatcher,
+  type ExportEndChange,
+  exportEndChange,
   type MatchableSong,
 } from "@/lib/stats/spotify-history";
 
@@ -21,7 +23,15 @@ type Summary = {
   added: number;
   alreadyThere: number;
   history: CollectedHistory;
+  /** How "data up to" moved, decided when the upload finished (#21). */
+  endChange: ExportEndChange;
 };
+
+/**
+ * `first`: the locked page, unlocking with a first export (#20).
+ * `update`: the unlocked page, adding a newer export on top (#21).
+ */
+export type UploadVariant = "first" | "update";
 
 type UploadState =
   | { step: "idle" }
@@ -41,10 +51,22 @@ const UNEXPECTED = "Something went wrong while reading your export. Please try a
 /**
  * Spotify Extended Streaming History upload (#20). The file is read in the browser
  * (`readSpotifyExport`); only the matched Avenged Sevenfold plays are sent, in batches, to
- * `importSpotifyPlays`. Ends with a summary; "See my stats" refreshes /stats into its unlocked
- * state.
+ * `importSpotifyPlays`. Ends with a summary.
+ * - `first`: "See my stats" refreshes /stats into its unlocked state.
+ * - `update` (#21): a newer export on the unlocked page. Plays that are already stored are skipped
+ *   by the database, so only new ones count; the page refreshes right away so "data up to"
+ *   updates, while the summary stays. A newer export without new Avenged Sevenfold plays still
+ *   moves "data up to" forward. `previousEndDate` = "data up to" before this upload.
  */
-export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
+export function SpotifyUpload({
+  songs,
+  variant = "first",
+  previousEndDate = null,
+}: {
+  songs: MatchableSong[];
+  variant?: UploadVariant;
+  previousEndDate?: string | null;
+}) {
   const router = useRouter();
   const inputId = useId();
   const statusId = useId();
@@ -85,7 +107,10 @@ export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
       }
 
       const { history } = read;
-      if (history.plays.length === 0 || !history.exportEndDate) {
+      const { exportEndDate } = history;
+      // A first upload needs at least one play to unlock anything. A newer export without new
+      // Avenged Sevenfold plays still tells us the data runs further, so it's recorded (#21).
+      if (!exportEndDate || (history.plays.length === 0 && variant === "first")) {
         setState({ step: "empty", history });
         return;
       }
@@ -104,10 +129,7 @@ export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
         setState({ step: "saving", sent, total: history.plays.length });
       }
 
-      const finished = await finishSpotifyImport({
-        exportEndDate: history.exportEndDate,
-        playsImported: added,
-      });
+      const finished = await finishSpotifyImport({ exportEndDate, playsImported: added });
       if (finished.status === "error") {
         setState({ step: "error", message: finished.message });
         return;
@@ -115,8 +137,15 @@ export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
 
       setState({
         step: "done",
-        summary: { added, alreadyThere: history.plays.length - added, history },
+        summary: {
+          added,
+          alreadyThere: history.plays.length - added,
+          history,
+          endChange: exportEndChange(previousEndDate, exportEndDate),
+        },
       });
+      // Update "data up to" on the page; this card keeps its state, so the summary stays.
+      if (variant === "update") router.refresh();
     } catch {
       setState({ step: "error", message: UNEXPECTED });
     } finally {
@@ -135,8 +164,14 @@ export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
       <Card className="flex flex-col gap-6 p-6 sm:p-8">
         <div className="flex flex-col gap-1.5">
           <h2 id="spotify-upload-heading" className="text-h3 text-foreground">
-            Upload your Spotify export
+            {variant === "update" ? "Upload a newer export" : "Upload your Spotify export"}
           </h2>
+          {variant === "update" && (
+            <p className="text-muted text-sm">
+              Upload your newest export whenever you like: plays we already have are skipped, so
+              nothing is counted twice.
+            </p>
+          )}
           <p className="text-muted text-sm">
             Pick the ZIP Spotify sent you (
             <span className="text-foreground">my_spotify_data.zip</span>) or the{" "}
@@ -150,8 +185,10 @@ export function SpotifyUpload({ songs }: { songs: MatchableSong[] }) {
         {state.step === "done" ? (
           <UploadSummary
             summary={state.summary}
+            variant={variant}
             resultRef={resultRef}
             onSeeStats={() => router.refresh()}
+            onUploadAnother={() => setState({ step: "idle" })}
           />
         ) : (
           <>
@@ -261,41 +298,79 @@ function UploadProgress({
 
 function UploadSummary({
   summary,
+  variant,
   resultRef,
   onSeeStats,
+  onUploadAnother,
 }: {
   summary: Summary;
+  variant: UploadVariant;
   resultRef: RefObject<HTMLDivElement | null>;
   onSeeStats: () => void;
+  onUploadAnother: () => void;
 }) {
-  const { added, alreadyThere, history } = summary;
-  const endDate = history.exportEndDate ? formatStatsDate(new Date(history.exportEndDate)) : null;
+  const { added, alreadyThere, history, endChange } = summary;
+  const dataUpTo = formatStatsDate(new Date(endChange.dataUpTo));
+  const update = variant === "update";
+
+  const headline = update
+    ? added > 0
+      ? `${plural(added, "new play", "new plays")} added`
+      : "No new plays in this file"
+    : `${plural(added, "play", "plays")} imported`;
 
   return (
     <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-6 outline-none">
-      <FormAlert tone="success">
-        <p className="text-foreground font-medium">{plural(added, "play", "plays")} imported</p>
+      <FormAlert tone={update && added === 0 ? "info" : "success"}>
+        <p className="text-foreground font-medium">{headline}</p>
         {alreadyThere > 0 && (
           <p>
             {plural(alreadyThere, "play was", "plays were")} already there and weren&apos;t counted
             twice.
           </p>
         )}
+        {update && <p>{endChangeText(endChange)}</p>}
       </FormAlert>
 
       <dl className="grid gap-4 sm:grid-cols-3">
         <SummaryTile label="New plays" value={count(added)} />
-        <SummaryTile label="Data up to" value={endDate ?? "Unknown"} />
-        <SummaryTile label="Not tracked" value={plural(history.unmatchedPlays, "play", "plays")} />
+        {update ? (
+          <SummaryTile label="Already there" value={count(alreadyThere)} />
+        ) : (
+          <SummaryTile
+            label="Not tracked"
+            value={plural(history.unmatchedPlays, "play", "plays")}
+          />
+        )}
+        <SummaryTile label="Data up to" value={dataUpTo} />
       </dl>
 
       <UnmatchedList history={history} />
 
       <div>
-        <Button onClick={onSeeStats}>See my stats</Button>
+        {update ? (
+          <Button variant="outline" onClick={onUploadAnother}>
+            Upload another file
+          </Button>
+        ) : (
+          <Button onClick={onSeeStats}>See my stats</Button>
+        )}
       </div>
     </div>
   );
+}
+
+/** One sentence on how "data up to" moved after a re-upload (#21). */
+function endChangeText(change: ExportEndChange): string {
+  const upTo = formatStatsDate(new Date(change.dataUpTo));
+  switch (change.kind) {
+    case "first":
+      return `Your Spotify data now runs up to ${upTo}.`;
+    case "newer":
+      return `Your Spotify data now runs up to ${upTo} (was ${formatStatsDate(new Date(change.previous))}).`;
+    case "not-newer":
+      return `This export doesn't go further than the data you already had, so your Spotify data still runs up to ${upTo}.`;
+  }
 }
 
 function SummaryTile({ label, value }: { label: string; value: string }) {

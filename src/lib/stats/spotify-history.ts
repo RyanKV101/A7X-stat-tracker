@@ -292,3 +292,26 @@ export function validateImportPlay(value: unknown, now: number): ImportPlay | nu
   if (skipped !== null && typeof skipped !== "boolean") return null;
   return { songId, playedAt: new Date(time).toISOString(), msPlayed, skipped };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Re-uploads (#21)
+// ---------------------------------------------------------------------------------------------
+
+export type ExportEndChange =
+  /** No earlier upload: the data now runs up to the new file's end date. */
+  | { kind: "first"; dataUpTo: string }
+  /** The new file goes further than what we had. */
+  | { kind: "newer"; dataUpTo: string; previous: string }
+  /** Same or older file: "data up to" stays where it was. */
+  | { kind: "not-newer"; dataUpTo: string };
+
+/**
+ * What a finished upload does to "data up to" (#21). Every upload gets its own
+ * `listening_imports` row and "data up to" is the latest end date of all of them, so an older
+ * file never moves it back. Both values are ISO timestamps.
+ */
+export function exportEndChange(previous: string | null, next: string): ExportEndChange {
+  if (previous === null) return { kind: "first", dataUpTo: next };
+  if (Date.parse(next) > Date.parse(previous)) return { kind: "newer", dataUpTo: next, previous };
+  return { kind: "not-newer", dataUpTo: previous };
+}

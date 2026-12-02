@@ -5,13 +5,16 @@ import type { ReactNode } from "react";
 import { AlertIcon, LockIcon, StatsIcon } from "@/components/icons";
 import { Badge, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import { siteUrl } from "@/lib/site-url";
+import { getSongs } from "@/lib/songs";
 import { getStatsAccess } from "@/lib/stats/access";
 import { exportWait } from "@/lib/stats/export-request";
+import type { MatchableSong } from "@/lib/stats/spotify-history";
 
 import { ExportWaiting } from "./export-waiting";
 import { RequestExportForm } from "./export-request-forms";
 import { LastfmSteps } from "./lastfm-guide";
 import { SpotifyExportSteps } from "./spotify-export-guide";
+import { SpotifyUpload } from "./spotify-upload";
 import { UnlockOptions } from "./unlock-options";
 
 /**
@@ -19,6 +22,7 @@ import { UnlockOptions } from "./unlock-options";
  * - logged out: how unlocking works + log in / sign up
  * - no data, nothing requested: unlock screen with both options and their guides
  * - waiting for a Spotify export: waiting card first, guides below
+ * Logged-in users without data also get the Spotify upload (#20) right below the options.
  * - has data: the stats (placeholder until #24)
  * Reads cookies, so render it inside <Suspense>.
  */
@@ -49,6 +53,7 @@ export async function StatsGate() {
 
   const loggedIn = result.status === "ok";
   const wait = loggedIn ? exportWait(result.access.exportRequestedAt, new Date()) : null;
+  const songs = loggedIn ? await matchableSongs() : null;
 
   return (
     <div className="flex flex-col gap-12">
@@ -62,8 +67,22 @@ export async function StatsGate() {
         <h2 id="unlock-options-heading" className="text-h3 text-foreground">
           {wait ? "Two ways to unlock" : "Choose how to unlock"}
         </h2>
-        <UnlockOptions spotifyBadge={wait ? <Badge variant="gold">Requested</Badge> : undefined} />
+        <UnlockOptions
+          spotifyBadge={wait ? <Badge variant="gold">Requested</Badge> : undefined}
+          canUpload={loggedIn}
+        />
       </section>
+
+      {loggedIn &&
+        (songs ? (
+          <SpotifyUpload songs={songs} />
+        ) : (
+          <EmptyState
+            icon={<AlertIcon />}
+            title="Uploading isn't available right now"
+            description="We couldn't load our song list. Please try again in a moment."
+          />
+        ))}
 
       {wait ? (
         <>
@@ -127,6 +146,21 @@ export async function StatsGate() {
       )}
     </div>
   );
+}
+
+/** Our songs in the shape the upload matcher needs; null when they can't be loaded. */
+async function matchableSongs(): Promise<MatchableSong[] | null> {
+  try {
+    const songs = await getSongs();
+    return songs.map((song) => ({
+      id: song.id,
+      title: song.title,
+      spotifyUri: song.spotifyUri,
+      albumTitle: song.album.title,
+    }));
+  } catch {
+    return null;
+  }
 }
 
 function LockedIntro({ loggedIn }: { loggedIn: boolean }) {

@@ -16,6 +16,8 @@ export type SongListItem = {
   discNumber: number;
   trackNumber: number;
   durationMs: number;
+  /** `spotify:track:...`, used to match uploaded Spotify plays (#20). */
+  spotifyUri: string | null;
   album: SongAlbum;
 };
 
@@ -34,7 +36,7 @@ export async function getSongs(): Promise<SongListItem[]> {
   const { data, error } = await supabase
     .from("songs")
     .select(
-      "id, title, disc_number, track_number, duration_ms, album:albums!inner(id, slug, title, release_year, cover_url)",
+      "id, title, disc_number, track_number, duration_ms, spotify_uri, album:albums!inner(id, slug, title, release_year, cover_url)",
     );
 
   if (error) throw new Error(`Could not load songs: ${error.message}`);
@@ -46,6 +48,7 @@ export async function getSongs(): Promise<SongListItem[]> {
       discNumber: song.disc_number,
       trackNumber: song.track_number,
       durationMs: song.duration_ms,
+      spotifyUri: song.spotify_uri,
       album: {
         id: song.album.id,
         slug: song.album.slug,

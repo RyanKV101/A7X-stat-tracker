@@ -173,9 +173,19 @@ Every logged-in player's all-time quiz stats (#14) are shown on `/profile` (`Qui
 `/stats` stays locked until the user has at least one play (`getStatsAccess()` in `src/lib/stats/access.ts`, rendered by `StatsGate` in `src/components/stats/` inside `<Suspense>`):
 
 - **Logged out:** how unlocking works, with log-in / sign-up links (`?next=/stats`).
-- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm. Connecting Last.fm (#22) and uploading (#20) aren't built yet; their buttons show "Coming soon".
+- **Locked:** the two options (Spotify Extended Streaming History upload, Last.fm), a step-by-step guide to request the Spotify export (up to 30 days) and how to link Spotify to Last.fm. Connecting Last.fm (#22) isn't built yet; its button shows "Coming soon".
 - **Waiting for your Spotify export:** after "I've requested my export" the request date is stored in `spotify_export_requests` (owner-only table, one row per user, migration `20261201150000_stats_unlock.sql`), so the waiting state shows on every device: requested date, "expected by" (+30 days), a calendar reminder (`.ics`, built by `src/lib/stats/export-request.ts`), "I requested it again" and "Stop waiting". After 30 days it nudges to check spam or request again. Dates are shown in Europe/Amsterdam.
 - **Unlocked:** placeholder until the real stats arrive (#24).
+
+### Spotify upload
+
+Logged-in users without data get an upload card (`SpotifyUpload` in `src/components/stats/spotify-upload.tsx`) below the two options; the waiting card's "Upload my export" and the Spotify option's "Upload my file" jump to it.
+
+- **Input:** the ZIP Spotify sends (`my_spotify_data.zip`) or the loose `Streaming_History_Audio_*.json` files (older exports: `endsong_*.json`), picked or dropped. Video history files are ignored; the regular one-year "Account data" (`StreamingHistory_music_*.json`) gets an explanation that we need the extended history.
+- **In the browser:** `readSpotifyExport()` (`src/lib/stats/read-export.ts`) opens the ZIP with a small built-in reader (`src/lib/stats/zip.ts`: central directory + `DecompressionStream("deflate-raw")`, ZIP64 aware, reads entries straight from the `File`, no dependency) and feeds every row to `HistoryCollector` (`src/lib/stats/spotify-history.ts`). Only Avenged Sevenfold rows (album artist) that match one of our songs are kept, as `{ songId, playedAt, msPlayed, skipped }`; IP address, country, platform/device and all other listening never leave the browser.
+- **Matching:** Spotify track URI first, then the title (case/accent/punctuation-insensitive), then the title without same-recording suffixes ("- 2014 Remaster", "(Radio Edit)", "Deluxe"...). Suffixes like Live, Demo, Acoustic, Alternate or Remix never match, and plays from live albums only match songs whose own album is part of the release name (the B-sides on "Live in the LBC & Diamonds in the Rough" still count). Unmatched A7X plays are not stored; the summary lists them per track.
+- **What's stored:** every matched play, also very short ones (stats decide later what counts). `played_at` = Spotify's `ts` (UTC, when the play ended); `skipped` = Spotify's value or null. The export end date = the latest `ts` in the files (any artist).
+- **Saving:** server actions in `src/app/stats/actions.ts`: `importSpotifyPlays` (batches of 1,000, every value re-checked with `validateImportPlay`, `insert ... on conflict do nothing` on the `plays` unique key, so retries and re-uploads never count a play twice; returns how many were new) and `finishSpotifyImport` (one `listening_imports` row with the end date + new plays, clears the waiting state from #19). No migration needed. The summary shows new plays, plays that were already there, "data up to" and the untracked plays; "See my stats" refreshes the page into its unlocked state.
 
 ## Deployment
 

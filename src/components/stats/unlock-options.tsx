@@ -12,10 +12,18 @@ type Option = {
   points: string[];
   href: string;
   linkLabel: string;
+  upload?: boolean;
 };
 
 /** The two ways to unlock /stats (#19), each linking to its guide further down the page. */
-export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
+export function UnlockOptions({
+  spotifyBadge,
+  canUpload = false,
+}: {
+  spotifyBadge?: ReactNode;
+  /** Logged in: the Spotify card also links to the upload (#20). */
+  canUpload?: boolean;
+}) {
   const options: Option[] = [
     {
       id: "spotify",
@@ -31,6 +39,7 @@ export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
       ],
       href: "#spotify-guide",
       linkLabel: "How to request it",
+      upload: canUpload,
     },
     {
       id: "lastfm",
@@ -76,7 +85,12 @@ export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-auto pt-2">
+            <div className="mt-auto flex flex-wrap gap-3 pt-2">
+              {option.upload && (
+                <a href="#spotify-upload" className={buttonClasses({ size: "sm" })}>
+                  Upload my file
+                </a>
+              )}
               <a href={option.href} className={buttonClasses({ variant: "outline", size: "sm" })}>
                 {option.linkLabel}
               </a>

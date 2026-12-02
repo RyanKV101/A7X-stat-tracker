@@ -170,7 +170,7 @@ export type DeleteAccountState = FormState<DeleteAccountField>;
  * 1. Removes everything in `profile-images/<user id>/` (Storage files don't cascade). If that
  *    fails, nothing else is deleted, so the user can simply retry.
  * 2. Deletes the auth user with the admin API. Every table cascades from `auth.users` ->
- *    `profiles` (quiz attempts, plays, imports, Last.fm connection, follows).
+ *    `profiles` (quiz attempts, plays, imports, ListenBrainz connection, follows).
  * 3. Clears the session cookies and sends the user to `/account/deleted`.
  */
 export async function deleteAccount(

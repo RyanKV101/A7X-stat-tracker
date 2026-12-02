@@ -13,7 +13,7 @@ type Option = {
   href: string;
   linkLabel: string;
   upload?: boolean;
-  /** Primary action next to the guide link, e.g. "Connect Last.fm" (#22). */
+  /** Primary action next to the guide link, e.g. "Connect ListenBrainz" (#22). */
   action?: ReactNode;
 };
 
@@ -21,15 +21,15 @@ type Option = {
 export function UnlockOptions({
   spotifyBadge,
   canUpload = false,
-  lastfmBadge,
-  lastfmAction,
+  listenBrainzBadge,
+  listenBrainzAction,
 }: {
   spotifyBadge?: ReactNode;
   /** Logged in: the Spotify card also links to the upload (#20). */
   canUpload?: boolean;
-  lastfmBadge?: ReactNode;
-  /** "Connect Last.fm" when logged in and not connected yet (#22). */
-  lastfmAction?: ReactNode;
+  listenBrainzBadge?: ReactNode;
+  /** "Connect ListenBrainz" when logged in and not connected yet (#22). */
+  listenBrainzAction?: ReactNode;
 }) {
   const options: Option[] = [
     {
@@ -49,20 +49,20 @@ export function UnlockOptions({
       upload: canUpload,
     },
     {
-      id: "lastfm",
+      id: "listenbrainz",
       icon: <RadioIcon />,
-      title: "Connect Last.fm",
-      badge: lastfmBadge ?? <Badge>Automatic</Badge>,
+      title: "Connect ListenBrainz",
+      badge: listenBrainzBadge ?? <Badge>Automatic</Badge>,
       description:
-        "Link Spotify to Last.fm and connect it here. Your stats keep updating by themselves.",
+        "Link Spotify to ListenBrainz (free) and connect it here. Your stats keep updating by themselves.",
       points: [
         "Updates automatically from now on",
         "Minutes are an estimate (plays × song length)",
         "Works next to the Spotify file",
       ],
-      href: "#lastfm-guide",
+      href: "#listenbrainz-guide",
       linkLabel: "How to set it up",
-      action: lastfmAction,
+      action: listenBrainzAction,
     },
   ];
 

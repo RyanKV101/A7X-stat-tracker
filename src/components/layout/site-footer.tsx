@@ -42,8 +42,13 @@ export function SiteFooter() {
         <div className="text-subtle flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
             Listening data from{" "}
-            <a href="https://www.last.fm" target="_blank" rel="noreferrer" className={externalLink}>
-              Last.fm
+            <a
+              href="https://listenbrainz.org"
+              target="_blank"
+              rel="noreferrer"
+              className={externalLink}
+            >
+              ListenBrainz
             </a>{" "}
             and your own{" "}
             <a
@@ -54,7 +59,8 @@ export function SiteFooter() {
             >
               Spotify
             </a>{" "}
-            streaming history. Last.fm and Spotify are trademarks of their respective owners.
+            streaming history. ListenBrainz is a MetaBrainz Foundation project; Spotify is a
+            trademark of Spotify AB.
           </p>
           <p className="shrink-0">Made by fans, for fans.</p>
         </div>

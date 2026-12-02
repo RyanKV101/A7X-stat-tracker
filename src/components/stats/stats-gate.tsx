@@ -13,6 +13,7 @@ import type { MatchableSong } from "@/lib/stats/spotify-history";
 import { ExportWaiting } from "./export-waiting";
 import { RequestExportForm } from "./export-request-forms";
 import { LastfmSteps } from "./lastfm-guide";
+import { SpotifyDataStatus } from "./spotify-data";
 import { SpotifyExportSteps } from "./spotify-export-guide";
 import { SpotifyUpload } from "./spotify-upload";
 import { UnlockOptions } from "./unlock-options";
@@ -23,7 +24,8 @@ import { UnlockOptions } from "./unlock-options";
  * - no data, nothing requested: unlock screen with both options and their guides
  * - waiting for a Spotify export: waiting card first, guides below
  * Logged-in users without data also get the Spotify upload (#20) right below the options.
- * - has data: the stats (placeholder until #24)
+ * - has data: the stats (placeholder until #24) + "Your Spotify data" with a newer-export
+ *   upload (#21)
  * Reads cookies, so render it inside <Suspense>.
  */
 export async function StatsGate() {
@@ -42,12 +44,38 @@ export async function StatsGate() {
   }
 
   if (result.status === "ok" && result.access.hasData) {
+    const { spotifyImport } = result.access;
+    const songs = await matchableSongs();
     return (
-      <EmptyState
-        icon={<StatsIcon />}
-        title="Your stats are unlocked"
-        description="We've got your listening data. Minutes, top songs and fun facts show up here soon."
-      />
+      <div className="flex flex-col gap-12">
+        <EmptyState
+          icon={<StatsIcon />}
+          title="Your stats are unlocked"
+          description="We've got your listening data. Minutes, top songs and fun facts show up here soon."
+        />
+        <section
+          id="spotify-data"
+          aria-labelledby="spotify-data-heading"
+          className="flex scroll-mt-24 flex-col gap-5"
+        >
+          <Card className="p-6 sm:p-8">
+            <SpotifyDataStatus spotifyImport={spotifyImport} />
+          </Card>
+          {songs ? (
+            <SpotifyUpload
+              songs={songs}
+              variant="update"
+              previousEndDate={spotifyImport?.exportEndDate ?? null}
+            />
+          ) : (
+            <EmptyState
+              icon={<AlertIcon />}
+              title="Uploading isn't available right now"
+              description="We couldn't load our song list. Please try again in a moment."
+            />
+          )}
+        </section>
+      </div>
     );
   }
 

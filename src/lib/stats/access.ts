@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { getLastfmStatus, type LastfmStatus } from "@/lib/lastfm/connection";
 import { createClient } from "@/lib/supabase/server";
 
 export type StatsAccess = {
@@ -9,7 +10,16 @@ export type StatsAccess = {
   hasData: boolean;
   /** Set while the user waits for their Spotify export (#19). ISO timestamp. */
   exportRequestedAt: string | null;
+  /**
+   * The Spotify upload that reaches furthest (#21): its export end date ("data up to") and when
+   * it was uploaded. Null when no upload finished yet (also after an interrupted upload).
+   */
+  spotifyImport: SpotifyImportInfo | null;
+  /** The Last.fm connection (#22), null when not connected. */
+  lastfm: LastfmStatus | null;
 };
+
+export type SpotifyImportInfo = { exportEndDate: string; uploadedAt: string };
 
 export type StatsAccessResult =
   { status: "ok"; access: StatsAccess } | { status: "logged-out" } | { status: "error" };
@@ -27,15 +37,24 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
     const userId = data?.claims?.sub;
     if (!userId) return { status: "logged-out" };
 
-    const [plays, request] = await Promise.all([
+    const [plays, request, latestImport, lastfm] = await Promise.all([
       supabase.from("plays").select("id").eq("user_id", userId).limit(1),
       supabase
         .from("spotify_export_requests")
         .select("requested_at")
         .eq("user_id", userId)
         .maybeSingle(),
+      supabase
+        .from("listening_imports")
+        .select("export_end_date, uploaded_at")
+        .eq("user_id", userId)
+        .order("export_end_date", { ascending: false })
+        .order("uploaded_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      getLastfmStatus(supabase, userId),
     ]);
-    if (plays.error || request.error) return { status: "error" };
+    if (plays.error || request.error || latestImport.error) return { status: "error" };
 
     return {
       status: "ok",
@@ -43,6 +62,13 @@ export const getStatsAccess = cache(async (): Promise<StatsAccessResult> => {
         userId,
         hasData: plays.data.length > 0,
         exportRequestedAt: request.data?.requested_at ?? null,
+        spotifyImport: latestImport.data
+          ? {
+              exportEndDate: latestImport.data.export_end_date,
+              uploadedAt: latestImport.data.uploaded_at,
+            }
+          : null,
+        lastfm,
       },
     };
   } catch (error) {

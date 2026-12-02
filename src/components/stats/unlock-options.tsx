@@ -12,10 +12,25 @@ type Option = {
   points: string[];
   href: string;
   linkLabel: string;
+  upload?: boolean;
+  /** Primary action next to the guide link, e.g. "Connect Last.fm" (#22). */
+  action?: ReactNode;
 };
 
 /** The two ways to unlock /stats (#19), each linking to its guide further down the page. */
-export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
+export function UnlockOptions({
+  spotifyBadge,
+  canUpload = false,
+  lastfmBadge,
+  lastfmAction,
+}: {
+  spotifyBadge?: ReactNode;
+  /** Logged in: the Spotify card also links to the upload (#20). */
+  canUpload?: boolean;
+  lastfmBadge?: ReactNode;
+  /** "Connect Last.fm" when logged in and not connected yet (#22). */
+  lastfmAction?: ReactNode;
+}) {
   const options: Option[] = [
     {
       id: "spotify",
@@ -31,12 +46,13 @@ export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
       ],
       href: "#spotify-guide",
       linkLabel: "How to request it",
+      upload: canUpload,
     },
     {
       id: "lastfm",
       icon: <RadioIcon />,
       title: "Connect Last.fm",
-      badge: <Badge>Coming soon</Badge>,
+      badge: lastfmBadge ?? <Badge>Automatic</Badge>,
       description:
         "Link Spotify to Last.fm and connect it here. Your stats keep updating by themselves.",
       points: [
@@ -46,6 +62,7 @@ export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
       ],
       href: "#lastfm-guide",
       linkLabel: "How to set it up",
+      action: lastfmAction,
     },
   ];
 
@@ -76,7 +93,13 @@ export function UnlockOptions({ spotifyBadge }: { spotifyBadge?: ReactNode }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-auto pt-2">
+            <div className="mt-auto flex flex-wrap gap-3 pt-2">
+              {option.upload && (
+                <a href="#spotify-upload" className={buttonClasses({ size: "sm" })}>
+                  Upload my file
+                </a>
+              )}
+              {option.action}
               <a href={option.href} className={buttonClasses({ variant: "outline", size: "sm" })}>
                 {option.linkLabel}
               </a>

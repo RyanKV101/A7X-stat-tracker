@@ -78,21 +78,39 @@ export type Database = {
         Row: {
           created_at: string;
           last_synced_at: string | null;
+          plays_imported: number;
           session_key: string;
+          sync_error: string | null;
+          sync_next_page: number | null;
+          sync_total_pages: number | null;
+          sync_window_to: string | null;
+          synced_until: string | null;
           user_id: string;
           username: string;
         };
         Insert: {
           created_at?: string;
           last_synced_at?: string | null;
+          plays_imported?: number;
           session_key: string;
+          sync_error?: string | null;
+          sync_next_page?: number | null;
+          sync_total_pages?: number | null;
+          sync_window_to?: string | null;
+          synced_until?: string | null;
           user_id: string;
           username: string;
         };
         Update: {
           created_at?: string;
           last_synced_at?: string | null;
+          plays_imported?: number;
           session_key?: string;
+          sync_error?: string | null;
+          sync_next_page?: number | null;
+          sync_total_pages?: number | null;
+          sync_window_to?: string | null;
+          synced_until?: string | null;
           user_id?: string;
           username?: string;
         };

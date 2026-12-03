@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
 
+import { EmberBackground } from "@/components/layout/ember-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site-url";
@@ -30,7 +31,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cinzel.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+      <body className="isolate flex min-h-full flex-col">
+        <EmberBackground />
         <a
           href="#main"
           className="bg-gold-400 font-display text-ink-950 sr-only z-[60] rounded-sm px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

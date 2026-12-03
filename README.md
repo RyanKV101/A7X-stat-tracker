@@ -248,6 +248,28 @@ Each range on `/stats` ends with "Fun facts" (#25), so they follow the selected 
 - **Errors:** when only the fun facts fail to load, the card says so and the rest of the stats still show.
 - UI: `ListeningFunFacts` in `src/components/stats/listening-fun-facts.tsx`, rendered inside each range tab of `ListeningStats`.
 
+### Listener titles
+
+Every range on `/stats` shows a listener title (#26), and the profile shows the lifetime one.
+
+- **Tiers:** eight titles named after Avenged Sevenfold albums and songs, earned with minutes listened in the range (the same total as the "Minutes" tile, so short plays and ListenBrainz estimates count). Below the first threshold it says "Not earned yet".
+
+  | Tier | Title                 | Month | 6 months |   Year | Lifetime |
+  | ---- | --------------------- | ----: | -------: | -----: | -------: |
+  | I    | Bat Country Tourist   |     5 |       15 |     30 |       60 |
+  | II   | Unholy Confessor      |    15 |       75 |    150 |      300 |
+  | III  | Sidewinder            |    45 |      250 |    500 |    1,000 |
+  | IV   | City of Evil Resident |   120 |      750 |  1,500 |    3,000 |
+  | V    | Nightmare Survivor    |   300 |    1,750 |  3,500 |    7,500 |
+  | VI   | Shepherd of Fire      |   600 |    3,500 |  7,000 |   15,000 |
+  | VII  | Deathbat Devotee      | 1,000 |    6,000 | 12,000 |   30,000 |
+  | VIII | Hail to the King      | 1,800 |   10,000 | 20,000 |   60,000 |
+
+- **Logic:** `src/lib/stats/listener-title.ts` (pure): `LISTENER_TIERS`, `LISTENER_TITLE_THRESHOLDS` (minutes per range), `listenerTitle(range, msPlayed)` (tier, next tier, minutes to go, progress), `nextTierHint()`, `tierStyle()`. Rename or rebalance tiers there; nothing is stored, titles are worked out from the stats on every view.
+- **Badge:** a plain shield with the tier's Roman numeral (no band artwork), bone (I-II), crimson (III-IV), gold (V-VI) and glowing gold (VII-VIII). `ListenerTitleEmblem`, `ListenerTitleBadge` and `ListenerTitleCard` in `src/components/stats/listener-title.tsx` (no hooks, so server and client both render them).
+- **/stats:** `ListenerTitleCard` sits at the top of each range tab: title, "Tier n of 8", minutes and a progress bar with "x more minutes to <next title>" (or "Top title reached"). It follows the selected range.
+- **Profile:** `ProfileHeader` takes a `listenerTitle` slot; `/profile` streams in `ProfileListenerTitle` (`src/components/profile/profile-listener-title.tsx`) inside `<Suspense>`, a badge linking to `/stats`. It shares one cached lifetime query with the "Listening stats" card (`loadLifetimeStats()` in `load-listening-stats.ts`, React `cache`).
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

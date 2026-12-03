@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useRef } from "react";
 
 import { type ConnectListenBrainzState, connectListenBrainz } from "@/app/stats/actions";
@@ -44,6 +45,16 @@ export function ListenBrainzConnectForm({
       <SubmitButton size="sm" pendingLabel="Checking…">
         {submitLabel}
       </SubmitButton>
+      <p className="text-subtle text-xs">
+        We only read your Avenged Sevenfold listens. See our{" "}
+        <Link
+          href="/privacy#what"
+          className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+        >
+          privacy policy
+        </Link>{" "}
+        for what we keep and how to remove it.
+      </p>
     </form>
   );
 }

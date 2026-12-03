@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -21,6 +22,17 @@ export default function SongsPage() {
       <Suspense fallback={<SongGridSkeleton />}>
         <SongGrid />
       </Suspense>
+      <p className="text-subtle text-xs">
+        Song titles, durations and cover art come from Spotify; each card links to the song on
+        Spotify. More in our{" "}
+        <Link
+          href="/privacy#credits"
+          className="text-muted hover:text-gold-300 underline underline-offset-4"
+        >
+          credits
+        </Link>
+        .
+      </p>
     </Container>
   );
 }

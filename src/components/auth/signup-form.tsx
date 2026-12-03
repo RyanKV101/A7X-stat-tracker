@@ -119,6 +119,18 @@ export function SignUpForm() {
         Create account
       </SubmitButton>
 
+      <p className="text-subtle text-center text-xs">
+        Your username, nickname, bio and pictures are public. Read what we store and how to delete
+        it in our{" "}
+        <Link
+          href="/privacy"
+          className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+        >
+          privacy policy
+        </Link>
+        .
+      </p>
+
       <p className="text-muted text-center text-sm">
         Already have an account?{" "}
         <Link

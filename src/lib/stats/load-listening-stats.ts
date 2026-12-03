@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { getSongs } from "@/lib/songs";
 
+import { buildFunFacts, type FunFacts } from "./fun-facts";
 import {
   buildRangeStats,
   LISTENING_RANGES,
@@ -43,4 +44,34 @@ export async function loadListeningStats(
     stats[range] = buildRangeStats(range, since, rows, songs);
   }
   return stats;
+}
+
+export type FunFactsByRange = Partial<Record<ListeningRange, FunFacts>>;
+
+/**
+ * Fun facts for each of `ranges` (#25): one `listening_fun_facts` call per range in parallel,
+ * with the same range starts as the stats above. Throws on a failed query or song list.
+ */
+export async function loadFunFacts(
+  supabase: ServerClient,
+  userId: string,
+  now: Date,
+  ranges: readonly ListeningRange[] = LISTENING_RANGES,
+): Promise<FunFactsByRange> {
+  const [songs, ...results] = await Promise.all([
+    getSongs(),
+    ...ranges.map(async (range) => {
+      const since = listeningRangeStart(range, now);
+      const { data, error } = await supabase.rpc("listening_fun_facts", {
+        p_user_id: userId,
+        ...(since ? { p_since: since.toISOString() } : {}),
+      });
+      if (error) throw new Error(`Could not load fun facts (${range}): ${error.message}`);
+      return { range, row: data?.[0] ?? null };
+    }),
+  ]);
+
+  const facts: FunFactsByRange = {};
+  for (const { range, row } of results) facts[range] = buildFunFacts(row, songs);
+  return facts;
 }

@@ -89,7 +89,11 @@ export function TabsList({
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cn("border-border flex gap-1 overflow-x-auto border-b", className)}
+      className={cn(
+        // Scrolls sideways when the tabs don't fit, without showing a scrollbar.
+        "border-border flex [scrollbar-width:none] gap-1 overflow-x-auto overflow-y-hidden border-b [&::-webkit-scrollbar]:hidden",
+        className,
+      )}
     >
       {children}
     </div>

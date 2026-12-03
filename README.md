@@ -237,6 +237,17 @@ The unlocked `/stats` page opens with "Your listening" (#24): minutes, plays, to
 - **Profile:** the "Listening stats" card on `/profile` shows the lifetime minutes, plays, top song and top album with a link to `/stats` (still "No listening data yet" without plays).
 - UI: `ListeningStatsSection` (server, loads + notice) and `ListeningStats` (client, tabs + lists) in `src/components/stats/`; `ListeningStatsPreview` in `src/components/profile/`. A failed load shows "Couldn't load your stats" and leaves the rest of the page working.
 
+### Fun facts
+
+Each range on `/stats` ends with "Fun facts" (#25), so they follow the selected range like the rest of the stats.
+
+- **Facts:** favourite hour and favourite day (with the play count, share of your plays and a small bar strip), longest streak of days in a row with a play, first play in the range ("Your first ever play" on lifetime), the song played most often on a single day (shown from 2 plays) and the most skipped song.
+- **Data:** DB function `listening_fun_facts(p_user_id, p_since)` (migration `20261203120000_listening_fun_facts.sql`, `security invoker`, reads the merged `listening_plays` view from #23) returns one row per range: plays per hour (24) and weekday (7, Monday first), the streak with its first/last day, first play, top replay day and the most skipped song. `loadFunFacts()` (`src/lib/stats/load-listening-stats.ts`) calls it once per range next to the stats; `buildFunFacts()` (`src/lib/stats/fun-facts.ts`, pure) picks the favourites (earliest on a tie) and attaches the songs.
+- **What counts:** plays of 30 seconds or more, like the other stats; days and hours in Europe/Amsterdam. ListenBrainz timestamps are real, so these facts are exact for both sources (only ListenBrainz _minutes_ are estimates). Streak and replay ties go to the most recent one.
+- **Skips:** every play counts, short ones too. Only the Spotify file records skips (ListenBrainz has none), so a range without Spotify file plays says so; a range with skip info but no skips says "Nothing skipped". Most skips wins, then the highest skip share.
+- **Errors:** when only the fun facts fail to load, the card says so and the rest of the stats still show.
+- UI: `ListeningFunFacts` in `src/components/stats/listening-fun-facts.tsx`, rendered inside each range tab of `ListeningStats`.
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

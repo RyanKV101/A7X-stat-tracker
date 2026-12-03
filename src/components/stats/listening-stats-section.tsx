@@ -9,7 +9,8 @@ import {
   type ListeningRange,
   type RangeStats,
 } from "@/lib/stats/listening-stats";
-import { loadListeningStats } from "@/lib/stats/load-listening-stats";
+import type { FunFacts } from "@/lib/stats/fun-facts";
+import { loadFunFacts, loadListeningStats } from "@/lib/stats/load-listening-stats";
 
 import { ListeningStats } from "./listening-stats";
 
@@ -19,8 +20,8 @@ export const SPOTIFY_DATA_STALE_DAYS = 30;
 const DAY_MS = 86_400_000;
 
 /**
- * The stats on the unlocked /stats page (#24): loads all four ranges and hands them to the
- * client component. Without ListenBrainz the numbers stop at the Spotify file's end, so when that
+ * The stats on the unlocked /stats page (#24): loads all four ranges (stats + fun facts, #25) and
+ * hands them to the client component. Without ListenBrainz the numbers stop at the Spotify file's end, so when that
  * is more than 30 days ago a notice says "data up to <date>" with a nudge to upload a newer export
  * or connect ListenBrainz. Render after `connection()` (uses the current time).
  */
@@ -36,11 +37,22 @@ export async function ListeningStatsSection({
   now: Date;
 }) {
   let stats: Record<ListeningRange, RangeStats> | null = null;
+  // Fun facts (#25) load next to the stats; when only they fail, the stats still show.
+  let funFacts: Record<ListeningRange, FunFacts> | null = null;
   try {
     const supabase = await createClient();
-    const loaded = await loadListeningStats(supabase, userId, now);
+    const [loaded, loadedFacts] = await Promise.all([
+      loadListeningStats(supabase, userId, now),
+      loadFunFacts(supabase, userId, now).catch((error: unknown) => {
+        console.error(error);
+        return null;
+      }),
+    ]);
     if (LISTENING_RANGES.every((range) => loaded[range])) {
       stats = loaded as Record<ListeningRange, RangeStats>;
+    }
+    if (loadedFacts && LISTENING_RANGES.every((range) => loadedFacts[range])) {
+      funFacts = loadedFacts as Record<ListeningRange, FunFacts>;
     }
   } catch {
     stats = null;
@@ -65,7 +77,7 @@ export async function ListeningStatsSection({
   return (
     <div className="flex flex-col gap-5">
       {stale && dataUpTo && <StaleDataNotice dataUpTo={dataUpTo} />}
-      <ListeningStats stats={stats} dataUpTo={dataUpTo} />
+      <ListeningStats stats={stats} funFacts={funFacts} dataUpTo={dataUpTo} />
     </div>
   );
 }

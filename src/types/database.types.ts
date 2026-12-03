@@ -508,6 +508,17 @@ export type Database = {
       };
     };
     Functions: {
+      listening_song_totals: {
+        Args: { p_since?: string; p_user_id: string };
+        Returns: {
+          estimated_ms: number;
+          first_played_at: string;
+          last_played_at: string;
+          ms_played: number;
+          plays: number;
+          song_id: number;
+        }[];
+      };
       quiz_stats: {
         Args: { p_user_id: string };
         Returns: {

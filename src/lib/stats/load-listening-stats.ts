@@ -1,0 +1,46 @@
+import type { createClient } from "@/lib/supabase/server";
+import { getSongs } from "@/lib/songs";
+
+import {
+  buildRangeStats,
+  LISTENING_RANGES,
+  listeningRangeStart,
+  type ListeningRange,
+  type RangeStats,
+} from "./listening-stats";
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+export type ListeningStatsByRange = Partial<Record<ListeningRange, RangeStats>>;
+
+/**
+ * Listening stats for each of `ranges` (#24): one `listening_song_totals` call per range (at most
+ * one row per song each) in parallel, combined with the cached song list. RLS decides whose plays
+ * count, so today only your own. `now` comes from the caller (render after `connection()`).
+ * Throws on a failed query or song list; callers show their error state.
+ */
+export async function loadListeningStats(
+  supabase: ServerClient,
+  userId: string,
+  now: Date,
+  ranges: readonly ListeningRange[] = LISTENING_RANGES,
+): Promise<ListeningStatsByRange> {
+  const [songs, ...results] = await Promise.all([
+    getSongs(),
+    ...ranges.map(async (range) => {
+      const since = listeningRangeStart(range, now);
+      const { data, error } = await supabase.rpc("listening_song_totals", {
+        p_user_id: userId,
+        ...(since ? { p_since: since.toISOString() } : {}),
+      });
+      if (error) throw new Error(`Could not load listening stats (${range}): ${error.message}`);
+      return { range, since, rows: data };
+    }),
+  ]);
+
+  const stats: ListeningStatsByRange = {};
+  for (const { range, since, rows } of results) {
+    stats[range] = buildRangeStats(range, since, rows, songs);
+  }
+  return stats;
+}

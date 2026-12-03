@@ -225,6 +225,18 @@ Spotify file plays and ListenBrainz plays are stored side by side in `plays` (ea
 - `getStatsAccess().coverage` (`getListeningCoverage()`) gives the handover to the app; "Your Spotify data" shows "ListenBrainz from <date>" when both sources are there.
 - Both views are `security_invoker`, so RLS on `plays` / `listening_imports` decides whose rows show (only your own for now). `lastfm` plays are left out.
 
+### Listening stats
+
+The unlocked `/stats` page opens with "Your listening" (#24): minutes, plays, top songs and top albums for four ranges.
+
+- **Ranges:** last month / 6 months / last year / lifetime, rolling up to now: from midnight (Europe/Amsterdam) on the same date 30 days, 6 months or 12 months ago (`listeningRangeStart()` in `src/lib/stats/listening-stats.ts`; 31 August minus 6 months = end of February). The range is in the URL (`?range=month|half-year|year`, lifetime is the default and left out), written with `replaceState` like the song filters. All four ranges are loaded on the server at once, so switching tabs is instant. Below `sm` the tabs show short labels (1 mo / 6 mo / 1 yr / All).
+- **Data:** DB function `listening_song_totals(p_user_id, p_since)` (migration `20261203090000_listening_stats.sql`, `security invoker`, reads the merged `listening_plays` view from #23) returns one row per song: plays, ms listened, the estimated part of it, first/last play. `loadListeningStats()` (`src/lib/stats/load-listening-stats.ts`, server) calls it once per range and `buildRangeStats()` combines the rows with `getSongs()` into totals, every played song (most plays first, then most minutes, then discography order) and every played album ("x of y songs played").
+- **What counts:** a play counts from 30 seconds, like on Spotify. Shorter plays (stored by the upload, #20) still add minutes, to the total and to their album, but a song with only short plays isn't listed.
+- **Exact or estimate:** each range has a badge (Exact / Estimate / Partly estimated) and a note explaining it; estimated minutes (ListenBrainz: plays × song length) get a "≈", on the totals and per row.
+- **Old data:** without ListenBrainz the stats stop where the Spotify file ends. When that's more than 30 days ago, a "Data up to <date>" notice links to the newer-export upload and the ListenBrainz guide; a range that starts after the file ends says so instead of just "No plays".
+- **Profile:** the "Listening stats" card on `/profile` shows the lifetime minutes, plays, top song and top album with a link to `/stats` (still "No listening data yet" without plays).
+- UI: `ListeningStatsSection` (server, loads + notice) and `ListeningStats` (client, tabs + lists) in `src/components/stats/`; `ListeningStatsPreview` in `src/components/profile/`. A failed load shows "Couldn't load your stats" and leaves the rest of the page working.
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

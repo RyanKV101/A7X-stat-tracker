@@ -62,7 +62,15 @@ export function SiteFooter() {
             streaming history. ListenBrainz is a MetaBrainz Foundation project; Spotify is a
             trademark of Spotify AB.
           </p>
-          <p className="shrink-0">Made by fans, for fans.</p>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/privacy" className={externalLink}>
+              Privacy
+            </Link>
+            <Link href="/privacy#credits" className={externalLink}>
+              Credits
+            </Link>
+            <span>Made by fans, for fans.</span>
+          </div>
         </div>
       </Container>
     </footer>

@@ -237,6 +237,39 @@ The unlocked `/stats` page opens with "Your listening" (#24): minutes, plays, to
 - **Profile:** the "Listening stats" card on `/profile` shows the lifetime minutes, plays, top song and top album with a link to `/stats` (still "No listening data yet" without plays).
 - UI: `ListeningStatsSection` (server, loads + notice) and `ListeningStats` (client, tabs + lists) in `src/components/stats/`; `ListeningStatsPreview` in `src/components/profile/`. A failed load shows "Couldn't load your stats" and leaves the rest of the page working.
 
+### Fun facts
+
+Each range on `/stats` ends with "Fun facts" (#25), so they follow the selected range like the rest of the stats.
+
+- **Facts:** favourite hour and favourite day (with the play count, share of your plays and a small bar strip), longest streak of days in a row with a play, first play in the range ("Your first ever play" on lifetime), the song played most often on a single day (shown from 2 plays) and the most skipped song.
+- **Data:** DB function `listening_fun_facts(p_user_id, p_since)` (migration `20261203120000_listening_fun_facts.sql`, `security invoker`, reads the merged `listening_plays` view from #23) returns one row per range: plays per hour (24) and weekday (7, Monday first), the streak with its first/last day, first play, top replay day and the most skipped song. `loadFunFacts()` (`src/lib/stats/load-listening-stats.ts`) calls it once per range next to the stats; `buildFunFacts()` (`src/lib/stats/fun-facts.ts`, pure) picks the favourites (earliest on a tie) and attaches the songs.
+- **What counts:** plays of 30 seconds or more, like the other stats; days and hours in Europe/Amsterdam. ListenBrainz timestamps are real, so these facts are exact for both sources (only ListenBrainz _minutes_ are estimates). Streak and replay ties go to the most recent one.
+- **Skips:** every play counts, short ones too. Only the Spotify file records skips (ListenBrainz has none), so a range without Spotify file plays says so; a range with skip info but no skips says "Nothing skipped". Most skips wins, then the highest skip share.
+- **Errors:** when only the fun facts fail to load, the card says so and the rest of the stats still show.
+- UI: `ListeningFunFacts` in `src/components/stats/listening-fun-facts.tsx`, rendered inside each range tab of `ListeningStats`.
+
+### Listener titles
+
+Every range on `/stats` shows a listener title (#26), and the profile shows the lifetime one.
+
+- **Tiers:** eight titles named after Avenged Sevenfold albums and songs, earned with minutes listened in the range (the same total as the "Minutes" tile, so short plays and ListenBrainz estimates count). Below the first threshold it says "Not earned yet".
+
+  | Tier | Title                 | Month | 6 months |   Year | Lifetime |
+  | ---- | --------------------- | ----: | -------: | -----: | -------: |
+  | I    | Bat Country Tourist   |     5 |       15 |     30 |       60 |
+  | II   | Unholy Confessor      |    15 |       75 |    150 |      300 |
+  | III  | Sidewinder            |    45 |      250 |    500 |    1,000 |
+  | IV   | City of Evil Resident |   120 |      750 |  1,500 |    3,000 |
+  | V    | Nightmare Survivor    |   300 |    1,750 |  3,500 |    7,500 |
+  | VI   | Shepherd of Fire      |   600 |    3,500 |  7,000 |   15,000 |
+  | VII  | Deathbat Devotee      | 1,000 |    6,000 | 12,000 |   30,000 |
+  | VIII | Hail to the King      | 1,800 |   10,000 | 20,000 |   60,000 |
+
+- **Logic:** `src/lib/stats/listener-title.ts` (pure): `LISTENER_TIERS`, `LISTENER_TITLE_THRESHOLDS` (minutes per range), `listenerTitle(range, msPlayed)` (tier, next tier, minutes to go, progress), `nextTierHint()`, `tierStyle()`. Rename or rebalance tiers there; nothing is stored, titles are worked out from the stats on every view.
+- **Badge:** a plain shield with the tier's Roman numeral (no band artwork), bone (I-II), crimson (III-IV), gold (V-VI) and glowing gold (VII-VIII). `ListenerTitleEmblem`, `ListenerTitleBadge` and `ListenerTitleCard` in `src/components/stats/listener-title.tsx` (no hooks, so server and client both render them).
+- **/stats:** `ListenerTitleCard` sits at the top of each range tab: title, "Tier n of 8", minutes and a progress bar with "x more minutes to <next title>" (or "Top title reached"). It follows the selected range.
+- **Profile:** `ProfileHeader` takes a `listenerTitle` slot; `/profile` streams in `ProfileListenerTitle` (`src/components/profile/profile-listener-title.tsx`) inside `<Suspense>`, a badge linking to `/stats`. It shares one cached lifetime query with the "Listening stats" card (`loadLifetimeStats()` in `load-listening-stats.ts`, React `cache`).
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:
@@ -302,6 +335,15 @@ Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Pa
 
 - **Search, filter and sort** happen in the browser on that list (`src/components/songs/song-browser.tsx`, logic in `src/lib/song-filters.ts`). Search matches every word of the title, ignoring case, accents and apostrophes. Albums can be combined. Sorts: release (oldest/newest first), title (A-Z/Z-A), duration (longest/shortest first).
 - **The URL holds the view**, so it can be shared: `/songs?q=bat&album=city-of-evil,nightmare&sort=title`. Defaults are left out, unknown album slugs and sorts are ignored. Changes use `history.replaceState`, so filtering doesn't add back-button steps.
+
+## Privacy and credits
+
+`/privacy` (`src/app/privacy/page.tsx`, static) is the GDPR privacy policy plus the data credits (`/privacy#credits`). Linked from the footer ("Privacy", "Credits"), the sign-up form, the Spotify upload and the ListenBrainz token form.
+
+- **Contact and date** live in `src/lib/privacy.ts` (`PRIVACY_CONTACT_EMAIL`, `PRIVACY_POLICY_UPDATED`). Change the date with every change to the page.
+- **Keep it true.** Update the page (and the date) when anything changes in what we store or who processes it: a new table with user data (e.g. follows #29, privacy settings #32, dev tags #33, the dev audit log #36), a new cookie or browser storage key, a new outside service. In particular: when custom SMTP (e.g. Resend) replaces Supabase's mailer, add it under "Services that process your data"; when sharing stats with others goes live (#30/#32), rewrite "Who can see your data".
+- **Delete listening data** (`/account#listening-data`, `DeleteListeningData` + `deleteListeningData` in `src/app/account/actions.ts`): with the user's own session, deletes the ListenBrainz connection first (so no sync adds plays afterwards), then all plays (every source), `listening_imports`, `spotify_export_requests` and `lastfm_connections` (drop that line when the table is dropped). Account, profile and quiz answers stay. Stops at the first failure; running it again finishes the job. No migration: these tables already had owner delete policies + grants.
+- **Attribution:** song cards on `/songs` link to the track on Spotify (`spotifyWebUrl()` in `src/lib/spotify.ts`; Spotify's developer terms ask for a link back wherever its metadata or cover art is shown), with a credits line under the grid. Listening stats on `/stats` and the profile preview end with `ListeningSources` (`src/components/stats/listening-sources.tsx`): which sources the numbers come from (Spotify file / ListenBrainz, by coverage or by the range's precision), that song info and covers come from Spotify, plus links to credits and privacy.
 
 ## Branches
 

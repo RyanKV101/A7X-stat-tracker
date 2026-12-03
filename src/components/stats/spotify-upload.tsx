@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type DragEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -178,7 +179,14 @@ export function SpotifyUpload({
             <span className="text-foreground">Streaming_History_Audio</span> JSON files inside it.
             Your file is read right here in your browser: only your Avenged Sevenfold plays (when,
             how long and whether you skipped) are sent to us. Your IP address, country, devices and
-            everything else you listened to never leave your device.
+            everything else you listened to never leave your device. More in our{" "}
+            <Link
+              href="/privacy#what"
+              className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+            >
+              privacy policy
+            </Link>
+            .
           </p>
         </div>
 

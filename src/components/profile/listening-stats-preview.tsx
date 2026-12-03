@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { connection } from "next/server";
 
 import { AlertIcon, StatsIcon } from "@/components/icons";
 import {
@@ -11,7 +10,7 @@ import {
   EmptyState,
   Skeleton,
 } from "@/components/ui";
-import { createClient } from "@/lib/supabase/server";
+import { ListeningSources, sourcesOfPrecision } from "@/components/stats/listening-sources";
 import {
   formatCount,
   formatMinutes,
@@ -19,7 +18,7 @@ import {
   PRECISION_LABELS,
   type RangeStats,
 } from "@/lib/stats/listening-stats";
-import { loadListeningStats } from "@/lib/stats/load-listening-stats";
+import { loadLifetimeStats } from "@/lib/stats/load-listening-stats";
 
 /**
  * Listening stats on the profile (#17, real numbers since #24): lifetime minutes, plays, top song
@@ -27,12 +26,10 @@ import { loadListeningStats } from "@/lib/stats/load-listening-stats";
  * the stats page to unlock them. Reads cookies, so render it inside <Suspense>.
  */
 export async function ListeningStatsPreview({ userId }: { userId: string }) {
-  await connection();
   let stats: RangeStats | null = null;
   let failed = false;
   try {
-    const supabase = await createClient();
-    stats = (await loadListeningStats(supabase, userId, new Date(), ["lifetime"])).lifetime ?? null;
+    stats = await loadLifetimeStats(userId);
   } catch {
     failed = true;
   }
@@ -94,6 +91,7 @@ export async function ListeningStatsPreview({ userId }: { userId: string }) {
                 {stats.songs[0] && <Tile label="Top song" value={stats.songs[0].title} text />}
                 {stats.albums[0] && <Tile label="Top album" value={stats.albums[0].title} text />}
               </dl>
+              <ListeningSources {...sourcesOfPrecision(stats.precision)} />
             </div>
           )}
         </CardContent>

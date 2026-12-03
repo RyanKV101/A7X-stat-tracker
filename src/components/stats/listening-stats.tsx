@@ -16,7 +16,9 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { formatStatsDate } from "@/lib/stats/export-request";
+import type { FunFacts } from "@/lib/stats/fun-facts";
 import type { Precision } from "@/lib/stats/listening";
+import { listenerTitle } from "@/lib/stats/listener-title";
 import {
   formatCount,
   formatMinutes,
@@ -31,6 +33,9 @@ import {
   type RangeStats,
   type SongStat,
 } from "@/lib/stats/listening-stats";
+
+import { ListenerTitleCard } from "./listener-title";
+import { ListeningFunFacts } from "./listening-fun-facts";
 
 /** Tab labels below `sm`, so all four fit without scrolling (the full label stays for screen readers). */
 const SHORT_RANGE_LABELS: Record<ListeningRange, string> = {
@@ -59,16 +64,19 @@ const PRECISION_BADGES: Record<Precision, "success" | "gold" | "outline"> = {
 
 /**
  * The unlocked stats (#24): a range filter (last month / 6 months / last year / lifetime) with
- * minutes, plays, top songs and top albums for each. All four ranges arrive from the server at
+ * listener title (#26), minutes, plays, top songs, top albums and fun facts (#25) for each. All four ranges arrive from the server at
  * once, so switching is instant. The range lives in the URL (`?range=`, default lifetime left
  * out), written with `replaceState` like the song filters (#10). `dataUpTo` = how far the
  * Spotify file reaches when ListenBrainz isn't connected (used in the empty-range message).
  */
 export function ListeningStats({
   stats,
+  funFacts,
   dataUpTo,
 }: {
   stats: Record<ListeningRange, RangeStats>;
+  /** Null when only the fun facts failed to load (#25). */
+  funFacts: Record<ListeningRange, FunFacts> | null;
   dataUpTo: string | null;
 }) {
   const pathname = usePathname();
@@ -103,7 +111,11 @@ export function ListeningStats({
           </TabsList>
           {LISTENING_RANGES.map((key) => (
             <TabsContent key={key} value={key}>
-              <RangePanel stats={stats[key]} dataUpTo={dataUpTo} />
+              <RangePanel
+                stats={stats[key]}
+                funFacts={funFacts ? funFacts[key] : null}
+                dataUpTo={dataUpTo}
+              />
             </TabsContent>
           ))}
         </Tabs>
@@ -112,7 +124,15 @@ export function ListeningStats({
   );
 }
 
-function RangePanel({ stats, dataUpTo }: { stats: RangeStats; dataUpTo: string | null }) {
+function RangePanel({
+  stats,
+  funFacts,
+  dataUpTo,
+}: {
+  stats: RangeStats;
+  funFacts: FunFacts | null;
+  dataUpTo: string | null;
+}) {
   const since = stats.since ? formatStatsDate(new Date(stats.since)) : null;
   const period = since ? `Since ${since}` : "All your plays";
 
@@ -149,6 +169,8 @@ function RangePanel({ stats, dataUpTo }: { stats: RangeStats; dataUpTo: string |
         )}
       </div>
 
+      <ListenerTitleCard title={listenerTitle(stats.range, stats.msPlayed)} />
+
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="Minutes"
@@ -180,10 +202,12 @@ function RangePanel({ stats, dataUpTo }: { stats: RangeStats; dataUpTo: string |
 
       <TopSongs songs={stats.songs} />
       <TopAlbums albums={stats.albums} />
+      <ListeningFunFacts facts={funFacts} range={stats.range} />
 
       <div className="border-border text-subtle flex flex-col gap-1 border-t pt-4 text-xs">
         {stats.precision && <p>{PRECISION_NOTES[stats.precision]}</p>}
         <p>A play counts from 30 seconds, like on Spotify. Shorter plays still add minutes.</p>
+        <p>Fun facts use Amsterdam time; skips include short plays.</p>
       </div>
     </div>
   );

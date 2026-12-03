@@ -98,7 +98,7 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 
 ## Profile
 
-`/profile` (#17) is the logged-in user's own profile: banner, picture, nickname, @username, listener title (placeholder until #26), bio, quiz stats (#14) and listening stats (placeholder linking to `/stats` until #24). Profile data comes from `getMyProfile()` (`src/lib/profile/profile.ts`); a failed query shows an error instead of sending you to the login page. Until you've added anything, a "Make your profile yours" card links to the edit page.
+`/profile` (#17) is the logged-in user's own profile: banner, picture, nickname, @username, follower counts (#29), listener title (placeholder until #26), bio, quiz stats (#14) and listening stats (placeholder linking to `/stats` until #24). Profile data comes from `getMyProfile()` (`src/lib/profile/profile.ts`); a failed query shows an error instead of sending you to the login page. Until you've added anything, a "Make your profile yours" card links to the edit page.
 
 `/profile/edit` (#16 as `/profile/setup`, which now redirects there with its query string, via `next.config.ts`) edits the profile picture, banner, nickname, bio and username. Each part saves on its own; every save calls `revalidatePath("/", "layout")`, so the profile and the header show the change right away. New users land there after verifying their email (`?welcome=1`, with "Skip for now").
 
@@ -108,6 +108,15 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 - **Storage:** public bucket `profile-images` (migration `20261201090000_profile_setup.sql`, max 2 MB, WebP/JPEG only). Files go to `<user id>/avatar-<timestamp>.webp` / `banner-...`; Storage RLS only lets you upload, list and delete in your own folder. Every upload gets a new name (cached for a year, no stale CDN copies); the old file is removed after switching.
 - **Database:** `profiles.avatar_path` / `banner_path` store the Storage path, not a URL; a check constraint only accepts paths in the row's own folder, so nobody can point their profile at another site. `profileImageUrl()` in `src/lib/profile/profile.ts` builds the public URL. (The old `avatar_url` / `banner_url` columns are unused and get dropped after this is released.)
 - **Flow:** the browser uploads straight to Storage, then the `saveProfileImage` server action (`src/app/profile/actions.ts`) checks the path and that the file exists, updates the profile and removes the previous file. `removeProfileImage` clears it. Nickname (max 40) and bio (max 300) are saved by `updateProfileDetails`; both are trimmed and empty means none (rules in `src/lib/profile/validation.ts`, also enforced by DB checks).
+
+## Following fans
+
+`/u/<username>` (#29) is a fan's public profile: banner, picture, name, @username, bio, follower counts and a Follow button. Listening and quiz stats aren't shown on other people's profiles yet (#30 / #32 add them with privacy settings), so neither is the listener title. Usernames match regardless of case and redirect to the real casing; unknown or invalid names are a 404. Your own `/u/<username>` shows "Edit profile" instead of Follow, and `/profile` links to it ("Public profile").
+
+- **Data:** the `follows` table from the initial migration (public read; only the follower can insert or delete their own row; following yourself is blocked by a check). No migration in #29. Loaders in `src/lib/social/follows.ts`: `getFollowCounts`, `getFollowState` (do I follow them, do they follow me), `getFollowList` (30 per page, newest first, `profiles!follows_<side>_id_fkey` embed), `getFollowedIds` (buttons in a list). `getProfileByUsername` lives in `src/lib/profile/profile.ts`.
+- **Follow / unfollow:** server action `setFollow(profileId, follow)` in `src/app/u/actions.ts`. The follower is always the logged-in user; following twice or unfollowing someone you don't follow just ends in the asked state. `FollowButton` (`src/components/social/follow-button.tsx`) flips at once and goes back with a message on an error; an expired session goes to `/login?next=<this page>`.
+- **Counts and lists:** `FollowCounts` ("12 followers · 3 following") in the profile header on `/profile` and `/u/<username>`, linking to `/u/<username>/followers` and `/u/<username>/following` (public, also logged out; `?page=`). Logged-in visitors get a Follow / Following button per fan; a fan who follows you shows a "Follows you" badge on their profile.
+- **Header nav:** on routes with a dynamic param `usePathname()` suspends while prerendering (`cacheComponents`), so the desktop nav links sit in `<Suspense>` with `NavLinksFallback` (same links, nothing marked current).
 
 ## Discography data
 

@@ -9,17 +9,26 @@ import { ProfileBanner } from "./profile-banner";
 /**
  * Top of a profile page (#17): banner, picture, nickname, @username, listener title and bio.
  * `listenerTitle` is a slot (#26): the page streams in the lifetime title inside <Suspense>, so the
- * header itself needs no stats. `editable` adds the "add a bio" nudge for the owner (also used by
- * #30 without it).
+ * header itself needs no stats. `editable` adds the "add a bio" nudge for the owner. Since #29 also
+ * used by the public profile `/u/<username>` (without `editable`, name as the page's h1), with
+ * slots for the follower counts and the follow button.
  */
 export function ProfileHeader({
   profile,
   editable,
   listenerTitle,
+  follows,
+  actions,
+  headingLevel: Heading = "h2",
 }: {
   profile: MyProfile;
   editable?: boolean;
   listenerTitle?: ReactNode;
+  /** Follower / following counts under the @username (#29). */
+  follows?: ReactNode;
+  /** Buttons next to the name, e.g. Follow (#29). */
+  actions?: ReactNode;
+  headingLevel?: "h1" | "h2";
 }) {
   const name = profile.nickname || profile.username;
 
@@ -39,14 +48,16 @@ export function ProfileHeader({
               className="-mt-12 sm:-mt-16"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1 sm:pt-4">
-              <h2
+              <Heading
                 id="profile-name"
                 className="font-display text-foreground text-2xl font-semibold break-words"
               >
                 {name}
-              </h2>
+              </Heading>
               <p className="text-muted text-sm break-all">@{profile.username}</p>
+              {follows && <div className="mt-1">{follows}</div>}
             </div>
+            {actions && <div className="flex flex-wrap items-start gap-3 sm:pt-4">{actions}</div>}
           </div>
 
           {listenerTitle && (

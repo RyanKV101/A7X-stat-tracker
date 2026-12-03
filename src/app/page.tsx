@@ -21,7 +21,7 @@ const sections = [
     href: "/stats",
     icon: navIcons.stats,
     title: "Stats",
-    text: "Your own listening stats from Spotify or Last.fm.",
+    text: "Your own listening stats from Spotify or ListenBrainz.",
   },
 ];
 

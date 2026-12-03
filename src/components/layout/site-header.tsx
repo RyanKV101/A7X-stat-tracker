@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 
 import { Container } from "./container";
 import { MobileMenu } from "./mobile-menu";
-import { NavLinks } from "./nav-links";
+import { NavLinks, NavLinksFallback } from "./nav-links";
 import { UserMenu } from "./user-menu";
 import { Wordmark } from "./wordmark";
 
@@ -20,7 +20,9 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label="Main" className="hidden md:block">
-            <NavLinks variant="desktop" />
+            <Suspense fallback={<NavLinksFallback variant="desktop" />}>
+              <NavLinks variant="desktop" />
+            </Suspense>
           </nav>
 
           {/* The nav renders right away; only the part that depends on the session streams in. */}

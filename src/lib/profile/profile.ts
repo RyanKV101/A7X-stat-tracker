@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { USERNAME_PATTERN } from "@/lib/auth/validation";
 import { supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,26 +47,67 @@ export const getMyProfile = cache(async (): Promise<MyProfileResult> => {
 
     const { data: profile, error } = await supabase
       .from("profiles")
-      .select("id, username, nickname, bio, avatar_path, banner_path")
+      .select(PROFILE_COLUMNS)
       .eq("id", userId)
       .maybeSingle();
     if (error || !profile) return { status: "error" };
 
-    return {
-      status: "ok",
-      profile: {
-        id: profile.id,
-        username: profile.username,
-        nickname: profile.nickname,
-        bio: profile.bio,
-        avatarPath: profile.avatar_path,
-        bannerPath: profile.banner_path,
-        avatarUrl: profileImageUrl(profile.avatar_path),
-        bannerUrl: profileImageUrl(profile.banner_path),
-      },
-    };
+    return { status: "ok", profile: toProfile(profile) };
   } catch (error) {
     unstable_rethrow(error);
     return { status: "error" };
   }
 });
+
+const PROFILE_COLUMNS = "id, username, nickname, bio, avatar_path, banner_path";
+
+type ProfileRow = {
+  id: string;
+  username: string;
+  nickname: string | null;
+  bio: string | null;
+  avatar_path: string | null;
+  banner_path: string | null;
+};
+
+function toProfile(row: ProfileRow): MyProfile {
+  return {
+    id: row.id,
+    username: row.username,
+    nickname: row.nickname,
+    bio: row.bio,
+    avatarPath: row.avatar_path,
+    bannerPath: row.banner_path,
+    avatarUrl: profileImageUrl(row.avatar_path),
+    bannerUrl: profileImageUrl(row.banner_path),
+  };
+}
+
+export type ProfileByUsernameResult =
+  { status: "ok"; profile: MyProfile } | { status: "not-found" } | { status: "error" };
+
+/**
+ * Anyone's profile by username (#29, the public page `/u/<username>`). Usernames are citext, so
+ * the match ignores case; the result carries the real casing (the page redirects to it).
+ * Profiles are public read, so this works logged out too. Cached per request; reads cookies.
+ */
+export const getProfileByUsername = cache(
+  async (username: string): Promise<ProfileByUsernameResult> => {
+    // Anything that can't be a username is a 404 without asking the database.
+    if (!USERNAME_PATTERN.test(username)) return { status: "not-found" };
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(PROFILE_COLUMNS)
+        .eq("username", username)
+        .maybeSingle();
+      if (error) return { status: "error" };
+      if (!data) return { status: "not-found" };
+      return { status: "ok", profile: toProfile(data) };
+    } catch (error) {
+      unstable_rethrow(error);
+      return { status: "error" };
+    }
+  },
+);

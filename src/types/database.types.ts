@@ -508,6 +508,25 @@ export type Database = {
       };
     };
     Functions: {
+      listening_fun_facts: {
+        Args: { p_since?: string; p_user_id: string };
+        Returns: {
+          first_played_at: string;
+          first_song_id: number;
+          has_skip_data: boolean;
+          hour_plays: number[];
+          longest_streak_days: number;
+          replay_day: string;
+          replay_plays: number;
+          replay_song_id: number;
+          skipped_count: number;
+          skipped_song_id: number;
+          skipped_song_plays: number;
+          streak_end: string;
+          streak_start: string;
+          weekday_plays: number[];
+        }[];
+      };
       listening_song_totals: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {

@@ -470,7 +470,42 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      listening_coverage: {
+        Row: {
+          listenbrainz_from: string | null;
+          spotify_until: string | null;
+          user_id: string | null;
+        };
+        Relationships: [];
+      };
+      listening_plays: {
+        Row: {
+          id: number | null;
+          is_estimate: boolean | null;
+          ms_played: number | null;
+          played_at: string | null;
+          skipped: boolean | null;
+          song_id: number | null;
+          source: Database["public"]["Enums"]["play_source"] | null;
+          user_id: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plays_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plays_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       quiz_stats: {

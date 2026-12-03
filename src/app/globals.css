@@ -185,3 +185,323 @@
     transform: none;
   }
 }
+
+/*
+ * Ambient smoke behind the whole site (EmberBackground, layout). Large soft blobs low on the
+ * screen that drift and swell very slowly; the embers are drawn on a canvas on top of them.
+ */
+.smoke {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: smoke-drift var(--smoke-duration, 40s) ease-in-out infinite alternate;
+}
+
+.smoke-1 {
+  left: -15%;
+  bottom: -30%;
+  width: 75vw;
+  height: 65vh;
+  background: radial-gradient(closest-side, rgb(140 15 36 / 0.3), transparent);
+  --smoke-duration: 38s;
+}
+
+.smoke-2 {
+  right: -20%;
+  bottom: -35%;
+  width: 80vw;
+  height: 70vh;
+  background: radial-gradient(closest-side, rgb(180 70 30 / 0.2), transparent);
+  --smoke-duration: 46s;
+  animation-delay: -12s;
+}
+
+.smoke-3 {
+  left: 20%;
+  bottom: -10%;
+  width: 60vw;
+  height: 45vh;
+  background: radial-gradient(closest-side, rgb(110 87 24 / 0.16), transparent);
+  --smoke-duration: 54s;
+  animation-delay: -27s;
+}
+
+@keyframes smoke-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(4vw, -6vh, 0) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-3vw, -3vh, 0) scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smoke {
+    animation: none;
+  }
+}
+
+/*
+ * Burning text (FireText + useIgnite, header wordmark and nav). `.fire-flame` is a copy of the
+ * text on top of the normal one (`.fire-base`): a fire gradient that scrolls upward with a
+ * flickering glow, plus sparks. `data-fire="out"` chars it to ash, lets a few smoke wisps rise
+ * and fades the normal text back in (1.3 s, EXTINGUISH_MS in fire-text.tsx).
+ */
+.fire {
+  position: relative;
+  display: inline-block;
+}
+
+.fire-base {
+  transition: opacity 180ms ease-out;
+}
+
+.fire-flame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: transparent;
+  /* Two full flame cycles in a 200%-high image, so scrolling by one cycle loops seamlessly. */
+  background-image: linear-gradient(
+    to top,
+    #8c0f24 0%,
+    #e0402c 12%,
+    #f0823c 25%,
+    #f6c85a 37%,
+    #fff3d0 44%,
+    #f0823c 50%,
+    #e0402c 62%,
+    #f0823c 75%,
+    #f6c85a 87%,
+    #fff3d0 94%,
+    #8c0f24 100%
+  );
+  background-size: 100% 200%;
+  background-position: 50% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  transition: opacity 180ms ease-out;
+}
+
+.fire-sparks,
+.fire-smoke {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fire-sparks i,
+.fire-smoke i {
+  position: absolute;
+  opacity: 0;
+}
+
+.fire-sparks i {
+  bottom: 55%;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #ffd98a;
+  box-shadow:
+    0 0 4px 1px rgb(240 130 60 / 0.9),
+    0 0 8px 2px rgb(200 32 60 / 0.5);
+}
+
+.fire-sparks i:nth-child(1) {
+  left: 12%;
+  --spark-dx: -3px;
+  animation-delay: 0s;
+}
+.fire-sparks i:nth-child(2) {
+  left: 38%;
+  --spark-dx: 2px;
+  animation-delay: 0.45s;
+}
+.fire-sparks i:nth-child(3) {
+  left: 63%;
+  --spark-dx: -2px;
+  animation-delay: 0.9s;
+}
+.fire-sparks i:nth-child(4) {
+  left: 88%;
+  --spark-dx: 4px;
+  animation-delay: 0.25s;
+}
+
+.fire-smoke i {
+  bottom: 30%;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 9999px;
+  background: rgb(190 180 185 / 0.4);
+  filter: blur(3px);
+}
+
+.fire-smoke i:nth-child(1) {
+  left: 10%;
+  --smoke-dx: -5px;
+  animation-delay: 0.15s;
+}
+.fire-smoke i:nth-child(2) {
+  left: 45%;
+  --smoke-dx: 3px;
+  animation-delay: 0.05s;
+}
+.fire-smoke i:nth-child(3) {
+  left: 78%;
+  --smoke-dx: 6px;
+  animation-delay: 0.25s;
+}
+
+/* Burning */
+[data-fire="on"] .fire-base {
+  opacity: 0;
+}
+
+[data-fire="on"] .fire-flame {
+  opacity: 1;
+  animation:
+    fire-flow 1.4s linear infinite,
+    fire-flicker 1.8s ease-in-out infinite;
+}
+
+[data-fire="on"] .fire-sparks i {
+  animation-name: fire-spark;
+  animation-duration: 1.35s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+/* Going out */
+[data-fire="out"] .fire-base {
+  animation: fire-base-return 1.3s ease-out forwards;
+}
+
+[data-fire="out"] .fire-flame {
+  opacity: 1;
+  animation: fire-out 1.1s ease-out forwards;
+}
+
+[data-fire="out"] .fire-smoke i {
+  animation: fire-wisp 1.05s ease-out forwards;
+}
+
+@keyframes fire-flow {
+  from {
+    background-position: 50% 100%;
+  }
+  to {
+    background-position: 50% 0%;
+  }
+}
+
+@keyframes fire-flicker {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgb(240 130 60 / 0.75))
+      drop-shadow(0 -1px 8px rgb(200 32 60 / 0.45));
+  }
+  30% {
+    filter: drop-shadow(0 0 5px rgb(246 200 90 / 0.85))
+      drop-shadow(0 -2px 12px rgb(224 64 44 / 0.6));
+  }
+  55% {
+    filter: drop-shadow(0 0 2px rgb(240 130 60 / 0.6)) drop-shadow(0 -1px 6px rgb(200 32 60 / 0.35));
+  }
+  80% {
+    filter: drop-shadow(0 0 4px rgb(246 200 90 / 0.8))
+      drop-shadow(0 -2px 10px rgb(224 64 44 / 0.55));
+  }
+}
+
+@keyframes fire-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-dx, 0), -18px) scale(0.4);
+  }
+}
+
+@keyframes fire-out {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgb(240 130 60 / 0.8)) brightness(1.15);
+  }
+  25% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px rgb(200 32 60 / 0.5)) saturate(0.7) brightness(0.8);
+  }
+  55% {
+    opacity: 0.9;
+    filter: grayscale(1) brightness(0.55);
+  }
+  100% {
+    opacity: 0;
+    filter: grayscale(1) brightness(0.45);
+  }
+}
+
+@keyframes fire-base-return {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fire-wisp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--smoke-dx, 0), -20px) scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fire-flame,
+  .fire-base,
+  .fire-sparks i,
+  .fire-smoke i {
+    animation: none !important;
+  }
+
+  .fire-sparks,
+  .fire-smoke {
+    display: none;
+  }
+
+  /* Still lights up (a steady glow), then simply fades back. */
+  [data-fire="on"] .fire-flame {
+    filter: drop-shadow(0 0 3px rgb(240 130 60 / 0.75));
+  }
+
+  [data-fire="out"] .fire-flame {
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  [data-fire="out"] .fire-base {
+    opacity: 1;
+  }
+}

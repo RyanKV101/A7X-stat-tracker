@@ -16,7 +16,7 @@ export function SiteHeader() {
     // the containing block for the fixed mobile menu panel.
     <header className="border-border before:bg-background/85 sticky top-0 z-50 border-b before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Wordmark />
+        <Wordmark ignite />
 
         <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label="Main" className="hidden md:block">

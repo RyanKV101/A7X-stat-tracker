@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { usePathname } from "next/navigation";
 
 import { navIcons } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { isActivePath, mainNav } from "@/lib/nav";
+
+import { FireText, useIgnite } from "./fire-text";
 
 type NavLinksProps = {
   variant: "desktop" | "mobile";
@@ -25,10 +28,11 @@ export function NavLinks({ variant, onNavigate }: NavLinksProps) {
 
         return (
           <li key={href}>
-            <Link
+            <NavLink
               href={href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
+              ignite={variant === "desktop"}
               className={cn(
                 "font-display font-semibold tracking-wider uppercase transition-colors",
                 variant === "desktop" &&
@@ -46,11 +50,17 @@ export function NavLinks({ variant, onNavigate }: NavLinksProps) {
               )}
             >
               {variant === "mobile" && <Icon className="size-5 shrink-0" />}
-              {label}
-            </Link>
+              {variant === "desktop" ? <FireText>{label}</FireText> : label}
+            </NavLink>
           </li>
         );
       })}
     </ul>
   );
+}
+
+/** A nav link that catches fire on hover/focus (desktop only; touch has no hover). */
+function NavLink({ ignite, ...props }: ComponentProps<typeof Link> & { ignite: boolean }) {
+  const fire = useIgnite();
+  return <Link {...props} {...(ignite ? fire : {})} />;
 }

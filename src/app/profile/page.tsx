@@ -6,7 +6,10 @@ import { LogOutButton } from "@/components/auth/logout-button";
 import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { ListeningStatsPreview } from "@/components/profile/listening-stats-preview";
+import {
+  ListeningStatsPreview,
+  ListeningStatsPreviewSkeleton,
+} from "@/components/profile/listening-stats-preview";
 import { ProfileHeader, ProfileHeaderSkeleton } from "@/components/profile/profile-header";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
 import { buttonClasses, Card, EmptyState } from "@/components/ui";
@@ -90,7 +93,9 @@ async function Profile() {
       <Suspense fallback={<QuizStatsSkeleton />}>
         <QuizStatsSection userId={profile.id} />
       </Suspense>
-      <ListeningStatsPreview />
+      <Suspense fallback={<ListeningStatsPreviewSkeleton />}>
+        <ListeningStatsPreview userId={profile.id} />
+      </Suspense>
     </>
   );
 }

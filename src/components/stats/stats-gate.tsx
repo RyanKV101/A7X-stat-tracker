@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
-import { AlertIcon, LockIcon, StatsIcon } from "@/components/icons";
+import { AlertIcon, LockIcon } from "@/components/icons";
 import { Badge, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import { siteUrl } from "@/lib/site-url";
 import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
@@ -15,6 +15,7 @@ import { ExportWaiting } from "./export-waiting";
 import { RequestExportForm } from "./export-request-forms";
 import { ListenBrainzConnectForm } from "./listenbrainz-connect-form";
 import { ListenBrainzConnection } from "./listenbrainz-connection";
+import { ListeningStatsSection } from "./listening-stats-section";
 import { ListenBrainzSteps } from "./listenbrainz-guide";
 import { SpotifyDataStatus } from "./spotify-data";
 import { SpotifyExportSteps } from "./spotify-export-guide";
@@ -27,7 +28,7 @@ import { UnlockOptions } from "./unlock-options";
  * - no data, nothing requested: unlock screen with both options and their guides
  * - waiting for a Spotify export: waiting card first, guides below
  * Logged-in users without data also get the Spotify upload (#20) right below the options.
- * - has data: the stats (placeholder until #24), "Your ListenBrainz" (#22) and "Your Spotify
+ * - has data: the listening stats per range (#24), "Your ListenBrainz" (#22) and "Your Spotify
  *   data" with a newer-export upload (#21)
  * A ListenBrainz connection shows its card (import progress, sync, disconnect) in both states.
  * Reads cookies, so render it inside <Suspense>.
@@ -52,10 +53,11 @@ export async function StatsGate() {
     const songs = await matchableSongs();
     return (
       <div className="flex flex-col gap-12">
-        <EmptyState
-          icon={<StatsIcon />}
-          title="Your stats are unlocked"
-          description="We've got your listening data. Minutes, top songs and fun facts show up here soon."
+        <ListeningStatsSection
+          userId={result.access.userId}
+          coverage={coverage}
+          listenBrainz={listenBrainz}
+          now={new Date()}
         />
         {listenBrainz ? (
           <ListenBrainzSection status={listenBrainz} hasData />

@@ -10,6 +10,7 @@ import {
   EmptyState,
   Skeleton,
 } from "@/components/ui";
+import { ListeningSources, sourcesOfPrecision } from "@/components/stats/listening-sources";
 import {
   formatCount,
   formatMinutes,
@@ -90,6 +91,7 @@ export async function ListeningStatsPreview({ userId }: { userId: string }) {
                 {stats.songs[0] && <Tile label="Top song" value={stats.songs[0].title} text />}
                 {stats.albums[0] && <Tile label="Top album" value={stats.albums[0].title} text />}
               </dl>
+              <ListeningSources {...sourcesOfPrecision(stats.precision)} />
             </div>
           )}
         </CardContent>

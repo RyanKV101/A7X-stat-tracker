@@ -336,6 +336,15 @@ Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Pa
 - **Search, filter and sort** happen in the browser on that list (`src/components/songs/song-browser.tsx`, logic in `src/lib/song-filters.ts`). Search matches every word of the title, ignoring case, accents and apostrophes. Albums can be combined. Sorts: release (oldest/newest first), title (A-Z/Z-A), duration (longest/shortest first).
 - **The URL holds the view**, so it can be shared: `/songs?q=bat&album=city-of-evil,nightmare&sort=title`. Defaults are left out, unknown album slugs and sorts are ignored. Changes use `history.replaceState`, so filtering doesn't add back-button steps.
 
+## Privacy and credits
+
+`/privacy` (`src/app/privacy/page.tsx`, static) is the GDPR privacy policy plus the data credits (`/privacy#credits`). Linked from the footer ("Privacy", "Credits"), the sign-up form, the Spotify upload and the ListenBrainz token form.
+
+- **Contact and date** live in `src/lib/privacy.ts` (`PRIVACY_CONTACT_EMAIL`, `PRIVACY_POLICY_UPDATED`). Change the date with every change to the page.
+- **Keep it true.** Update the page (and the date) when anything changes in what we store or who processes it: a new table with user data (e.g. follows #29, privacy settings #32, dev tags #33, the dev audit log #36), a new cookie or browser storage key, a new outside service. In particular: when custom SMTP (e.g. Resend) replaces Supabase's mailer, add it under "Services that process your data"; when sharing stats with others goes live (#30/#32), rewrite "Who can see your data".
+- **Delete listening data** (`/account#listening-data`, `DeleteListeningData` + `deleteListeningData` in `src/app/account/actions.ts`): with the user's own session, deletes the ListenBrainz connection first (so no sync adds plays afterwards), then all plays (every source), `listening_imports`, `spotify_export_requests` and `lastfm_connections` (drop that line when the table is dropped). Account, profile and quiz answers stay. Stops at the first failure; running it again finishes the job. No migration: these tables already had owner delete policies + grants.
+- **Attribution:** song cards on `/songs` link to the track on Spotify (`spotifyWebUrl()` in `src/lib/spotify.ts`; Spotify's developer terms ask for a link back wherever its metadata or cover art is shown), with a credits line under the grid. Listening stats on `/stats` and the profile preview end with `ListeningSources` (`src/components/stats/listening-sources.tsx`): which sources the numbers come from (Spotify file / ListenBrainz, by coverage or by the range's precision), that song info and covers come from Spotify, plus links to credits and privacy.
+
 ## Branches
 
 - `main`: production

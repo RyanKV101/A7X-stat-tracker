@@ -264,3 +264,50 @@ async function removeAllProfileImages(
   }
   return false;
 }
+
+// ---------------------------------------------------------------------------
+// Delete listening data
+// ---------------------------------------------------------------------------
+
+export type DeleteListeningDataState =
+  { status: "idle" } | { status: "ok" } | { status: "error"; message: string };
+
+/**
+ * "Delete my listening data" (#28): everything the stats page is built from, while the account,
+ * profile and quiz answers stay. Runs with the user's own session (RLS: own rows only; every
+ * table below has an owner delete policy + grant).
+ *
+ * The ListenBrainz connection goes first, so no sync adds plays afterwards (a sync step that is
+ * already running notices the missing row and deletes what it added, see `raced()` in
+ * `src/lib/listenbrainz/sync.ts`). Then all plays of every source, the Spotify upload records,
+ * the "I've requested my export" date and the unused Last.fm connection table. Stops at the first
+ * failure; running it again finishes the job.
+ */
+export async function deleteListeningData(): Promise<DeleteListeningDataState> {
+  const supabase = await createClient();
+  const user = await currentUser(supabase);
+  if (!user) return { status: "error", message: NOT_LOGGED_IN };
+
+  const steps = [
+    () => supabase.from("listenbrainz_connections").delete().eq("user_id", user.id),
+    () => supabase.from("plays").delete().eq("user_id", user.id),
+    () => supabase.from("listening_imports").delete().eq("user_id", user.id),
+    () => supabase.from("spotify_export_requests").delete().eq("user_id", user.id),
+    // Last.fm was replaced by ListenBrainz (#22); drop this line when the table is dropped.
+    () => supabase.from("lastfm_connections").delete().eq("user_id", user.id),
+  ];
+
+  for (const step of steps) {
+    const { error } = await step();
+    if (error) {
+      revalidatePath("/", "layout");
+      return {
+        status: "error",
+        message: "We couldn't delete all of your listening data. Please try again.",
+      };
+    }
+  }
+
+  revalidatePath("/", "layout");
+  return { status: "ok" };
+}

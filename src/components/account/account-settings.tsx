@@ -7,6 +7,7 @@ import { buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import { getMyAccount } from "@/lib/account/account";
 
 import { DeleteAccount } from "./delete-account";
+import { DeleteListeningData } from "./delete-listening-data";
 import { EmailForm } from "./email-form";
 import { PasswordForm } from "./password-form";
 
@@ -33,7 +34,8 @@ function Notice({ notice }: { notice: Exclude<EmailNotice, null> }) {
 }
 
 /**
- * Account settings (#18): email, password and deleting the account. Reads cookies, so render it
+ * Account settings (#18): email, password, deleting your listening data (#28) and deleting the
+ * account. Reads cookies, so render it
  * inside <Suspense>. Logged-out visitors go to the login page and come back here.
  */
 export async function AccountSettings({ notice }: { notice: Promise<EmailNotice> }) {
@@ -78,6 +80,7 @@ export async function AccountSettings({ notice }: { notice: Promise<EmailNotice>
       {emailNotice && <Notice notice={emailNotice} />}
       <EmailForm email={account.email} newEmail={account.newEmail} />
       <PasswordForm />
+      <DeleteListeningData />
       <DeleteAccount username={account.username} />
     </div>
   );
@@ -86,7 +89,7 @@ export async function AccountSettings({ notice }: { notice: Promise<EmailNotice>
 export function AccountSettingsSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true">
-      {[3, 4, 2].map((rows, index) => (
+      {[3, 4, 2, 2].map((rows, index) => (
         <Card key={index} className="flex flex-col gap-5 p-6">
           <Skeleton className="h-6 w-40" />
           {Array.from({ length: rows }, (_, row) => (

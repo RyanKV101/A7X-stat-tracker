@@ -12,6 +12,7 @@ import {
 import type { FunFacts } from "@/lib/stats/fun-facts";
 import { loadFunFacts, loadListeningStats } from "@/lib/stats/load-listening-stats";
 
+import { ListeningSources } from "./listening-sources";
 import { ListeningStats } from "./listening-stats";
 
 /** After this many days without newer data, the Spotify file counts as getting old. */
@@ -78,6 +79,7 @@ export async function ListeningStatsSection({
     <div className="flex flex-col gap-5">
       {stale && dataUpTo && <StaleDataNotice dataUpTo={dataUpTo} />}
       <ListeningStats stats={stats} funFacts={funFacts} dataUpTo={dataUpTo} />
+      <ListeningSources spotify={coverage !== null} listenBrainz={listenBrainz !== null} />
     </div>
   );
 }

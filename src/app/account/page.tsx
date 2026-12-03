@@ -22,7 +22,7 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
         <PageHeader
           eyebrow="Your corner"
           title="Account settings"
-          description="Change the email address and password you log in with, or delete your account."
+          description="Change the email address and password you log in with, delete your listening data or delete your account."
         />
         <Suspense fallback={<AccountSettingsSkeleton />}>
           <AccountSettings notice={notice} />

@@ -48,7 +48,7 @@ export async function StatsGate() {
   }
 
   if (result.status === "ok" && result.access.hasData) {
-    const { spotifyImport, listenBrainz } = result.access;
+    const { spotifyImport, listenBrainz, coverage } = result.access;
     const songs = await matchableSongs();
     return (
       <div className="flex flex-col gap-12">
@@ -74,7 +74,10 @@ export async function StatsGate() {
           className="flex scroll-mt-24 flex-col gap-5"
         >
           <Card className="p-6 sm:p-8">
-            <SpotifyDataStatus spotifyImport={spotifyImport} />
+            <SpotifyDataStatus
+              spotifyImport={spotifyImport}
+              listenBrainzFrom={listenBrainz ? (coverage?.listenBrainzFrom ?? null) : null}
+            />
           </Card>
           {songs ? (
             <SpotifyUpload

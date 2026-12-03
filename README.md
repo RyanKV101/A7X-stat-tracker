@@ -213,6 +213,18 @@ Users can connect [ListenBrainz](https://listenbrainz.org) next to (or instead o
 - **Disconnect:** `disconnectListenBrainz` deletes the connection (and so the token) and every ListenBrainz play; Spotify file plays stay.
 - **Database:** migration `20261202150000_listenbrainz.sql` adds `listenbrainz` to the `play_source` enum and the `listenbrainz_connections` table. Users can read their own row except `token` (column grants) and delete it; only the server writes it. `lastfm_connections` (from the Last.fm version) is unused now; drop it in a migration once this is live on `main`.
 
+### Combined listening data
+
+Spotify file plays and ListenBrainz plays are stored side by side in `plays` (each `source` has its own unique key). Stats read the merged list from the `listening_plays` view instead (#23, migration `20261202180000_listening_plays.sql`), so a play that's in both sources counts once:
+
+- **Spotify file leads** up to the end of its export end date (Europe/Amsterdam, like every date on `/stats`). Every `spotify_file` play counts.
+- **ListenBrainz counts after that**, from the next midnight on (`listening_coverage.listenbrainz_from`). Earlier ListenBrainz plays stay stored (disconnecting still removes them) but don't count.
+- **Without a file** ListenBrainz covers everything (no `listening_coverage` row).
+- **How far the file reaches** = the latest `listening_imports.export_end_date`, or the latest file play if that's later (an upload that stopped before it finished already stored plays).
+- **Exact or estimate:** every row has `is_estimate` (file = real `ms_played`, ListenBrainz = song length). `precisionOf()` / `precisionOfPlays()` in `src/lib/stats/listening.ts` turn that into `exact`, `estimate` or `mixed` for any number.
+- `getStatsAccess().coverage` (`getListeningCoverage()`) gives the handover to the app; "Your Spotify data" shows "ListenBrainz from <date>" when both sources are there.
+- Both views are `security_invoker`, so RLS on `plays` / `listening_imports` decides whose rows show (only your own for now). `lastfm` plays are left out.
+
 ## Deployment
 
 Hosted on [Vercel](https://vercel.com), connected to the GitHub repo:

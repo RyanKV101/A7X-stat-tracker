@@ -18,6 +18,7 @@ import {
 import { formatStatsDate } from "@/lib/stats/export-request";
 import type { FunFacts } from "@/lib/stats/fun-facts";
 import type { Precision } from "@/lib/stats/listening";
+import { listenerTitle } from "@/lib/stats/listener-title";
 import {
   formatCount,
   formatMinutes,
@@ -33,6 +34,7 @@ import {
   type SongStat,
 } from "@/lib/stats/listening-stats";
 
+import { ListenerTitleCard } from "./listener-title";
 import { ListeningFunFacts } from "./listening-fun-facts";
 
 /** Tab labels below `sm`, so all four fit without scrolling (the full label stays for screen readers). */
@@ -62,7 +64,7 @@ const PRECISION_BADGES: Record<Precision, "success" | "gold" | "outline"> = {
 
 /**
  * The unlocked stats (#24): a range filter (last month / 6 months / last year / lifetime) with
- * minutes, plays, top songs, top albums and fun facts (#25) for each. All four ranges arrive from the server at
+ * listener title (#26), minutes, plays, top songs, top albums and fun facts (#25) for each. All four ranges arrive from the server at
  * once, so switching is instant. The range lives in the URL (`?range=`, default lifetime left
  * out), written with `replaceState` like the song filters (#10). `dataUpTo` = how far the
  * Spotify file reaches when ListenBrainz isn't connected (used in the empty-range message).
@@ -166,6 +168,8 @@ function RangePanel({
           </Badge>
         )}
       </div>
+
+      <ListenerTitleCard title={listenerTitle(stats.range, stats.msPlayed)} />
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile

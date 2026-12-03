@@ -1,16 +1,26 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { Avatar, Badge, Card, Skeleton } from "@/components/ui";
+import { Avatar, Card, Skeleton } from "@/components/ui";
 import type { MyProfile } from "@/lib/profile/profile";
 
 import { ProfileBanner } from "./profile-banner";
 
 /**
  * Top of a profile page (#17): banner, picture, nickname, @username, listener title and bio.
- * The listener title comes with #26; until then it says how to earn one.
- * `editable` adds the "add a bio" nudge for the owner (also used by #30 without it).
+ * `listenerTitle` is a slot (#26): the page streams in the lifetime title inside <Suspense>, so the
+ * header itself needs no stats. `editable` adds the "add a bio" nudge for the owner (also used by
+ * #30 without it).
  */
-export function ProfileHeader({ profile, editable }: { profile: MyProfile; editable?: boolean }) {
+export function ProfileHeader({
+  profile,
+  editable,
+  listenerTitle,
+}: {
+  profile: MyProfile;
+  editable?: boolean;
+  listenerTitle?: ReactNode;
+}) {
   const name = profile.nickname || profile.username;
 
   return (
@@ -39,10 +49,14 @@ export function ProfileHeader({ profile, editable }: { profile: MyProfile; edita
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-eyebrow text-subtle font-semibold uppercase">Listener title</span>
-            <Badge variant="outline">Not earned yet</Badge>
-          </div>
+          {listenerTitle && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-eyebrow text-subtle font-semibold uppercase">
+                Listener title
+              </span>
+              {listenerTitle}
+            </div>
+          )}
 
           {profile.bio ? (
             <p className="text-foreground max-w-2xl text-sm leading-relaxed break-words whitespace-pre-line">

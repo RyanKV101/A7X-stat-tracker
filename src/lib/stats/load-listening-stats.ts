@@ -1,5 +1,8 @@
-import type { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
+import { cache } from "react";
+
 import { getSongs } from "@/lib/songs";
+import { createClient } from "@/lib/supabase/server";
 
 import { buildFunFacts, type FunFacts } from "./fun-facts";
 import {
@@ -75,3 +78,13 @@ export async function loadFunFacts(
   for (const { range, row } of results) facts[range] = buildFunFacts(row, songs);
   return facts;
 }
+
+/**
+ * Lifetime stats of one user, cached per request (#26): the profile's listener title and the
+ * listening stats card both need them, so they share one query. Throws like `loadListeningStats`.
+ */
+export const loadLifetimeStats = cache(async (userId: string): Promise<RangeStats | null> => {
+  await connection();
+  const supabase = await createClient();
+  return (await loadListeningStats(supabase, userId, new Date(), ["lifetime"])).lifetime ?? null;
+});

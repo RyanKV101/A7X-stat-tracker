@@ -11,6 +11,10 @@ import {
   ListeningStatsPreviewSkeleton,
 } from "@/components/profile/listening-stats-preview";
 import { ProfileHeader, ProfileHeaderSkeleton } from "@/components/profile/profile-header";
+import {
+  ProfileListenerTitle,
+  ProfileListenerTitleSkeleton,
+} from "@/components/profile/profile-listener-title";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
 import { buttonClasses, Card, EmptyState } from "@/components/ui";
 import { getMyProfile, type MyProfile } from "@/lib/profile/profile";
@@ -88,7 +92,15 @@ async function Profile() {
           <LogOutButton />
         </div>
       </div>
-      <ProfileHeader profile={profile} editable />
+      <ProfileHeader
+        profile={profile}
+        editable
+        listenerTitle={
+          <Suspense fallback={<ProfileListenerTitleSkeleton />}>
+            <ProfileListenerTitle userId={profile.id} />
+          </Suspense>
+        }
+      />
       {isEmptyProfile(profile) && <SetUpNudge />}
       <Suspense fallback={<QuizStatsSkeleton />}>
         <QuizStatsSection userId={profile.id} />

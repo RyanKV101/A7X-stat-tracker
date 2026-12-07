@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { MailIcon } from "@/components/icons";
@@ -26,23 +25,6 @@ export function CheckEmail({ email }: { email: string }) {
       <p className="text-muted text-sm">
         We sent a verification link to <strong className="text-foreground">{email}</strong>. Click
         it to activate your account and log in. The link works for 24 hours.
-      </p>
-      <p className="text-subtle text-xs">
-        Already have an account with this email?{" "}
-        <Link
-          href="/login"
-          className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
-        >
-          Log in
-        </Link>{" "}
-        or{" "}
-        <Link
-          href="/forgot-password"
-          className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
-        >
-          reset your password
-        </Link>
-        .
       </p>
       <ResendVerification email={email} />
     </div>

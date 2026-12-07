@@ -287,7 +287,9 @@ export type Database = {
           bio: string | null;
           created_at: string;
           id: string;
+          listening_visibility: Database["public"]["Enums"]["stats_visibility"];
           nickname: string | null;
+          quiz_visibility: Database["public"]["Enums"]["stats_visibility"];
           updated_at: string;
           username: string;
         };
@@ -299,7 +301,9 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           id: string;
+          listening_visibility?: Database["public"]["Enums"]["stats_visibility"];
           nickname?: string | null;
+          quiz_visibility?: Database["public"]["Enums"]["stats_visibility"];
           updated_at?: string;
           username: string;
         };
@@ -311,7 +315,9 @@ export type Database = {
           bio?: string | null;
           created_at?: string;
           id?: string;
+          listening_visibility?: Database["public"]["Enums"]["stats_visibility"];
           nickname?: string | null;
+          quiz_visibility?: Database["public"]["Enums"]["stats_visibility"];
           updated_at?: string;
           username?: string;
         };
@@ -531,6 +537,7 @@ export type Database = {
           weekday_plays: number[];
         }[];
       };
+      listener_title_minutes: { Args: { p_user_id: string }; Returns: number };
       listening_song_totals: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {
@@ -574,6 +581,7 @@ export type Database = {
       play_source: "spotify_file" | "lastfm" | "listenbrainz";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
       quiz_difficulty: "easy" | "medium" | "hard";
+      stats_visibility: "everyone" | "followers" | "only_me";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -699,6 +707,7 @@ export const Constants = {
       play_source: ["spotify_file", "lastfm", "listenbrainz"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],
       quiz_difficulty: ["easy", "medium", "hard"],
+      stats_visibility: ["everyone", "followers", "only_me"],
     },
   },
 } as const;

@@ -6,6 +6,7 @@ import { supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 import { PROFILE_IMAGES_BUCKET } from "./images";
+import { toStatsVisibility, type StatsVisibilitySettings } from "./stats-visibility";
 
 export type MyProfile = {
   id: string;
@@ -16,6 +17,8 @@ export type MyProfile = {
   bannerPath: string | null;
   avatarUrl: string | null;
   bannerUrl: string | null;
+  /** Who may see this fan's stats (#32). Public, so the profile page can explain hidden stats. */
+  statsVisibility: StatsVisibilitySettings;
 };
 
 /**
@@ -59,7 +62,8 @@ export const getMyProfile = cache(async (): Promise<MyProfileResult> => {
   }
 });
 
-const PROFILE_COLUMNS = "id, username, nickname, bio, avatar_path, banner_path";
+const PROFILE_COLUMNS =
+  "id, username, nickname, bio, avatar_path, banner_path, listening_visibility, quiz_visibility";
 
 type ProfileRow = {
   id: string;
@@ -68,6 +72,8 @@ type ProfileRow = {
   bio: string | null;
   avatar_path: string | null;
   banner_path: string | null;
+  listening_visibility: string;
+  quiz_visibility: string;
 };
 
 function toProfile(row: ProfileRow): MyProfile {
@@ -80,6 +86,10 @@ function toProfile(row: ProfileRow): MyProfile {
     bannerPath: row.banner_path,
     avatarUrl: profileImageUrl(row.avatar_path),
     bannerUrl: profileImageUrl(row.banner_path),
+    statsVisibility: {
+      listening: toStatsVisibility(row.listening_visibility),
+      quiz: toStatsVisibility(row.quiz_visibility),
+    },
   };
 }
 

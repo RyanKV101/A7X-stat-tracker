@@ -1,16 +1,12 @@
 import Link from "next/link";
 
 import { AlertIcon, UsersIcon } from "@/components/icons";
-import { Avatar, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
+import { buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import type { MyProfile } from "@/lib/profile/profile";
-import {
-  getFollowedIds,
-  getFollowList,
-  type FollowListEntry,
-  type FollowListKind,
-} from "@/lib/social/follows";
+import { getFollowedIds, getFollowList, type FollowListKind } from "@/lib/social/follows";
 
-import { FollowButton } from "./follow-button";
+import { FanRow } from "./fan-row";
+import { FindFansLink } from "./fan-results";
 
 const sinceFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -52,6 +48,7 @@ export async function FollowList({
         icon={<UsersIcon />}
         title={kind === "followers" ? "No followers yet" : "Not following anyone yet"}
         description={emptyText(kind, isOwn, profile.username)}
+        action={isOwn && kind === "following" ? <FindFansLink /> : undefined}
       />
     );
   }
@@ -81,11 +78,12 @@ export async function FollowList({
         <Card>
           <ul className="divide-border divide-y">
             {list.entries.map((entry) => (
-              <FollowRow
+              <FanRow
                 key={entry.id}
-                entry={entry}
+                profile={entry}
                 viewerId={viewerId}
                 following={followed.has(entry.id)}
+                detail={`since ${sinceFormat.format(new Date(entry.since))}`}
               />
             ))}
           </ul>
@@ -130,53 +128,8 @@ function emptyText(kind: FollowListKind, isOwn: boolean, username: string): stri
       : `Nobody follows @${username} yet. Be the first.`;
   }
   return isOwn
-    ? "Follow other fans from their profile to keep track of them."
+    ? "Find other fans and follow them to keep track of their stats."
     : `@${username} doesn't follow anyone yet.`;
-}
-
-function FollowRow({
-  entry,
-  viewerId,
-  following,
-}: {
-  entry: FollowListEntry;
-  viewerId: string | null;
-  following: boolean;
-}) {
-  const name = entry.nickname || entry.username;
-
-  return (
-    <li className="flex items-center gap-4 px-4 py-3 sm:px-6">
-      <Link
-        href={`/u/${entry.username}`}
-        className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm"
-      >
-        <Avatar name={name} src={entry.avatarUrl} size="md" />
-        <span className="flex min-w-0 flex-col">
-          <span className="text-foreground group-hover:text-gold-300 truncate font-semibold transition-colors">
-            {name}
-          </span>
-          <span className="text-muted truncate text-sm">
-            @{entry.username}
-            <span className="text-subtle hidden sm:inline">
-              {" "}
-              · since {sinceFormat.format(new Date(entry.since))}
-            </span>
-          </span>
-        </span>
-      </Link>
-      {viewerId && viewerId !== entry.id && (
-        <FollowButton
-          profileId={entry.id}
-          username={entry.username}
-          following={following}
-          size="sm"
-          className="shrink-0 items-end"
-        />
-      )}
-      {viewerId === entry.id && <span className="text-subtle shrink-0 text-xs">You</span>}
-    </li>
-  );
 }
 
 export function FollowListSkeleton() {

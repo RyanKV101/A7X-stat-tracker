@@ -201,6 +201,7 @@ export const navIcons = {
   songs: SongsIcon,
   quiz: QuizIcon,
   stats: StatsIcon,
+  fans: UsersIcon,
   profile: ProfileIcon,
 };
 

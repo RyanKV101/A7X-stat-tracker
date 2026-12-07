@@ -118,6 +118,14 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 - **Counts and lists:** `FollowCounts` ("12 followers · 3 following") in the profile header on `/profile` and `/u/<username>`, linking to `/u/<username>/followers` and `/u/<username>/following` (public, also logged out; `?page=`). Logged-in visitors get a Follow / Following button per fan; a fan who follows you shows a "Follows you" badge on their profile.
 - **Header nav:** on routes with a dynamic param `usePathname()` suspends while prerendering (`cacheComponents`), so the desktop nav links sit in `<Suspense>` with `NavLinksFallback` (same links, nothing marked current).
 
+## Finding fans
+
+`/fans` (#31, "Fans" in the main nav) searches fans by username or nickname, also logged out.
+
+- **Searching:** results update while you type (300 ms after the last keystroke, Enter searches right away) by replacing `?q=` in the URL, so a search can be shared and renders on the server. The previous results stay (dimmed) until the new ones are in. At least 2 characters; a leading `@` and extra spaces are ignored. The box is `FanSearchBox` (`src/components/social/fan-search-box.tsx`, client), the results `FanResults` (`fan-results.tsx`, server), query rules in `src/lib/social/search-query.ts` (pure, shared with the browser) and the loader `searchFans()` in `src/lib/social/search.ts`.
+- **Results:** at most 20 (when there are more: "Showing the top 20 of n fans. Keep typing to narrow it down."). Each row has picture, name, @username and, for logged-in visitors, a Follow / Following button ("You" on your own row). The row is `FanRow` (`fan-row.tsx`), also used by the follower lists. Logged-out visitors get a log-in link that comes back to the same search. An empty "Following" list on your own profile links to `/fans`.
+- **Database (migration `20261207120000_search_profiles.sql`):** `search_profiles(p_query, p_limit = 20, p_offset = 0)` matches case-insensitively anywhere in the username or nickname (LIKE wildcards escaped, so `fan_` matches literally) and ranks exact username, exact nickname, username starts with, nickname (word) starts with, then the rest; ties go to the shorter username. `total_matches` is the count before the limit. Sign-ups that never verified their email are left out, which needs `auth.users`, so the function is `SECURITY DEFINER` (it only returns public profile columns). `pg_trgm` GIN indexes on `lower(username)` and `lower(nickname)` keep "contains" searches fast. Executable by `anon`, `authenticated` and `service_role`.
+
 ## Discography data
 
 Albums and songs come from the Spotify Web API and are stored in `supabase/seed/discography.json`, which is committed, so seeding doesn't need Spotify access.

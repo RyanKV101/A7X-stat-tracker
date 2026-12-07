@@ -69,15 +69,15 @@ Clients live in `src/lib/supabase/`:
 
 Sign-up, login, logout and password reset (#15) use Supabase Auth with email + password. Changing your email or password and deleting your account live on `/account` (#18).
 
-| Route              | What it does                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button |
-| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)     |
-| `/forgot-password` | sends a reset link (never says whether an account exists)                           |
-| `/reset-password`  | sets a new password; needs the session the reset link creates                       |
-| `/auth/confirm`    | where email links land: verifies the token and logs you in                          |
-| `/account`         | account settings: change email, change password, delete account (#18)               |
-| `/account/deleted` | shown after deleting your account                                                   |
+| Route              | What it does                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button; an email that already has a verified account gets "This email already has an account" with log in / reset links |
+| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)                                                                                                                      |
+| `/forgot-password` | sends a reset link (never says whether an account exists)                                                                                                                                            |
+| `/reset-password`  | sets a new password; needs the session the reset link creates                                                                                                                                        |
+| `/auth/confirm`    | where email links land: verifies the token and logs you in                                                                                                                                           |
+| `/account`         | account settings: change email, change password, delete account (#18)                                                                                                                                |
+| `/account/deleted` | shown after deleting your account                                                                                                                                                                    |
 
 - **Logic:** server actions in `src/app/auth/actions.ts`; rules shared by forms and actions in `src/lib/auth/validation.ts` (username `^[A-Za-z0-9_]{3,20}$`, password 8-72 characters with a letter and a number); Supabase errors become readable messages in `src/lib/auth/errors.ts`. Forms live in `src/components/auth/` (`useActionState`); they check fields on blur (incl. whether the username is free), keep the typed values after a failed submit (never passwords) and move focus to the first error. The server actions repeat every check.
 - **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
@@ -318,7 +318,7 @@ Set in Vercel under Project Settings -> Environment Variables:
 | `SUPABASE_SECRET_KEY`                  | ✓ (sensitive)  | ✓ (sensitive) |
 | `CRON_SECRET`                          | ✓ (sensitive)  |               |
 
-Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly ListenBrainz sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
+Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). A localhost value is ignored on Vercel (it would put localhost links in the verification emails), so never copy it from `.env.local`. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly ListenBrainz sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
 Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 

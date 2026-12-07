@@ -25,7 +25,11 @@ export type SignUpField = "username" | "email" | "password" | "confirmPassword";
 export type SignUpState = FormState<SignUpField> & {
   /** Set on success: the address the verification email went to. */
   email?: string;
+  /** The email already belongs to a verified account: the form offers log in / reset password. */
+  emailTaken?: boolean;
 };
+
+const EMAIL_TAKEN = "This email already has an account.";
 
 export async function signUp(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
   const username = formText(formData, "username");
@@ -80,8 +84,16 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
     redirect("/profile/edit?welcome=1");
   }
 
-  // Also the case when the email already has an account: Supabase doesn't say so (to avoid
-  // revealing who is registered), and the page tells them to log in or reset their password.
+  // The email already belongs to a verified account. Supabase doesn't return an error for this
+  // (it hides who is registered) and creates nothing: it hands back a fake user without any
+  // identities. We do tell the visitor, so they log in instead of waiting for an email that
+  // never comes (this does reveal that the address is registered; Ryan's choice).
+  // An existing *unverified* account still lands on "check your email": Supabase sends that
+  // account's verification link again.
+  if (data.user && data.user.identities?.length === 0) {
+    return { status: "error", fieldErrors: { email: EMAIL_TAKEN }, emailTaken: true, values };
+  }
+
   return { status: "success", email };
 }
 

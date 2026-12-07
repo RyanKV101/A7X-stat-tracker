@@ -558,6 +558,16 @@ export type Database = {
           total_correct: number;
         }[];
       };
+      search_profiles: {
+        Args: { p_limit?: number; p_offset?: number; p_query: string };
+        Returns: {
+          avatar_path: string;
+          id: string;
+          nickname: string;
+          total_matches: number;
+          username: string;
+        }[];
+      };
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";

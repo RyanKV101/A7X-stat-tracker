@@ -172,7 +172,9 @@ export default function PrivacyPage() {
         <Section id="visibility">
           <p>
             Your username, nickname, bio, profile picture, banner, who you follow and who follows
-            you are public: anyone who visits your profile can see them.
+            you are public: anyone who visits your profile can see them. Anyone can also find your
+            profile by searching for your username or nickname on the{" "}
+            <InlineLink href="/fans">Fans</InlineLink> page, once you&apos;ve verified your email.
           </p>
           <p>
             Your stats are public too. Your profile page (

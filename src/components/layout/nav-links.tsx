@@ -17,9 +17,20 @@ type NavLinksProps = {
 };
 
 /** The main section links. Marks the current section with aria-current. */
-export function NavLinks({ variant, onNavigate }: NavLinksProps) {
-  const pathname = usePathname();
+export function NavLinks(props: NavLinksProps) {
+  return <NavLinksList {...props} pathname={usePathname()} />;
+}
 
+/**
+ * The same links without reading the URL, nothing marked as current. Fallback while the pathname
+ * isn't known yet: on routes with a dynamic param (`/u/<username>`, #29) `usePathname()` suspends
+ * during prerendering under `cacheComponents`.
+ */
+export function NavLinksFallback(props: NavLinksProps) {
+  return <NavLinksList {...props} pathname="" />;
+}
+
+function NavLinksList({ variant, onNavigate, pathname }: NavLinksProps & { pathname: string }) {
   return (
     <ul className={cn(variant === "desktop" ? "flex items-center gap-1" : "flex flex-col gap-1")}>
       {mainNav.map(({ href, label, icon }) => {

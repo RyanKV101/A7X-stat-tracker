@@ -25,7 +25,7 @@ export function accuracy({ answered, correct }: DifficultyStats): number | null 
 
 /**
  * All-time quiz stats for a user (#14), computed by the `quiz_stats` database
- * function. RLS applies, so for now only your own stats have numbers.
+ * function. Anyone's, as long as `can_view_stats` allows it (everyone until #32, #30).
  * Null when they can't be loaded (the page shows a message instead of zeros).
  */
 export async function getQuizStats(userId: string): Promise<QuizStats | null> {

@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -19,8 +20,8 @@ export type ListeningStatsByRange = Partial<Record<ListeningRange, RangeStats>>;
 
 /**
  * Listening stats for each of `ranges` (#24): one `listening_song_totals` call per range (at most
- * one row per song each) in parallel, combined with the cached song list. RLS decides whose plays
- * count, so today only your own. `now` comes from the caller (render after `connection()`).
+ * one row per song each) in parallel, combined with the cached song list. The DB function asks
+ * `can_view_stats` whose plays the caller may see (everyone's until #32, #30). `now` comes from the caller (render after `connection()`).
  * Throws on a failed query or song list; callers show their error state.
  */
 export async function loadListeningStats(
@@ -77,6 +78,42 @@ export async function loadFunFacts(
   const facts: FunFactsByRange = {};
   for (const { range, row } of results) facts[range] = buildFunFacts(row, songs);
   return facts;
+}
+
+export type AllListeningStats = {
+  stats: Record<ListeningRange, RangeStats>;
+  /** Null when only the fun facts failed to load (#25); the stats still show. */
+  funFacts: Record<ListeningRange, FunFacts> | null;
+};
+
+/**
+ * Every range's stats + fun facts of one user, as /stats (#24) and the public profile (#30) show
+ * them. Null when the stats can't be loaded; a fun facts failure only drops the fun facts.
+ */
+export async function loadAllListeningStats(
+  supabase: ServerClient,
+  userId: string,
+  now: Date,
+): Promise<AllListeningStats | null> {
+  try {
+    const [loaded, loadedFacts] = await Promise.all([
+      loadListeningStats(supabase, userId, now),
+      loadFunFacts(supabase, userId, now).catch((error: unknown) => {
+        console.error(error);
+        return null;
+      }),
+    ]);
+    if (!LISTENING_RANGES.every((range) => loaded[range])) return null;
+    const funFacts =
+      loadedFacts && LISTENING_RANGES.every((range) => loadedFacts[range])
+        ? (loadedFacts as Record<ListeningRange, FunFacts>)
+        : null;
+    return { stats: loaded as Record<ListeningRange, RangeStats>, funFacts };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return null;
+  }
 }
 
 /**

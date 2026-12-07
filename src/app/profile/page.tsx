@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LogOutButton } from "@/components/auth/logout-button";
-import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
+import { AlertIcon, EditIcon, LockIcon, ProfileIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -16,6 +16,7 @@ import {
   ProfileListenerTitleSkeleton,
 } from "@/components/profile/profile-listener-title";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
+import { FollowCounts, FollowCountsSkeleton } from "@/components/social/follow-counts";
 import { buttonClasses, Card, EmptyState } from "@/components/ui";
 import { getMyProfile, type MyProfile } from "@/lib/profile/profile";
 
@@ -85,6 +86,13 @@ async function Profile() {
             <EditIcon className="size-4" />
             Edit profile
           </Link>
+          <Link
+            href={`/u/${profile.username}`}
+            className={buttonClasses({ variant: "outline", size: "sm" })}
+          >
+            <ProfileIcon className="size-4" />
+            Public profile
+          </Link>
           <Link href="/account" className={buttonClasses({ variant: "outline", size: "sm" })}>
             <SettingsIcon className="size-4" />
             Account
@@ -95,6 +103,11 @@ async function Profile() {
       <ProfileHeader
         profile={profile}
         editable
+        follows={
+          <Suspense fallback={<FollowCountsSkeleton />}>
+            <FollowCounts username={profile.username} userId={profile.id} />
+          </Suspense>
+        }
         listenerTitle={
           <Suspense fallback={<ProfileListenerTitleSkeleton />}>
             <ProfileListenerTitle userId={profile.id} />

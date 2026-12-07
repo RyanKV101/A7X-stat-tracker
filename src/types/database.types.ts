@@ -508,6 +508,10 @@ export type Database = {
       };
     };
     Functions: {
+      can_view_stats: {
+        Args: { p_kind: string; p_user_id: string };
+        Returns: boolean;
+      };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {
@@ -552,6 +556,16 @@ export type Database = {
           medium_correct: number;
           total_answered: number;
           total_correct: number;
+        }[];
+      };
+      search_profiles: {
+        Args: { p_limit?: number; p_offset?: number; p_query: string };
+        Returns: {
+          avatar_path: string;
+          id: string;
+          nickname: string;
+          total_matches: number;
+          username: string;
         }[];
       };
     };

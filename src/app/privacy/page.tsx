@@ -111,7 +111,7 @@ export default function PrivacyPage() {
               Your username and, if you add them, your nickname, bio, profile picture and banner.
               Pictures are cropped and resized in your browser before they&apos;re uploaded. Your
               listener title is calculated from your stats when the page loads; it isn&apos;t
-              stored.
+              stored. When you follow other fans, we store who follows whom and since when.
             </p>
           </DataGroup>
           <DataGroup title="Your quiz answers">
@@ -171,13 +171,28 @@ export default function PrivacyPage() {
 
         <Section id="visibility">
           <p>
-            Your username, nickname, bio, profile picture and banner are public: anyone who visits
-            your profile can see them. Your email address, quiz answers, quiz stats, plays, uploads
-            and ListenBrainz connection are visible only to you.
+            Your username, nickname, bio, profile picture, banner, who you follow and who follows
+            you are public: anyone who visits your profile can see them. Anyone can also find your
+            profile by searching for your username or nickname on the{" "}
+            <InlineLink href="/fans">Fans</InlineLink> page, once you&apos;ve verified your email.
           </p>
           <p>
-            If we add sharing features later (like following other fans or public stats),
-            you&apos;ll choose what to share and we&apos;ll update this page first.
+            Your stats are public too. Your profile page (
+            <code className="text-foreground">/u/&lt;username&gt;</code>) shows your listener title,
+            your quiz stats (questions answered, accuracy and streaks) and your listening stats
+            (minutes, plays, top songs and albums and fun facts such as your favourite hour, your
+            listening streak and your first play), also to people who aren&apos;t logged in. Only
+            these totals are shown, never your individual plays or quiz answers.
+          </p>
+          <p>
+            Your email address, your individual quiz answers and plays, your uploads and your
+            ListenBrainz connection are visible only to you.
+          </p>
+          <p>
+            Settings to choose who sees your stats (everyone, only your followers or only you) are
+            on their way. Until then, if you don&apos;t want your listening stats to be public, you
+            can <InlineLink href="/account#listening-data">delete your listening data</InlineLink>{" "}
+            at any time.
           </p>
         </Section>
 

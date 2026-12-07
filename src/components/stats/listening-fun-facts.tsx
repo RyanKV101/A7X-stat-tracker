@@ -17,14 +17,16 @@ import { formatCount, type ListeningRange } from "@/lib/stats/listening-stats";
  * bar strip), longest daily streak, first play (first ever on lifetime), most replays of one song
  * in a day and the most skipped song (Spotify file only). `facts` is null when they couldn't be
  * loaded; the rest of the stats still show. Rendered inside the range tabs, so it follows the
- * selected range.
+ * selected range. With `ownerName` (#30) the copy is about someone else instead of "you".
  */
 export function ListeningFunFacts({
   facts,
   range,
+  ownerName,
 }: {
   facts: FunFacts | null;
   range: ListeningRange;
+  ownerName?: string;
 }) {
   const headingId = `fun-facts-${range}-heading`;
 
@@ -34,22 +36,33 @@ export function ListeningFunFacts({
         Fun facts
       </h3>
       {facts ? (
-        <FactGrid facts={facts} range={range} />
+        <FactGrid facts={facts} range={range} own={!ownerName} />
       ) : (
         <p className="border-border bg-surface-raised/60 text-muted flex items-center gap-2 rounded-md border p-4 text-sm">
           <AlertIcon className="text-crimson-300 size-4 shrink-0" />
-          Couldn&apos;t load your fun facts. Your other stats are fine; try again in a moment.
+          {ownerName
+            ? "Couldn't load the fun facts. The other stats are fine; try again in a moment."
+            : "Couldn't load your fun facts. Your other stats are fine; try again in a moment."}
         </p>
       )}
     </section>
   );
 }
 
-function FactGrid({ facts, range }: { facts: FunFacts; range: ListeningRange }) {
+function FactGrid({
+  facts,
+  range,
+  own,
+}: {
+  facts: FunFacts;
+  range: ListeningRange;
+  /** Your own stats ("your plays") or someone else's (#30). */
+  own: boolean;
+}) {
   const { countedPlays, favouriteHour, favouriteWeekday, streak, firstPlay, replay, skips } = facts;
   const share = (plays: number) => {
     const percent = formatShare(plays, countedPlays);
-    return `${formatCount(plays)} ${plural(plays, "play")}${percent ? ` · ${percent} of your plays` : ""}`;
+    return `${formatCount(plays)} ${plural(plays, "play")}${percent ? ` · ${percent} of ${own ? "your" : "all"} plays` : ""}`;
   };
 
   return (
@@ -85,7 +98,13 @@ function FactGrid({ facts, range }: { facts: FunFacts; range: ListeningRange }) 
       />
 
       <Fact
-        label={range === "lifetime" ? "Your first ever play" : "First play in this range"}
+        label={
+          range !== "lifetime"
+            ? "First play in this range"
+            : own
+              ? "Your first ever play"
+              : "First ever play"
+        }
         value={firstPlay ? firstPlay.song.title : "Not yet"}
         hint={firstPlay ? formatStatsDateTime(new Date(firstPlay.playedAt)) : undefined}
       />
@@ -113,7 +132,9 @@ function FactGrid({ facts, range }: { facts: FunFacts; range: ListeningRange }) 
           skips.status === "skipped"
             ? `Skipped ${formatCount(skips.skips)} of ${formatCount(skips.plays)} ${plural(skips.plays, "play")}`
             : skips.status === "none"
-              ? "You never skipped a song in this range. Respect."
+              ? own
+                ? "You never skipped a song in this range. Respect."
+                : "Never skipped a song in this range. Respect."
               : "Only a Spotify file records skips, and it has no plays in this range."
         }
       />

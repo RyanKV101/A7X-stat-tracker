@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isDevPath } from "@/lib/dev/paths";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
@@ -12,7 +13,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return updateSession(request);
+  // Server action calls (POST with a `Next-Action` header) skip the dev check: a 404 there would
+  // break the page with "action not found" when a dev loses the role mid-session. The actions and
+  // the database functions check the role themselves.
+  const devOnly = isDevPath(pathname) && !request.headers.has("next-action");
+  return updateSession(request, { devOnly });
 }
 
 export const config = {

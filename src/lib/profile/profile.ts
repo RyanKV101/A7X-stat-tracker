@@ -121,3 +121,32 @@ export const getProfileByUsername = cache(
     }
   },
 );
+
+const PROFILE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when `value` looks like a profile id (a UUID). */
+export function isProfileId(value: unknown): value is string {
+  return typeof value === "string" && PROFILE_ID_PATTERN.test(value);
+}
+
+/**
+ * Anyone's profile by id (#33, the dev panel links to profiles by id because usernames can
+ * change). Profiles are public read. Cached per request; reads cookies.
+ */
+export const getProfileById = cache(async (id: string): Promise<ProfileByUsernameResult> => {
+  if (!isProfileId(id)) return { status: "not-found" };
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(PROFILE_COLUMNS)
+      .eq("id", id)
+      .maybeSingle();
+    if (error) return { status: "error" };
+    if (!data) return { status: "not-found" };
+    return { status: "ok", profile: toProfile(data) };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { status: "error" };
+  }
+});

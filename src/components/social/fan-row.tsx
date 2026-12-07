@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ProfileTagList } from "@/components/profile/profile-tags";
 import { Avatar } from "@/components/ui";
+import type { ProfileTag } from "@/lib/dev/profile-tags";
 
 import { FollowButton } from "./follow-button";
 
@@ -22,11 +24,14 @@ export function FanRow({
   viewerId,
   following,
   detail,
+  tags,
 }: {
   profile: FanRowProfile;
   viewerId: string | null;
   following: boolean;
   detail?: ReactNode;
+  /** Dev-given tags (#33), e.g. from `getTagsForProfiles`; not passed by any list yet. */
+  tags?: ProfileTag[];
 }) {
   const name = profile.nickname || profile.username;
 
@@ -37,7 +42,7 @@ export function FanRow({
         className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm"
       >
         <Avatar name={name} src={profile.avatarUrl} size="md" />
-        <span className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col">
           <span className="text-foreground group-hover:text-gold-300 truncate font-semibold transition-colors">
             {name}
           </span>
@@ -45,7 +50,8 @@ export function FanRow({
             @{profile.username}
             {detail && <span className="text-subtle hidden sm:inline"> · {detail}</span>}
           </span>
-        </span>
+          {tags && tags.length > 0 && <ProfileTagList tags={tags} size="sm" className="mt-1" />}
+        </div>
       </Link>
       {viewerId && viewerId !== profile.id && (
         <FollowButton

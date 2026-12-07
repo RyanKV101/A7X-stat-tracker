@@ -56,6 +56,15 @@ const PRECISION_NOTES: Record<Precision, string> = {
     "Partly estimated: minutes from your Spotify file are exact, ListenBrainz minutes are plays × song length (marked ≈).",
 };
 
+/** The same notes about someone else's stats (#30). */
+const OTHER_PRECISION_NOTES: Record<Precision, string> = {
+  exact: "Exact: these minutes come straight from their Spotify file.",
+  estimate:
+    "Estimate: ListenBrainz doesn't record how long someone listened, so minutes are plays × song length.",
+  mixed:
+    "Partly estimated: minutes from their Spotify file are exact, ListenBrainz minutes are plays × song length (marked ≈).",
+};
+
 const PRECISION_BADGES: Record<Precision, "success" | "gold" | "outline"> = {
   exact: "success",
   estimate: "outline",
@@ -68,16 +77,19 @@ const PRECISION_BADGES: Record<Precision, "success" | "gold" | "outline"> = {
  * once, so switching is instant. The range lives in the URL (`?range=`, default lifetime left
  * out), written with `replaceState` like the song filters (#10). `dataUpTo` = how far the
  * Spotify file reaches when ListenBrainz isn't connected (used in the empty-range message).
+ * With `ownerName` (#30, someone else's profile) the copy talks about them instead of "you".
  */
 export function ListeningStats({
   stats,
   funFacts,
   dataUpTo,
+  ownerName,
 }: {
   stats: Record<ListeningRange, RangeStats>;
   /** Null when only the fun facts failed to load (#25). */
   funFacts: Record<ListeningRange, FunFacts> | null;
   dataUpTo: string | null;
+  ownerName?: string;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -95,7 +107,7 @@ export function ListeningStats({
   return (
     <section aria-labelledby="listening-heading" className="flex flex-col gap-5">
       <h2 id="listening-heading" className="text-h3 text-foreground">
-        Your listening
+        {ownerName ? "Listening stats" : "Your listening"}
       </h2>
       <Card className="p-5 sm:p-8">
         <Tabs defaultValue={range} value={range} onValueChange={selectRange}>
@@ -115,6 +127,7 @@ export function ListeningStats({
                 stats={stats[key]}
                 funFacts={funFacts ? funFacts[key] : null}
                 dataUpTo={dataUpTo}
+                ownerName={ownerName}
               />
             </TabsContent>
           ))}
@@ -128,13 +141,16 @@ function RangePanel({
   stats,
   funFacts,
   dataUpTo,
+  ownerName,
 }: {
   stats: RangeStats;
   funFacts: FunFacts | null;
   dataUpTo: string | null;
+  ownerName?: string;
 }) {
   const since = stats.since ? formatStatsDate(new Date(stats.since)) : null;
-  const period = since ? `Since ${since}` : "All your plays";
+  const period = since ? `Since ${since}` : ownerName ? "All plays" : "All your plays";
+  const notes = ownerName ? OTHER_PRECISION_NOTES : PRECISION_NOTES;
 
   if (stats.plays === 0) {
     const fileEnds = dataUpTo && stats.since && dataUpTo < stats.since;
@@ -202,10 +218,10 @@ function RangePanel({
 
       <TopSongs songs={stats.songs} />
       <TopAlbums albums={stats.albums} />
-      <ListeningFunFacts facts={funFacts} range={stats.range} />
+      <ListeningFunFacts facts={funFacts} range={stats.range} ownerName={ownerName} />
 
       <div className="border-border text-subtle flex flex-col gap-1 border-t pt-4 text-xs">
-        {stats.precision && <p>{PRECISION_NOTES[stats.precision]}</p>}
+        {stats.precision && <p>{notes[stats.precision]}</p>}
         <p>A play counts from 30 seconds, like on Spotify. Shorter plays still add minutes.</p>
         <p>Fun facts use Amsterdam time; skips include short plays.</p>
       </div>

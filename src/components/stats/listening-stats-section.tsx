@@ -4,13 +4,7 @@ import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 import { createClient } from "@/lib/supabase/server";
 import { formatStatsDate } from "@/lib/stats/export-request";
 import type { ListeningCoverage } from "@/lib/stats/listening";
-import {
-  LISTENING_RANGES,
-  type ListeningRange,
-  type RangeStats,
-} from "@/lib/stats/listening-stats";
-import type { FunFacts } from "@/lib/stats/fun-facts";
-import { loadFunFacts, loadListeningStats } from "@/lib/stats/load-listening-stats";
+import { loadAllListeningStats } from "@/lib/stats/load-listening-stats";
 
 import { ListeningSources } from "./listening-sources";
 import { ListeningStats } from "./listening-stats";
@@ -37,29 +31,10 @@ export async function ListeningStatsSection({
   listenBrainz: ListenBrainzStatus | null;
   now: Date;
 }) {
-  let stats: Record<ListeningRange, RangeStats> | null = null;
   // Fun facts (#25) load next to the stats; when only they fail, the stats still show.
-  let funFacts: Record<ListeningRange, FunFacts> | null = null;
-  try {
-    const supabase = await createClient();
-    const [loaded, loadedFacts] = await Promise.all([
-      loadListeningStats(supabase, userId, now),
-      loadFunFacts(supabase, userId, now).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      }),
-    ]);
-    if (LISTENING_RANGES.every((range) => loaded[range])) {
-      stats = loaded as Record<ListeningRange, RangeStats>;
-    }
-    if (loadedFacts && LISTENING_RANGES.every((range) => loadedFacts[range])) {
-      funFacts = loadedFacts as Record<ListeningRange, FunFacts>;
-    }
-  } catch {
-    stats = null;
-  }
+  const loaded = await loadAllListeningStats(await createClient(), userId, now);
 
-  if (!stats) {
+  if (!loaded) {
     return (
       <EmptyState
         icon={<AlertIcon />}
@@ -78,7 +53,7 @@ export async function ListeningStatsSection({
   return (
     <div className="flex flex-col gap-5">
       {stale && dataUpTo && <StaleDataNotice dataUpTo={dataUpTo} />}
-      <ListeningStats stats={stats} funFacts={funFacts} dataUpTo={dataUpTo} />
+      <ListeningStats stats={loaded.stats} funFacts={loaded.funFacts} dataUpTo={dataUpTo} />
       <ListeningSources spotify={coverage !== null} listenBrainz={listenBrainz !== null} />
     </div>
   );

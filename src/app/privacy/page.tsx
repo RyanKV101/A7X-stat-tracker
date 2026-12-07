@@ -60,6 +60,10 @@ export default function PrivacyPage() {
               No ads, no tracking, no analytics cookies, and we never sell or share your data.
             </li>
             <li>
+              You choose who sees your listening and quiz stats: everyone, your followers or only
+              you, in your <InlineLink href="/profile/edit#privacy">profile settings</InlineLink>.
+            </li>
+            <li>
               You can delete your listening data or your whole account yourself, any time, in{" "}
               <InlineLink href="/account">account settings</InlineLink>.
             </li>
@@ -111,7 +115,8 @@ export default function PrivacyPage() {
               Your username and, if you add them, your nickname, bio, profile picture and banner.
               Pictures are cropped and resized in your browser before they&apos;re uploaded. Your
               listener title is calculated from your stats when the page loads; it isn&apos;t
-              stored. When you follow other fans, we store who follows whom and since when.
+              stored. When you follow other fans, we store who follows whom and since when. We also
+              store your privacy settings: who can see your listening stats and your quiz stats.
             </p>
           </DataGroup>
           <DataGroup title="Your quiz answers">
@@ -177,22 +182,30 @@ export default function PrivacyPage() {
             <InlineLink href="/fans">Fans</InlineLink> page, once you&apos;ve verified your email.
           </p>
           <p>
-            Your stats are public too. Your profile page (
-            <code className="text-foreground">/u/&lt;username&gt;</code>) shows your listener title,
-            your quiz stats (questions answered, accuracy and streaks) and your listening stats
-            (minutes, plays, top songs and albums and fun facts such as your favourite hour, your
-            listening streak and your first play), also to people who aren&apos;t logged in. Only
-            these totals are shown, never your individual plays or quiz answers.
+            Your profile page (<code className="text-foreground">/u/&lt;username&gt;</code>) also
+            shows your quiz stats (questions answered, accuracy and streaks) and your listening
+            stats (minutes, plays, top songs and albums and fun facts such as your favourite hour,
+            your listening streak and your first play). You choose who can see each of the two in
+            the <InlineLink href="/profile/edit#privacy">privacy settings</InlineLink> of your
+            profile: everyone (the default, also people who aren&apos;t logged in), only fans who
+            follow you, or only you. Anyone can follow you, so &quot;followers only&quot; keeps your
+            stats away from casual visitors, not from everyone. This is enforced by our database,
+            not just hidden on the page. Only totals are shown, never your individual plays or quiz
+            answers.
+          </p>
+          <p>
+            Your lifetime listener title stays visible to everyone, also when your listening stats
+            are hidden. It tells others roughly how much you&apos;ve listened (the range of the
+            title), never your exact minutes.
           </p>
           <p>
             Your email address, your individual quiz answers and plays, your uploads and your
             ListenBrainz connection are visible only to you.
           </p>
           <p>
-            Settings to choose who sees your stats (everyone, only your followers or only you) are
-            on their way. Until then, if you don&apos;t want your listening stats to be public, you
-            can <InlineLink href="/account#listening-data">delete your listening data</InlineLink>{" "}
-            at any time.
+            You can also{" "}
+            <InlineLink href="/account#listening-data">delete your listening data</InlineLink> at
+            any time.
           </p>
         </Section>
 

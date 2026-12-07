@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { AlertIcon, EditIcon } from "@/components/icons";
 import { ProfileHeader } from "@/components/profile/profile-header";
@@ -12,10 +12,13 @@ import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stat
 import { Badge, buttonClasses, EmptyState } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProfileByUsername, type MyProfile } from "@/lib/profile/profile";
+import { audienceText, type StatsKind } from "@/lib/profile/stats-visibility";
 import { getFollowState } from "@/lib/social/follows";
+import { getStatsViewAccess } from "@/lib/social/stats-access";
 
 import { FollowButton } from "./follow-button";
 import { FollowCounts, FollowCountsSkeleton } from "./follow-counts";
+import { HiddenStats } from "./hidden-stats";
 import {
   PUBLIC_LISTENING_ID,
   PublicListeningStats,
@@ -48,9 +51,10 @@ export function PublicProfileError() {
 
 /**
  * A fan's public profile (#29): header with follower counts, lifetime listener title and a Follow
- * button, then (#30) their quiz stats and listening stats with the range filter. Stats are public
- * for everyone until #32 adds privacy settings. Your own `/u/<username>` shows the same as others
- * see. Render inside <Suspense> (reads cookies).
+ * button, then (#30) their quiz stats and listening stats with the range filter. Each kind of
+ * stats follows the owner's privacy setting (#32): when it hides them from the visitor, a locked
+ * card says why (the listener title stays). On your own `/u/<username>` you see all your stats,
+ * with a note on who else can. Render inside <Suspense> (reads cookies).
  */
 export async function PublicProfile({ username }: { username: string }) {
   const profile = await loadPublicProfile(username);
@@ -97,24 +101,79 @@ export async function PublicProfile({ username }: { username: string }) {
           )
         }
       />
-      {isOwn && (
-        <p className="text-muted text-sm">
-          This is how other fans see your profile.{" "}
-          <Link
-            href="/profile"
-            className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
-          >
-            Back to your own profile page
-          </Link>
-        </p>
-      )}
+      {isOwn && <OwnProfileNote profile={profile} />}
       <Suspense fallback={<QuizStatsSkeleton />}>
-        <QuizStatsSection userId={profile.id} ownerName={name} />
+        <StatsGate kind="quiz" profile={profile} name={name} loggedIn={Boolean(viewer)}>
+          <QuizStatsSection userId={profile.id} ownerName={name} />
+        </StatsGate>
       </Suspense>
       <Suspense fallback={<PublicListeningStatsSkeleton />}>
-        <PublicListeningStats userId={profile.id} name={name} />
+        <StatsGate kind="listening" profile={profile} name={name} loggedIn={Boolean(viewer)}>
+          <PublicListeningStats userId={profile.id} name={name} />
+        </StatsGate>
       </Suspense>
     </>
+  );
+}
+
+/**
+ * Shows `children` (the stats section) when the visitor may see this kind of stats (#32), else a
+ * locked card. A failed check shows the section: the stats functions check again themselves.
+ */
+async function StatsGate({
+  kind,
+  profile,
+  name,
+  loggedIn,
+  children,
+}: {
+  kind: StatsKind;
+  profile: MyProfile;
+  name: string;
+  loggedIn: boolean;
+  children: ReactNode;
+}) {
+  const access = await getStatsViewAccess(profile.id);
+  if (!access || access[kind]) return children;
+  const hidden = (
+    <HiddenStats
+      kind={kind}
+      visibility={profile.statsVisibility[kind]}
+      name={name}
+      username={profile.username}
+      loggedIn={loggedIn}
+    />
+  );
+  // The listener title badge links to the listening stats, also when they're locked.
+  return kind === "listening" ? (
+    <div id={PUBLIC_LISTENING_ID} className="scroll-mt-24">
+      {hidden}
+    </div>
+  ) : (
+    hidden
+  );
+}
+
+/** On your own public profile: you see everything, others see what your settings allow. */
+function OwnProfileNote({ profile }: { profile: MyProfile }) {
+  const { listening, quiz } = profile.statsVisibility;
+  const linkClasses = "text-gold-300 hover:text-gold-200 underline underline-offset-4";
+  const audience =
+    listening === quiz
+      ? `Your listening and quiz stats are visible to ${audienceText(listening)}.`
+      : `Your listening stats are visible to ${audienceText(listening)}, your quiz stats to ${audienceText(quiz)}.`;
+  return (
+    <p className="text-muted text-sm">
+      This is your public profile. {audience} You always see all of your own stats.{" "}
+      <Link href="/profile/edit#privacy" className={linkClasses}>
+        Change who can see them
+      </Link>{" "}
+      or{" "}
+      <Link href="/profile" className={linkClasses}>
+        go back to your own profile page
+      </Link>
+      .
+    </p>
   );
 }
 

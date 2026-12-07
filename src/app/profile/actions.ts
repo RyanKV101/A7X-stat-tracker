@@ -13,6 +13,12 @@ import {
 } from "@/lib/profile/images";
 import { profileImageUrl } from "@/lib/profile/profile";
 import {
+  isStatsVisibility,
+  STATS_KINDS,
+  type StatsKind,
+  type StatsVisibility,
+} from "@/lib/profile/stats-visibility";
+import {
   normalizeBio,
   normalizeNickname,
   validateBio,
@@ -238,4 +244,45 @@ export async function removeProfileImage(kind: ProfileImageKind): Promise<Profil
   await removeFile(supabase, previous.path);
   revalidatePath("/", "layout");
   return { status: "success", url: null };
+}
+
+// ---------------------------------------------------------------------------
+// Who can see my stats (#32)
+// ---------------------------------------------------------------------------
+
+export type StatsVisibilityState = FormState<StatsKind>;
+
+/**
+ * Saves who may see your listening and quiz stats. The database enforces it (`can_view_stats`),
+ * so this only stores the choice. Both fields are radio groups; anything else is rejected.
+ */
+export async function updateStatsVisibility(
+  _prev: StatsVisibilityState,
+  formData: FormData,
+): Promise<StatsVisibilityState> {
+  const chosen: Partial<Record<StatsKind, StatsVisibility>> = {};
+  const fieldErrors: StatsVisibilityState["fieldErrors"] = {};
+  for (const kind of STATS_KINDS) {
+    const value = formData.get(kind);
+    if (isStatsVisibility(value)) chosen[kind] = value;
+    else fieldErrors[kind] = "Choose who can see these stats.";
+  }
+  const values = { ...chosen };
+  if (Object.keys(fieldErrors).length > 0) return { status: "error", fieldErrors, values };
+
+  const supabase = await createClient();
+  const userId = await currentUserId(supabase);
+  if (!userId) return { status: "error", message: NOT_LOGGED_IN, values };
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ listening_visibility: chosen.listening, quiz_visibility: chosen.quiz })
+    .eq("id", userId)
+    .select("id");
+
+  if (error || !data?.length) return { status: "error", message: SOMETHING_WENT_WRONG, values };
+
+  // Public profiles (and your own) show or hide the stats right away.
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Your privacy settings are saved.", values };
 }

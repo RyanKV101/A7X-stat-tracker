@@ -13,8 +13,8 @@ export const PUBLIC_LISTENING_ID = "listening";
 
 /**
  * Someone's listening stats on their public profile (#30): the same range tabs, title card, top
- * lists and fun facts as /stats, worded about them. Everyone's stats are public until #32 adds
- * privacy settings (the DB functions check `can_view_stats`). No "data up to" notice or upload
+ * lists and fun facts as /stats, worded about them. Only rendered when their privacy setting lets
+ * the visitor see them (#32; the DB functions check `can_view_stats` too). No "data up to" notice or upload
  * nudges: those are for the owner. Reads cookies and the current time, so render inside <Suspense>.
  */
 export async function PublicListeningStats({ userId, name }: { userId: string; name: string }) {

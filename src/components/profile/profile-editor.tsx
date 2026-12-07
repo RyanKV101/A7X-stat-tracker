@@ -8,11 +8,12 @@ import { getMyProfile } from "@/lib/profile/profile";
 
 import { ProfileDetailsForm } from "./profile-details-form";
 import { ProfileImagesEditor } from "./profile-images-editor";
+import { ProfilePrivacyForm } from "./profile-privacy-form";
 import { ProfileUsernameForm } from "./profile-username-form";
 
 /**
- * Edit profile (#16 setup, #17 edit): pictures, nickname/bio and username for the logged-in
- * user. Every part saves on its own. Reads cookies, so render it inside <Suspense>.
+ * Edit profile (#16 setup, #17 edit): pictures, nickname/bio, username and (#32) who can see
+ * your stats, for the logged-in user. Every part saves on its own. Reads cookies, so render it inside <Suspense>.
  * Logged-out visitors go to the login page and come back here.
  */
 export async function ProfileEditor({ welcome }: { welcome: Promise<boolean> }) {
@@ -52,6 +53,7 @@ export async function ProfileEditor({ welcome }: { welcome: Promise<boolean> }) 
       />
       <ProfileDetailsForm nickname={profile.nickname} bio={profile.bio} />
       <ProfileUsernameForm username={profile.username} />
+      <ProfilePrivacyForm settings={profile.statsVisibility} />
       <div className="flex flex-wrap gap-3">
         <Link href="/profile" className={buttonClasses({ variant: "outline" })}>
           {isWelcome ? "Skip for now" : "View my profile"}
@@ -90,6 +92,15 @@ export function ProfileEditorSkeleton() {
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-10" />
         <Skeleton className="h-10 w-36" />
+      </Card>
+      <Card className="flex flex-col gap-5 p-6">
+        <Skeleton className="h-6 w-24" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+        </div>
+        <Skeleton className="h-10 w-48" />
       </Card>
     </div>
   );

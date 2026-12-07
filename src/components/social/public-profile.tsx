@@ -2,8 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { AlertIcon, EditIcon, LockIcon } from "@/components/icons";
+import { AlertIcon, EditIcon } from "@/components/icons";
 import { ProfileHeader } from "@/components/profile/profile-header";
+import {
+  ProfileListenerTitle,
+  ProfileListenerTitleSkeleton,
+} from "@/components/profile/profile-listener-title";
+import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
 import { Badge, buttonClasses, EmptyState } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProfileByUsername, type MyProfile } from "@/lib/profile/profile";
@@ -11,6 +16,11 @@ import { getFollowState } from "@/lib/social/follows";
 
 import { FollowButton } from "./follow-button";
 import { FollowCounts, FollowCountsSkeleton } from "./follow-counts";
+import {
+  PUBLIC_LISTENING_ID,
+  PublicListeningStats,
+  PublicListeningStatsSkeleton,
+} from "./public-listening-stats";
 
 /**
  * Looks up `/u/<username>` (#29): unknown names are a 404, other casing redirects to the real
@@ -37,9 +47,10 @@ export function PublicProfileError() {
 }
 
 /**
- * A fan's public profile (#29, grows in #30): header with follower counts and a Follow button.
- * Listening and quiz stats stay private until #30 / #32 add them with privacy settings.
- * Render inside <Suspense> (reads cookies).
+ * A fan's public profile (#29): header with follower counts, lifetime listener title and a Follow
+ * button, then (#30) their quiz stats and listening stats with the range filter. Stats are public
+ * for everyone until #32 adds privacy settings. Your own `/u/<username>` shows the same as others
+ * see. Render inside <Suspense> (reads cookies).
  */
 export async function PublicProfile({ username }: { username: string }) {
   const profile = await loadPublicProfile(username);
@@ -47,12 +58,22 @@ export async function PublicProfile({ username }: { username: string }) {
 
   const viewer = await getCurrentUser();
   const isOwn = viewer?.id === profile.id;
+  const name = profile.nickname || profile.username;
 
   return (
     <>
       <ProfileHeader
         profile={profile}
         headingLevel="h1"
+        listenerTitle={
+          <Suspense fallback={<ProfileListenerTitleSkeleton />}>
+            <ProfileListenerTitle
+              userId={profile.id}
+              ownerName={name}
+              href={`#${PUBLIC_LISTENING_ID}`}
+            />
+          </Suspense>
+        }
         follows={
           <Suspense fallback={<FollowCountsSkeleton />}>
             <FollowCounts username={profile.username} userId={profile.id} />
@@ -87,11 +108,12 @@ export async function PublicProfile({ username }: { username: string }) {
           </Link>
         </p>
       )}
-      <EmptyState
-        icon={<LockIcon />}
-        title="Stats coming soon"
-        description="Listening and quiz stats on fan profiles arrive together with privacy settings, so everyone decides what they share."
-      />
+      <Suspense fallback={<QuizStatsSkeleton />}>
+        <QuizStatsSection userId={profile.id} ownerName={name} />
+      </Suspense>
+      <Suspense fallback={<PublicListeningStatsSkeleton />}>
+        <PublicListeningStats userId={profile.id} name={name} />
+      </Suspense>
     </>
   );
 }

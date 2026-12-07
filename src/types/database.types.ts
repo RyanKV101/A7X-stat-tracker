@@ -508,6 +508,10 @@ export type Database = {
       };
     };
     Functions: {
+      can_view_stats: {
+        Args: { p_kind: string; p_user_id: string };
+        Returns: boolean;
+      };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {

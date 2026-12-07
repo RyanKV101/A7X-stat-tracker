@@ -9,9 +9,18 @@ import { loadLifetimeStats } from "@/lib/stats/load-listening-stats";
  * Lifetime listener title in the profile header (#26), linked to /stats where every range and
  * the progress to the next title show. Shares the lifetime query with the listening stats card.
  * Without data it says "Not earned yet"; a failed load shows a short note instead of a wrong title.
- * Render inside <Suspense> (reads cookies).
+ * On someone else's profile (#30) pass `ownerName`: the badge then links to `href` (the listening
+ * stats further down that page) instead of your /stats. Render inside <Suspense> (reads cookies).
  */
-export async function ProfileListenerTitle({ userId }: { userId: string }) {
+export async function ProfileListenerTitle({
+  userId,
+  ownerName,
+  href = "/stats",
+}: {
+  userId: string;
+  ownerName?: string;
+  href?: string;
+}) {
   let msPlayed: number;
   try {
     msPlayed = (await loadLifetimeStats(userId))?.msPlayed ?? 0;
@@ -19,17 +28,16 @@ export async function ProfileListenerTitle({ userId }: { userId: string }) {
     return <span className="text-subtle text-sm">Couldn&apos;t load right now</span>;
   }
   const title = listenerTitle("lifetime", msPlayed);
+  const label = ownerName
+    ? title.tier
+      ? `${title.tier.title}, ${ownerName}'s lifetime listener title. See their listening stats`
+      : `${ownerName} hasn't earned a listener title yet. See their listening stats`
+    : title.tier
+      ? `${title.tier.title}, lifetime listener title. See your stats`
+      : "Not earned yet. See how to earn a listener title on your stats page";
 
   return (
-    <Link
-      href="/stats"
-      className="rounded-xs"
-      aria-label={
-        title.tier
-          ? `${title.tier.title}, lifetime listener title. See your stats`
-          : "Not earned yet. See how to earn a listener title on your stats page"
-      }
-    >
+    <Link href={href} className="rounded-xs" aria-label={label}>
       <ListenerTitleBadge title={title} />
     </Link>
   );

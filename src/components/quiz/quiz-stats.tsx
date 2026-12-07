@@ -34,10 +34,18 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint?:
 
 /**
  * All-time quiz stats for the profile (#14): answered, accuracy overall and per
- * difficulty, best and current streak. Reads cookies, so render it inside <Suspense>.
+ * difficulty, best and current streak. With `ownerName` it's someone else's profile (#30): no
+ * "Play the quiz" prompts and the copy is about them. Reads cookies, so render it inside <Suspense>.
  */
-export async function QuizStatsSection({ userId }: { userId: string }) {
+export async function QuizStatsSection({
+  userId,
+  ownerName,
+}: {
+  userId: string;
+  ownerName?: string;
+}) {
   const stats = await getQuizStats(userId);
+  const own = !ownerName;
 
   return (
     <section aria-labelledby="quiz-stats-heading">
@@ -46,7 +54,7 @@ export async function QuizStatsSection({ userId }: { userId: string }) {
           <h2 id="quiz-stats-heading" className="text-h3 text-foreground">
             Quiz stats
           </h2>
-          {stats && stats.answered > 0 && (
+          {own && stats && stats.answered > 0 && (
             <Link
               href="/quiz"
               className="text-gold-300 hover:text-gold-200 text-sm underline underline-offset-4"
@@ -60,8 +68,15 @@ export async function QuizStatsSection({ userId }: { userId: string }) {
             <EmptyState
               as="h3"
               icon={<AlertIcon />}
-              title="Couldn't load your quiz stats"
+              title={own ? "Couldn't load your quiz stats" : "Couldn't load the quiz stats"}
               description="Something went wrong on our side. Try again in a moment."
+            />
+          ) : stats.answered === 0 && !own ? (
+            <EmptyState
+              as="h3"
+              icon={<QuizIcon />}
+              title="No answers yet"
+              description={`${ownerName} hasn't answered any quiz questions yet.`}
             />
           ) : stats.answered === 0 ? (
             <EmptyState
@@ -145,7 +160,7 @@ export function QuizStatsSkeleton() {
       className="border-border bg-surface flex flex-col gap-6 rounded-lg border p-6"
       role="status"
     >
-      <span className="sr-only">Loading your quiz stats…</span>
+      <span className="sr-only">Loading quiz stats…</span>
       <Skeleton className="h-7 w-36" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (

@@ -21,7 +21,7 @@ export type ListeningStatsByRange = Partial<Record<ListeningRange, RangeStats>>;
 /**
  * Listening stats for each of `ranges` (#24): one `listening_song_totals` call per range (at most
  * one row per song each) in parallel, combined with the cached song list. The DB function asks
- * `can_view_stats` whose plays the caller may see (everyone's until #32, #30). `now` comes from the caller (render after `connection()`).
+ * `can_view_stats` whose plays the caller may see (the owner's privacy setting, #30/#32). `now` comes from the caller (render after `connection()`).
  * Throws on a failed query or song list; callers show their error state.
  */
 export async function loadListeningStats(
@@ -124,4 +124,17 @@ export const loadLifetimeStats = cache(async (userId: string): Promise<RangeStat
   await connection();
   const supabase = await createClient();
   return (await loadListeningStats(supabase, userId, new Date(), ["lifetime"])).lifetime ?? null;
+});
+
+/**
+ * Lifetime minutes behind someone's listener title on their public profile (#32): exact when the
+ * visitor may see their listening stats, otherwise only the minimum of the title tier they reached
+ * (the `listener_title_minutes` DB function decides), so the title shows without the numbers.
+ * Cached per request. Throws on a failed query; the caller shows a short note instead.
+ */
+export const loadListenerTitleMinutes = cache(async (userId: string): Promise<number> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("listener_title_minutes", { p_user_id: userId });
+  if (error) throw new Error(`Could not load the listener title: ${error.message}`);
+  return typeof data === "number" && data > 0 ? data : 0;
 });

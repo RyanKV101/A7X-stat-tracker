@@ -82,6 +82,25 @@ export function SignUpForm() {
           if (value) setLocalError("email", validateEmail(value));
         }}
       />
+      {state.emailTaken && errorFor("email") && (
+        <p className="text-muted -mt-3 text-xs">
+          Is it yours?{" "}
+          <Link
+            href="/login"
+            className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+          >
+            Log in
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="/forgot-password"
+            className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
+          >
+            reset your password
+          </Link>
+          .
+        </p>
+      )}
       <PasswordInput
         ref={passwordRef}
         id="password"

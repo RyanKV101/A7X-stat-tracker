@@ -69,15 +69,15 @@ Clients live in `src/lib/supabase/`:
 
 Sign-up, login, logout and password reset (#15) use Supabase Auth with email + password. Changing your email or password and deleting your account live on `/account` (#18).
 
-| Route              | What it does                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button |
-| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)     |
-| `/forgot-password` | sends a reset link (never says whether an account exists)                           |
-| `/reset-password`  | sets a new password; needs the session the reset link creates                       |
-| `/auth/confirm`    | where email links land: verifies the token and logs you in                          |
-| `/account`         | account settings: change email, change password, delete account (#18)               |
-| `/account/deleted` | shown after deleting your account                                                   |
+| Route              | What it does                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/signup`          | username, email, password (twice) -> "check your email" screen with a resend button; an email that already has a verified account gets "This email already has an account" with log in / reset links |
+| `/login`           | email + password, `?next=/path` to go back afterwards (only paths on this site)                                                                                                                      |
+| `/forgot-password` | sends a reset link (never says whether an account exists)                                                                                                                                            |
+| `/reset-password`  | sets a new password; needs the session the reset link creates                                                                                                                                        |
+| `/auth/confirm`    | where email links land: verifies the token and logs you in                                                                                                                                           |
+| `/account`         | account settings: change email, change password, delete account (#18)                                                                                                                                |
+| `/account/deleted` | shown after deleting your account                                                                                                                                                                    |
 
 - **Logic:** server actions in `src/app/auth/actions.ts`; rules shared by forms and actions in `src/lib/auth/validation.ts` (username `^[A-Za-z0-9_]{3,20}$`, password 8-72 characters with a letter and a number); Supabase errors become readable messages in `src/lib/auth/errors.ts`. Forms live in `src/components/auth/` (`useActionState`); they check fields on blur (incl. whether the username is free), keep the typed values after a failed submit (never passwords) and move focus to the first error. The server actions repeat every check.
 - **Profiles:** the trigger `on_auth_user_created` (migration `20261130170000_signup_profile.sql`) creates the `profiles` row from the username in the sign-up metadata. A taken or invalid username makes the whole sign-up fail, so there's never a user without a profile. Usernames are unique regardless of case.
@@ -100,7 +100,7 @@ Sign-up, login, logout and password reset (#15) use Supabase Auth with email + p
 
 `/profile` (#17) is the logged-in user's own profile: banner, picture, nickname, @username, follower counts (#29), listener title (placeholder until #26), bio, quiz stats (#14) and listening stats (placeholder linking to `/stats` until #24). Profile data comes from `getMyProfile()` (`src/lib/profile/profile.ts`); a failed query shows an error instead of sending you to the login page. Until you've added anything, a "Make your profile yours" card links to the edit page.
 
-`/profile/edit` (#16 as `/profile/setup`, which now redirects there with its query string, via `next.config.ts`) edits the profile picture, banner, nickname, bio and username. Each part saves on its own; every save calls `revalidatePath("/", "layout")`, so the profile and the header show the change right away. New users land there after verifying their email (`?welcome=1`, with "Skip for now").
+`/profile/edit` (#16 as `/profile/setup`, which now redirects there with its query string, via `next.config.ts`) edits the profile picture, banner, nickname, bio, username and (#32) who can see your stats. Each part saves on its own; every save calls `revalidatePath("/", "layout")`, so the profile and the header show the change right away. New users land there after verifying their email (`?welcome=1`, with "Skip for now").
 
 - **Username (#17):** `updateUsername` + on-blur `checkNewUsername` in `src/app/profile/actions.ts`. Same rules as sign-up (`validateUsername`), availability via `usernameAvailability()` (`src/lib/auth/username.ts`, shared with sign-up) with your own row left out, so changing only the casing is allowed. The case-insensitive unique index has the final say (a race gives "taken").
 
@@ -179,10 +179,19 @@ So the quiz never runs out, extra questions are generated on the fly from the so
 
 ## Public profile stats
 
-Since #30 `/u/<username>` shows a fan's stats to everyone, logged out too, until #32 adds privacy settings (`PublicProfile` in `src/components/social/public-profile.tsx`). Your own `/u/<username>` shows exactly what others see.
+Since #30 `/u/<username>` shows a fan's stats (`PublicProfile` in `src/components/social/public-profile.tsx`); since #32 only to the people their privacy settings allow (see "Stats privacy" below). On your own `/u/<username>` you always see all your stats, with a note on who else can.
 
 - **What shows:** the lifetime listener title in the header (links down to the listening stats, `#listening`), the quiz stats card (`QuizStatsSection` with `ownerName`: no "Play the quiz" prompts) and the full listening stats from `/stats` with the same range tabs, title card, top lists and fun facts (`PublicListeningStats` in `src/components/social/public-listening-stats.tsx` -> `ListeningStats` with `ownerName`). No "data up to" notice or upload nudges; without plays it says the fan hasn't added listening data yet. Shared components take an optional `ownerName` and then talk about "them" instead of "you"; without it nothing changes on `/stats` or `/profile`. `loadAllListeningStats()` (`src/lib/stats/load-listening-stats.ts`) loads every range + fun facts for both pages.
-- **Database (migration `20261207090000_public_profile_stats.sql`):** only the totals are public, not the rows behind them. `plays`, `listening_imports` and `quiz_attempts` keep their owner-only RLS; `quiz_stats`, `listening_song_totals` and `listening_fun_facts` became `SECURITY DEFINER` and only return numbers when `can_view_stats(p_user_id, 'listening' | 'quiz')` says the caller may see them (hidden = zeros / no rows). Today it returns true for every user; #32 only has to replace its body (own stats always, then the owner's setting). All four are executable by `anon`, `authenticated` and `service_role`.
+- **Database (migration `20261207090000_public_profile_stats.sql`):** only the totals are public, not the rows behind them. `plays`, `listening_imports` and `quiz_attempts` keep their owner-only RLS; `quiz_stats`, `listening_song_totals` and `listening_fun_facts` became `SECURITY DEFINER` and only return numbers when `can_view_stats(p_user_id, 'listening' | 'quiz')` says the caller may see them (hidden = zeros / no rows). Since #32 it follows the owner's privacy settings. All four are executable by `anon`, `authenticated` and `service_role`.
+
+## Stats privacy
+
+Every fan chooses who can see their listening stats and their quiz stats (#32), each on its own: everyone (default), followers only (fans who follow them) or only them. The listener title, name, pictures, bio and follower counts stay public either way.
+
+- **Setting:** the "Privacy" section on `/profile/edit` (`#privacy`, `ProfilePrivacyForm` in `src/components/profile/profile-privacy-form.tsx`): a radio group per kind, saved together by the server action `updateStatsVisibility` (`src/app/profile/actions.ts`, anything but the three values is rejected, revalidates the layout so profiles change at once). Values, labels and helpers in `src/lib/profile/stats-visibility.ts` (pure); `MyProfile.statsVisibility` carries both settings.
+- **Database (migration `20261207150000_stats_visibility.sql`):** enum `stats_visibility` (`everyone` / `followers` / `only_me`) and the columns `profiles.listening_visibility` + `quiz_visibility` (default `everyone`; public read like the rest of `profiles`, only the owner can update). `can_view_stats(p_user_id, kind)` returns true for your own stats, otherwise by the owner's setting (`followers` = the caller has a `follows` row for them; logged out only sees `everyone`). The stats functions from #30 already ask it, so hidden stats come back as zeros / no rows, also when someone calls the API directly. The service role has no `auth.uid()`, so it gets the logged-out answer.
+- **Public profile:** `StatsGate` asks `can_view_stats` once per kind (`getStatsViewAccess` in `src/lib/social/stats-access.ts`) and shows `HiddenStats` (`src/components/social/hidden-stats.tsx`) instead of the section: "For followers only" (logged out: "Log in to follow" button back to the profile) or "Private". If that check fails the normal section renders; the data stays protected by the functions themselves. Following someone revalidates the page, so their stats appear right away.
+- **Listener title:** stays visible when listening stats are hidden. On public profiles it comes from `listener_title_minutes(p_user_id)` (`loadListenerTitleMinutes`): exact lifetime minutes for visitors who may see the listening stats, otherwise only the minimum of the tier reached (or 0), so it gives the title but not the minutes. Its lifetime thresholds are a copy of `LISTENER_TITLE_THRESHOLDS.lifetime` (`src/lib/stats/listener-title.ts`): change both together.
 
 ## Quiz stats
 
@@ -318,7 +327,7 @@ Set in Vercel under Project Settings -> Environment Variables:
 | `SUPABASE_SECRET_KEY`                  | ✓ (sensitive)  | ✓ (sensitive) |
 | `CRON_SECRET`                          | ✓ (sensitive)  |               |
 
-Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly ListenBrainz sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
+Without `NEXT_PUBLIC_SITE_URL`, previews use their own branch URL (`src/lib/site-url.ts`). A localhost value is ignored on Vercel (it would put localhost links in the verification emails), so never copy it from `.env.local`. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. `CRON_SECRET` protects the nightly ListenBrainz sync (Vercel sends it as a bearer token; crons only run on Production). The Spotify keys are only used by `npm run discography:fetch` on your own machine and don't go in Vercel.
 
 Supabase Auth needs the deployed URLs too; see [Accounts](#accounts) for the full dashboard setup.
 

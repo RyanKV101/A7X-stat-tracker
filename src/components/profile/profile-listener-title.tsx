@@ -3,14 +3,16 @@ import Link from "next/link";
 import { ListenerTitleBadge } from "@/components/stats/listener-title";
 import { Skeleton } from "@/components/ui";
 import { listenerTitle } from "@/lib/stats/listener-title";
-import { loadLifetimeStats } from "@/lib/stats/load-listening-stats";
+import { loadLifetimeStats, loadListenerTitleMinutes } from "@/lib/stats/load-listening-stats";
 
 /**
  * Lifetime listener title in the profile header (#26), linked to /stats where every range and
  * the progress to the next title show. Shares the lifetime query with the listening stats card.
  * Without data it says "Not earned yet"; a failed load shows a short note instead of a wrong title.
  * On someone else's profile (#30) pass `ownerName`: the badge then links to `href` (the listening
- * stats further down that page) instead of your /stats. Render inside <Suspense> (reads cookies).
+ * stats further down that page) instead of your /stats, and the title comes from
+ * `loadListenerTitleMinutes`, so it still shows when their listening stats are hidden (#32).
+ * Render inside <Suspense> (reads cookies).
  */
 export async function ProfileListenerTitle({
   userId,
@@ -23,7 +25,9 @@ export async function ProfileListenerTitle({
 }) {
   let msPlayed: number;
   try {
-    msPlayed = (await loadLifetimeStats(userId))?.msPlayed ?? 0;
+    msPlayed = ownerName
+      ? (await loadListenerTitleMinutes(userId)) * 60_000
+      : ((await loadLifetimeStats(userId))?.msPlayed ?? 0);
   } catch {
     return <span className="text-subtle text-sm">Couldn&apos;t load right now</span>;
   }

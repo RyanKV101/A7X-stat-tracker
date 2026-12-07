@@ -8,6 +8,7 @@ import {
   ProfileListenerTitle,
   ProfileListenerTitleSkeleton,
 } from "@/components/profile/profile-listener-title";
+import { ProfileTags } from "@/components/profile/profile-tags-slot";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
 import { Badge, buttonClasses, EmptyState } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -76,6 +77,11 @@ export async function PublicProfile({ username }: { username: string }) {
               ownerName={name}
               href={`#${PUBLIC_LISTENING_ID}`}
             />
+          </Suspense>
+        }
+        tags={
+          <Suspense fallback={null}>
+            <ProfileTags profileId={profile.id} />
           </Suspense>
         }
         follows={

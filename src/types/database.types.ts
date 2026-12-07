@@ -41,6 +41,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      dev_audit_log: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          created_at: string;
+          details: Json;
+          id: number;
+          target_user_id: string | null;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          created_at?: string;
+          details?: Json;
+          id?: never;
+          target_user_id?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          details?: Json;
+          id?: never;
+          target_user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      dev_users: {
+        Row: {
+          granted_at: string;
+          note: string | null;
+          user_id: string;
+        };
+        Insert: {
+          granted_at?: string;
+          note?: string | null;
+          user_id: string;
+        };
+        Update: {
+          granted_at?: string;
+          note?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       follows: {
         Row: {
           created_at: string;
@@ -272,6 +317,47 @@ export type Database = {
           {
             foreignKeyName: "plays_user_id_fkey";
             columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_tags: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: never;
+          label: string;
+          position: number;
+          profile_id: string;
+          style?: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: never;
+          label?: string;
+          position?: number;
+          profile_id?: string;
+          style?: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_tags_profile_id_fkey";
+            columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -518,6 +604,79 @@ export type Database = {
         Args: { p_kind: string; p_user_id: string };
         Returns: boolean;
       };
+      dev_add_profile_tag: {
+        Args: {
+          p_label: string;
+          p_profile_id: string;
+          p_style?: Database["public"]["Enums"]["profile_tag_style"];
+        };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+      };
+      dev_remove_profile_tag: {
+        Args: { p_tag_id: number };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+      };
+      dev_reorder_profile_tags: {
+        Args: { p_profile_id: string; p_tag_ids: number[] };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+      };
+      dev_search_profiles: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          avatar_path: string;
+          id: string;
+          nickname: string;
+          tag_count: number;
+          total_matches: number;
+          username: string;
+          verified: boolean;
+        }[];
+      };
+      dev_update_profile_tag: {
+        Args: {
+          p_label: string;
+          p_style: Database["public"]["Enums"]["profile_tag_style"];
+          p_tag_id: number;
+        };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+      };
+      is_dev: { Args: never; Returns: boolean };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {
@@ -579,6 +738,7 @@ export type Database = {
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
       play_source: "spotify_file" | "lastfm" | "listenbrainz";
+      profile_tag_style: "gold" | "crimson" | "bone" | "outline" | "glow";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
       quiz_difficulty: "easy" | "medium" | "hard";
       stats_visibility: "everyone" | "followers" | "only_me";
@@ -705,6 +865,7 @@ export const Constants = {
     Enums: {
       album_type: ["studio", "live", "ep", "single", "compilation"],
       play_source: ["spotify_file", "lastfm", "listenbrainz"],
+      profile_tag_style: ["gold", "crimson", "bone", "outline", "glow"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],
       quiz_difficulty: ["easy", "medium", "hard"],
       stats_visibility: ["everyone", "followers", "only_me"],

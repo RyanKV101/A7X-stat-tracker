@@ -11,12 +11,13 @@ import { ProfileBanner } from "./profile-banner";
  * `listenerTitle` is a slot (#26): the page streams in the lifetime title inside <Suspense>, so the
  * header itself needs no stats. `editable` adds the "add a bio" nudge for the owner. Since #29 also
  * used by the public profile `/u/<username>` (without `editable`, name as the page's h1), with
- * slots for the follower counts and the follow button.
+ * slots for the follower counts and the follow button. Since #33 a `tags` slot for dev-given tags.
  */
 export function ProfileHeader({
   profile,
   editable,
   listenerTitle,
+  tags,
   follows,
   actions,
   headingLevel: Heading = "h2",
@@ -24,6 +25,8 @@ export function ProfileHeader({
   profile: MyProfile;
   editable?: boolean;
   listenerTitle?: ReactNode;
+  /** Tags devs gave this profile (#33), shown next to the listener title. */
+  tags?: ReactNode;
   /** Follower / following counts under the @username (#29). */
   follows?: ReactNode;
   /** Buttons next to the name, e.g. Follow (#29). */
@@ -60,12 +63,17 @@ export function ProfileHeader({
             {actions && <div className="flex flex-wrap items-start gap-3 sm:pt-4">{actions}</div>}
           </div>
 
-          {listenerTitle && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-eyebrow text-subtle font-semibold uppercase">
-                Listener title
-              </span>
-              {listenerTitle}
+          {(listenerTitle || tags) && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              {listenerTitle && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-eyebrow text-subtle font-semibold uppercase">
+                    Listener title
+                  </span>
+                  {listenerTitle}
+                </div>
+              )}
+              {tags}
             </div>
           )}
 

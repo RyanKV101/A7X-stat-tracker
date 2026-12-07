@@ -118,6 +118,13 @@ export default function PrivacyPage() {
               stored. When you follow other fans, we store who follows whom and since when. We also
               store your privacy settings: who can see your listening stats and your quiz stats.
             </p>
+            <p>
+              The people who run the site can give a profile a few tags, short labels such as
+              &quot;Founder&quot; or &quot;Beta tester&quot;. Every change they make to tags is
+              recorded in a log that only they can read: who changed what, on which profile and
+              when. When an account is deleted its tags are deleted too; log entries stay, but no
+              longer point to the account.
+            </p>
           </DataGroup>
           <DataGroup title="Your quiz answers">
             <p>
@@ -176,9 +183,9 @@ export default function PrivacyPage() {
 
         <Section id="visibility">
           <p>
-            Your username, nickname, bio, profile picture, banner, who you follow and who follows
-            you are public: anyone who visits your profile can see them. Anyone can also find your
-            profile by searching for your username or nickname on the{" "}
+            Your username, nickname, bio, profile picture, banner, profile tags, who you follow and
+            who follows you are public: anyone who visits your profile can see them. Anyone can also
+            find your profile by searching for your username or nickname on the{" "}
             <InlineLink href="/fans">Fans</InlineLink> page, once you&apos;ve verified your email.
           </p>
           <p>
@@ -293,7 +300,10 @@ export default function PrivacyPage() {
               removes everything above plus your profile, images and quiz answers, for good.
             </li>
           </ul>
-          <p>Can&apos;t log in anymore, or want us to do it for you? Email {mail}.</p>
+          <p>
+            Can&apos;t log in anymore, want us to do it for you, or want a tag removed from your
+            profile? Email {mail}.
+          </p>
         </Section>
 
         <Section id="rights">

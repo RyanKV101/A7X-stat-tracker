@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { logIn, type LogInField, type LogInState } from "@/app/auth/actions";
 import { Input } from "@/components/ui";
 
 import { FormAlert } from "./form-alert";
 import { PasswordInput } from "./password-input";
-import { ResendVerification } from "./resend-verification";
+import { CheckEmail } from "./check-email";
 import { SubmitButton } from "./submit-button";
 import { useFormErrors } from "./use-form-errors";
 
@@ -20,6 +20,18 @@ const linkClasses = "text-gold-300 hover:text-gold-200 underline underline-offse
 export function LogInForm({ next }: { next?: string }) {
   const [state, action] = useActionState(logIn, INITIAL);
   const { formRef, errorFor, markEdited } = useFormErrors<LogInField>(state);
+  // The state that led to the verification screen; "Back to log in" hides it until the next try.
+  const [dismissed, setDismissed] = useState<LogInState | null>(null);
+
+  if (state.unverifiedEmail && dismissed !== state) {
+    return (
+      <CheckEmail
+        email={state.unverifiedEmail}
+        context="login"
+        onBack={() => setDismissed(state)}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -51,14 +63,14 @@ export function LogInForm({ next }: { next?: string }) {
           </Link>
         </div>
 
-        {state.status === "error" && state.message && <FormAlert>{state.message}</FormAlert>}
+        {state.status === "error" && state.message && !state.unverifiedEmail && (
+          <FormAlert>{state.message}</FormAlert>
+        )}
 
         <SubmitButton size="lg" className="w-full" pendingLabel="Logging in…">
           Log in
         </SubmitButton>
       </form>
-
-      {state.unverifiedEmail && <ResendVerification email={state.unverifiedEmail} />}
 
       <p className="text-muted text-center text-sm">
         New here?{" "}

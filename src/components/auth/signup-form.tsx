@@ -3,9 +3,16 @@
 import Link from "next/link";
 import { useActionState, useRef, type FocusEvent } from "react";
 
-import { checkUsername, signUp, type SignUpField, type SignUpState } from "@/app/auth/actions";
+import {
+  checkEmail,
+  checkUsername,
+  signUp,
+  type SignUpField,
+  type SignUpState,
+} from "@/app/auth/actions";
 import { Input } from "@/components/ui";
 import {
+  EMAIL_TAKEN,
   PASSWORD_HINT,
   USERNAME_HINT,
   validateEmail,
@@ -27,6 +34,7 @@ export function SignUpForm() {
   const { formRef, errorFor, markEdited, setLocalError } = useFormErrors<SignUpField>(state);
   const passwordRef = useRef<HTMLInputElement>(null);
   const usernameCheck = useRef(0);
+  const emailCheck = useRef(0);
 
   if (state.status === "success" && state.email) {
     return <CheckEmail email={state.email} />;
@@ -76,13 +84,25 @@ export function SignUpForm() {
         defaultValue={state.values?.email}
         autoComplete="email"
         required
-        onChange={() => markEdited("email")}
-        onBlur={(event) => {
-          const value = event.currentTarget.value.trim();
-          if (value) setLocalError("email", validateEmail(value));
+        onChange={() => {
+          emailCheck.current++;
+          markEdited("email");
+        }}
+        onBlur={async (event) => {
+          const input = event.currentTarget;
+          const value = input.value.trim();
+          if (!value) return;
+          const formatError = validateEmail(value);
+          if (formatError) return setLocalError("email", formatError);
+          // Taken or not comes from the server; ignore answers for a value that changed since.
+          const run = ++emailCheck.current;
+          const error = await checkEmail(value).catch(() => null);
+          if (run === emailCheck.current && input.value.trim() === value) {
+            setLocalError("email", error);
+          }
         }}
       />
-      {state.emailTaken && errorFor("email") && (
+      {errorFor("email") === EMAIL_TAKEN && (
         <p className="text-muted -mt-3 text-xs">
           Is it yours?{" "}
           <Link

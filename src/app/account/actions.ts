@@ -14,7 +14,7 @@ import {
   validateNewPassword,
 } from "@/lib/auth/validation";
 import { TOO_MANY_ATTEMPTS, verifyPassword, WRONG_PASSWORD } from "@/lib/auth/verify-password";
-import { PROFILE_IMAGES_BUCKET } from "@/lib/profile/images";
+import { removeAllProfileImages } from "@/lib/profile/remove-images";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -244,25 +244,6 @@ export async function deleteAccount(
 
   revalidatePath("/", "layout");
   redirect("/account/deleted");
-}
-
-/** Empties the user's folder in the profile images bucket. True when it's empty afterwards. */
-async function removeAllProfileImages(
-  admin: ReturnType<typeof createAdminClient>,
-  userId: string,
-): Promise<boolean> {
-  const bucket = admin.storage.from(PROFILE_IMAGES_BUCKET);
-  // Each round removes what `list` returned, so the next round starts from the top again.
-  for (let round = 0; round < 20; round++) {
-    const { data: files, error } = await bucket.list(userId, { limit: 100 });
-    if (error) return false;
-    if (!files.length) return true;
-    const { error: removeError } = await bucket.remove(
-      files.map((file) => `${userId}/${file.name}`),
-    );
-    if (removeError) return false;
-  }
-  return false;
 }
 
 // ---------------------------------------------------------------------------

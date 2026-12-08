@@ -12,17 +12,19 @@ import {
   LogOutIcon,
   ProfileIcon,
   SettingsIcon,
+  WrenchIcon,
 } from "@/components/icons";
 import { Avatar } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
+import { panelName } from "@/lib/dev/roles";
 
 const itemClasses =
   "text-muted hover:bg-surface-raised hover:text-foreground focus-visible:bg-surface-raised focus-visible:text-foreground flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:size-4";
 
 /**
  * Account menu in the desktop header (#17): the avatar opens a small panel with Profile,
- * Edit profile, Account settings (#18) and Log out. Disclosure pattern (button +
+ * Edit profile, Account settings (#18), Dev panel (devs only, #33) and Log out. Disclosure pattern (button +
  * `aria-expanded`), so links stay links and Tab works as usual. Closes on Escape (focus back
  * to the button), a click outside, focus leaving the menu and navigation. Below `md` the mobile menu has these instead.
  */
@@ -129,6 +131,19 @@ export function UserMenu({ user }: { user: CurrentUser }) {
               Account settings
             </Link>
           </li>
+          {user.staffRole && (
+            <li>
+              <Link
+                href="/dev"
+                onClick={close}
+                className={itemClasses}
+                aria-current={pathname === "/dev" ? "page" : undefined}
+              >
+                <WrenchIcon />
+                {panelName(user.staffRole)}
+              </Link>
+            </li>
+          )}
           <li className="border-border mt-1 border-t pt-1">
             <form action={logOut}>
               <LogOutItem />

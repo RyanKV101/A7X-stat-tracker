@@ -15,6 +15,7 @@ import {
   ProfileListenerTitle,
   ProfileListenerTitleSkeleton,
 } from "@/components/profile/profile-listener-title";
+import { ProfileTags } from "@/components/profile/profile-tags-slot";
 import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stats";
 import { FollowCounts, FollowCountsSkeleton } from "@/components/social/follow-counts";
 import { buttonClasses, Card, EmptyState } from "@/components/ui";
@@ -111,6 +112,11 @@ async function Profile() {
         listenerTitle={
           <Suspense fallback={<ProfileListenerTitleSkeleton />}>
             <ProfileListenerTitle userId={profile.id} />
+          </Suspense>
+        }
+        tags={
+          <Suspense fallback={null}>
+            <ProfileTags profileId={profile.id} />
           </Suspense>
         }
       />

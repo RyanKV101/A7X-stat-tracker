@@ -16,6 +16,8 @@ export const USERNAME_HINT = `${USERNAME_MIN}-${USERNAME_MAX} characters: letter
 export const PASSWORD_HINT = `At least ${PASSWORD_MIN} characters, with at least one letter and one number.`;
 
 export const USERNAME_TAKEN = "That username is already taken. Try another one.";
+/** Sign-up: the email belongs to an account already (verified or still waiting for verification). */
+export const EMAIL_TAKEN = "That email is already taken.";
 
 /** Returns an error message, or null when the value is fine. */
 export function validateUsername(value: string): string | null {

@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { emailAvailability } from "@/lib/auth/email";
 import { authErrorMessage } from "@/lib/auth/errors";
 import type { FormState } from "@/lib/auth/form-state";
 import { AUTH_CONFIRM_URL } from "@/lib/auth/urls";
 import {
+  EMAIL_TAKEN,
   formText,
   safeNextPath,
   validateEmail,
@@ -25,11 +27,9 @@ export type SignUpField = "username" | "email" | "password" | "confirmPassword";
 export type SignUpState = FormState<SignUpField> & {
   /** Set on success: the address the verification email went to. */
   email?: string;
-  /** The email already belongs to a verified account: the form offers log in / reset password. */
+  /** The email already belongs to an account: the form offers log in / reset password. */
   emailTaken?: boolean;
 };
-
-const EMAIL_TAKEN = "This email already has an account.";
 
 export async function signUp(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
   const username = formText(formData, "username");
@@ -50,9 +50,20 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
 
   const supabase = await createClient();
 
-  const availability = await usernameAvailability(supabase, username);
-  if (availability === "taken") {
-    return { status: "error", fieldErrors: { username: USERNAME_TAKEN }, values };
+  const [availability, emailState] = await Promise.all([
+    usernameAvailability(supabase, username),
+    emailAvailability(email),
+  ]);
+  if (availability === "taken" || emailState === "taken") {
+    return {
+      status: "error",
+      fieldErrors: {
+        ...(availability === "taken" ? { username: USERNAME_TAKEN } : {}),
+        ...(emailState === "taken" ? { email: EMAIL_TAKEN } : {}),
+      },
+      emailTaken: emailState === "taken",
+      values,
+    };
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -84,17 +95,24 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
     redirect("/profile/edit?welcome=1");
   }
 
-  // The email already belongs to a verified account. Supabase doesn't return an error for this
-  // (it hides who is registered) and creates nothing: it hands back a fake user without any
-  // identities. We do tell the visitor, so they log in instead of waiting for an email that
-  // never comes (this does reveal that the address is registered; Ryan's choice).
-  // An existing *unverified* account still lands on "check your email": Supabase sends that
-  // account's verification link again.
+  // Backup for when `emailAvailability` couldn't check: for an email of a verified account
+  // Supabase returns no error (it hides who is registered) but a fake user without identities.
+  // Revealing that the address is registered is Ryan's choice (sign-up says "already taken" for
+  // verified and unverified accounts alike).
   if (data.user && data.user.identities?.length === 0) {
     return { status: "error", fieldErrors: { email: EMAIL_TAKEN }, emailTaken: true, values };
   }
 
   return { status: "success", email };
+}
+
+/** Live check for the sign-up form (on blur): null when the email can be used. */
+export async function checkEmail(email: string): Promise<string | null> {
+  if (typeof email !== "string") return null;
+  const value = email.trim().toLowerCase();
+  const formatError = validateEmail(value);
+  if (formatError) return formatError;
+  return (await emailAvailability(value)) === "taken" ? EMAIL_TAKEN : null;
 }
 
 /** Live check for the sign-up form (on blur). Returns an error message, or null when it's free. */
@@ -137,7 +155,11 @@ export async function resendVerification(
 
 export type LogInField = "email" | "password";
 export type LogInState = FormState<LogInField> & {
-  /** Set when the account exists but the email isn't verified yet. */
+  /**
+   * Set when the email and password are right but the email isn't verified yet: the form then
+   * shows the verification screen. Supabase only says "not confirmed" after the password checked
+   * out, so this screen is only reachable with the account's own credentials.
+   */
   unverifiedEmail?: string;
 };
 

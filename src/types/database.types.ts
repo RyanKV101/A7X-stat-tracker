@@ -815,6 +815,7 @@ export type Database = {
         Returns: boolean;
       };
       dev_user_details: { Args: { p_user_id: string }; Returns: Json };
+      email_registered: { Args: { p_email: string }; Returns: boolean };
       is_dev: { Args: never; Returns: boolean };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };

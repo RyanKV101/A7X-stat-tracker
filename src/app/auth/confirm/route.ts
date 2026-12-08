@@ -5,6 +5,8 @@ import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 /** Email link types this app sends (sign-up, password reset, email change since #18). */
+const LINK_EXPIRED_PATH = "/auth/link-expired";
+
 const OTP_TYPES = new Set<EmailOtpType>(["signup", "email", "recovery", "email_change"]);
 
 /**
@@ -13,7 +15,9 @@ const OTP_TYPES = new Set<EmailOtpType>(["signup", "email", "recovery", "email_c
  * - Our templates link here with `?token_hash=...&type=...` -> `verifyOtp` (works in any browser).
  * - Supabase's default templates send `?code=...` (PKCE) -> `exchangeCodeForSession` (only works in
  *   the browser that asked for the email; kept as a fallback).
- * - Expired or used links arrive with `?error_code=...` -> back to the right form with a message.
+ * - Expired or used links arrive with `?error_code=...` -> back to the right form with a message;
+ *   sign-up links go to `/auth/link-expired`, which (unlike `/login`) doesn't send someone who is
+ *   logged in on to their profile, so the message is never skipped.
  *
  * Where you end up depends on the link type, never on a URL parameter (no open redirects).
  */
@@ -27,7 +31,7 @@ export async function GET(request: NextRequest) {
     ? "/forgot-password?error=link_expired"
     : type === "email_change"
       ? "/account?email=link-expired"
-      : "/login?error=link_expired";
+      : LINK_EXPIRED_PATH;
 
   if (params.has("error") || params.has("error_code")) redirect(failed);
 
@@ -51,5 +55,5 @@ export async function GET(request: NextRequest) {
     redirect("/profile/edit?welcome=1");
   }
 
-  redirect("/login?error=link_invalid");
+  redirect(LINK_EXPIRED_PATH);
 }

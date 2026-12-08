@@ -17,6 +17,7 @@ import {
 import { Avatar } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
+import { panelName } from "@/lib/dev/roles";
 
 const itemClasses =
   "text-muted hover:bg-surface-raised hover:text-foreground focus-visible:bg-surface-raised focus-visible:text-foreground flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:size-4";
@@ -130,7 +131,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
               Account settings
             </Link>
           </li>
-          {user.isDev && (
+          {user.staffRole && (
             <li>
               <Link
                 href="/dev"
@@ -139,7 +140,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
                 aria-current={pathname === "/dev" ? "page" : undefined}
               >
                 <WrenchIcon />
-                Dev panel
+                {panelName(user.staffRole)}
               </Link>
             </li>
           )}

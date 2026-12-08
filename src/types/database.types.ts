@@ -8,6 +8,30 @@ export type Database = {
   };
   public: {
     Tables: {
+      account_suspensions: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          reason: string;
+          until: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          reason: string;
+          until?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          reason?: string;
+          until?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       albums: {
         Row: {
           album_type: Database["public"]["Enums"]["album_type"];
@@ -71,17 +95,23 @@ export type Database = {
       dev_users: {
         Row: {
           granted_at: string;
+          granted_by: string | null;
           note: string | null;
+          role: Database["public"]["Enums"]["staff_role"];
           user_id: string;
         };
         Insert: {
           granted_at?: string;
+          granted_by?: string | null;
           note?: string | null;
+          role?: Database["public"]["Enums"]["staff_role"];
           user_id: string;
         };
         Update: {
           granted_at?: string;
+          granted_by?: string | null;
           note?: string | null;
+          role?: Database["public"]["Enums"]["staff_role"];
           user_id?: string;
         };
         Relationships: [];
@@ -359,6 +389,38 @@ export type Database = {
             foreignKeyName: "profile_tags_profile_id_fkey";
             columns: ["profile_id"];
             isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profile_title_overrides: {
+        Row: {
+          label: string | null;
+          profile_id: string;
+          set_by: string | null;
+          tier: number;
+          updated_at: string;
+        };
+        Insert: {
+          label?: string | null;
+          profile_id: string;
+          set_by?: string | null;
+          tier: number;
+          updated_at?: string;
+        };
+        Update: {
+          label?: string | null;
+          profile_id?: string;
+          set_by?: string | null;
+          tier?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profile_title_overrides_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
@@ -647,12 +709,70 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      dev_clear_listener_title: { Args: { p_user_id: string }; Returns: undefined };
+      dev_delete_plays: {
+        Args: {
+          p_redo?: boolean;
+          p_source: Database["public"]["Enums"]["play_source"];
+          p_user_id: string;
+        };
+        Returns: number;
+      };
+      dev_fix_listenbrainz: {
+        Args: { p_action: string; p_user_id: string };
+        Returns: undefined;
+      };
+      dev_grant_role: {
+        Args: { p_role: Database["public"]["Enums"]["staff_role"]; p_user_id: string };
+        Returns: undefined;
+      };
+      dev_lift_suspension: { Args: { p_user_id: string }; Returns: undefined };
+      dev_list_staff: {
+        Args: never;
+        Returns: {
+          avatar_path: string;
+          granted_at: string;
+          granted_by_username: string;
+          nickname: string;
+          role: Database["public"]["Enums"]["staff_role"];
+          user_id: string;
+          username: string;
+        }[];
+      };
+      dev_list_unverified: {
+        Args: { p_limit?: number; p_offset?: number };
+        Returns: {
+          confirmation_sent_at: string;
+          created_at: string;
+          email: string;
+          id: string;
+          released: boolean;
+          total_matches: number;
+          username: string;
+        }[];
+      };
+      dev_log_action: {
+        Args: { p_action: string; p_details: Json; p_target_user: string };
+        Returns: undefined;
+      };
+      dev_prepare_account_delete: {
+        Args: { p_confirm: string; p_user_id: string };
+        Returns: string;
+      };
+      dev_release_username: { Args: { p_user_id: string }; Returns: string };
+      dev_remove_profile_image: {
+        Args: { p_kind: string; p_user_id: string };
+        Returns: string;
+      };
+      dev_revoke_role: { Args: { p_user_id: string }; Returns: undefined };
       dev_search_profiles: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
           avatar_path: string;
           id: string;
           nickname: string;
+          role: Database["public"]["Enums"]["staff_role"] | null;
+          suspended: boolean;
           tag_count: number;
           total_matches: number;
           username: string;
@@ -676,6 +796,25 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      dev_set_listener_title: {
+        Args: { p_label: string | null; p_tier: number; p_user_id: string };
+        Returns: boolean;
+      };
+      dev_sign_out_everywhere: { Args: { p_user_id: string }; Returns: number };
+      dev_suspend_user: {
+        Args: { p_reason: string; p_until: string | null; p_user_id: string };
+        Returns: string;
+      };
+      dev_update_profile: {
+        Args: {
+          p_bio: string | null;
+          p_nickname: string | null;
+          p_user_id: string;
+          p_username: string;
+        };
+        Returns: boolean;
+      };
+      dev_user_details: { Args: { p_user_id: string }; Returns: Json };
       is_dev: { Args: never; Returns: boolean };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };
@@ -708,6 +847,7 @@ export type Database = {
           song_id: number;
         }[];
       };
+      profile_is_hidden: { Args: { p_user_id: string }; Returns: boolean };
       quiz_stats: {
         Args: { p_user_id: string };
         Returns: {
@@ -734,6 +874,7 @@ export type Database = {
           username: string;
         }[];
       };
+      staff_role: { Args: never; Returns: Database["public"]["Enums"]["staff_role"] | null };
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
@@ -741,6 +882,7 @@ export type Database = {
       profile_tag_style: "gold" | "crimson" | "bone" | "outline" | "glow";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
       quiz_difficulty: "easy" | "medium" | "hard";
+      staff_role: "owner" | "dev" | "head_mod" | "mod";
       stats_visibility: "everyone" | "followers" | "only_me";
     };
     CompositeTypes: {
@@ -868,6 +1010,7 @@ export const Constants = {
       profile_tag_style: ["gold", "crimson", "bone", "outline", "glow"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],
       quiz_difficulty: ["easy", "medium", "hard"],
+      staff_role: ["owner", "dev", "head_mod", "mod"],
       stats_visibility: ["everyone", "followers", "only_me"],
     },
   },

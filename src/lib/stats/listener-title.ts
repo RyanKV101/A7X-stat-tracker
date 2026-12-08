@@ -84,6 +84,23 @@ export function listenerTitle(range: ListeningRange, msPlayed: number): Listener
   };
 }
 
+/**
+ * A special title given by the team (#34): the emblem of `tier` (1-8) with `label` as its text, or
+ * the tier's own name without one. Not tied to minutes, so there's no next tier or progress.
+ */
+export function specialListenerTitle(tier: number, label: string | null): ListenerTitle {
+  const index = Math.min(LISTENER_TIERS.length, Math.max(1, Math.round(tier))) - 1;
+  const base = LISTENER_TIERS[index];
+  return {
+    range: "lifetime",
+    minutes: 0,
+    tier: { id: base.id, title: label || base.title, level: index + 1, minMinutes: 0 },
+    next: null,
+    minutesToNext: 0,
+    progress: 1,
+  };
+}
+
 /** "120 more minutes to Sidewinder", or null at the top tier. */
 export function nextTierHint(title: ListenerTitle): string | null {
   if (!title.next) return null;

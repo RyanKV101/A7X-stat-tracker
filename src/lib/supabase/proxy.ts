@@ -8,10 +8,14 @@ import { supabasePublishableKey, supabaseUrl } from "./env";
 /**
  * Refreshes the Supabase auth session and writes the updated cookies to both
  * the request (for Server Components) and the response (for the browser).
- * With `devOnly` (the dev panel, #33) everyone but devs gets the 404 page with a real 404 status,
- * so the panel looks like it doesn't exist. The pages check the role again themselves.
+ * With `panel` (the dev panel, #33/#34) everyone without the needed role gets the 404 page with a
+ * real 404 status, so the panel looks like it doesn't exist: `staff` = any staff role (owner,
+ * dev, head mod, mod), `dev` = owner or dev. The pages check the role again themselves.
  */
-export async function updateSession(request: NextRequest, options: { devOnly?: boolean } = {}) {
+export async function updateSession(
+  request: NextRequest,
+  options: { panel?: "staff" | "dev" | null } = {},
+) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
@@ -34,9 +38,11 @@ export async function updateSession(request: NextRequest, options: { devOnly?: b
   // this call is what triggers the token refresh.
   await supabase.auth.getClaims();
 
-  if (options.devOnly) {
-    const { data, error } = await supabase.rpc("is_dev");
-    if (error || data !== true) {
+  if (options.panel) {
+    const { data, error } = await supabase.rpc("staff_role");
+    const allowed =
+      !error && (options.panel === "dev" ? data === "owner" || data === "dev" : data !== null);
+    if (!allowed) {
       // A private path (leading underscore) never matches a route, so Next renders not-found
       // with status 404. Keep the refreshed session cookies.
       const notFound = NextResponse.rewrite(new URL("/_not-a-page", request.url));

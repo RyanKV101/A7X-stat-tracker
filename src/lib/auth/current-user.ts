@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { toStaffRole, type StaffRole } from "@/lib/dev/roles";
 import { profileImageUrl } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,8 +11,11 @@ export type CurrentUser = {
   name: string;
   username: string | null;
   avatarUrl: string | null;
-  /** Has the dev role (#33): shows the Dev panel link. Not a permission check by itself. */
-  isDev: boolean;
+  /**
+   * Staff role (#33, roles since #34): shows the Dev/Mod panel link. Not a permission check by
+   * itself; the panel and the database check the role again.
+   */
+  staffRole: StaffRole | null;
 };
 
 /**
@@ -26,13 +30,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     const claims = data?.claims;
     if (!claims) return null;
 
-    const [{ data: profile }, { data: isDev }] = await Promise.all([
+    const [{ data: profile }, { data: staffRole }] = await Promise.all([
       supabase
         .from("profiles")
         .select("username, nickname, avatar_path")
         .eq("id", claims.sub)
         .maybeSingle(),
-      supabase.rpc("is_dev"),
+      supabase.rpc("staff_role"),
     ]);
 
     const email = typeof claims.email === "string" ? claims.email : null;
@@ -42,7 +46,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       name: profile?.nickname || profile?.username || email?.split("@")[0] || "Fan",
       username: profile?.username ?? null,
       avatarUrl: profileImageUrl(profile?.avatar_path),
-      isDev: isDev === true,
+      staffRole: toStaffRole(staffRole),
     };
   } catch (error) {
     // Let Next.js handle its own control-flow errors (e.g. switching to dynamic rendering).

@@ -1,5 +1,7 @@
 import { isAuthApiError, isAuthWeakPasswordError, type AuthError } from "@supabase/supabase-js";
 
+import { PRIVACY_CONTACT_EMAIL } from "@/lib/privacy";
+
 import { PASSWORD_MIN } from "./validation";
 
 /**
@@ -40,7 +42,9 @@ export function authErrorMessage(error: AuthError): string {
     case "signup_disabled":
       return "Signing up is closed at the moment.";
     case "user_banned":
-      return "This account has been blocked.";
+      // Supabase checks the ban before the password, so this can come back for a wrong password
+      // too: no end date or reason here (the session check shows those once it knows it's them).
+      return `This account is suspended. Questions? Email ${PRIVACY_CONTACT_EMAIL}.`;
     case "otp_expired":
       return "This link has expired or was already used.";
   }

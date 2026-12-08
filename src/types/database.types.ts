@@ -874,6 +874,7 @@ export type Database = {
           username: string;
         }[];
       };
+      session_status: { Args: never; Returns: Json };
       staff_role: { Args: never; Returns: Database["public"]["Enums"]["staff_role"] | null };
     };
     Enums: {

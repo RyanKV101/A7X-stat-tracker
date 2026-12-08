@@ -2,7 +2,8 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { AlertIcon, SearchIcon, TagIcon } from "@/components/icons";
+import { FormAlert } from "@/components/auth/form-alert";
+import { AlertIcon, ProfileIcon, SearchIcon } from "@/components/icons";
 import {
   Avatar,
   Badge,
@@ -15,33 +16,40 @@ import {
 } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
+import { STAFF_ROLE_LABELS } from "@/lib/dev/roles";
 import { DEV_SEARCH_LIMIT, devSearchProfiles } from "@/lib/dev/search";
 import { FAN_QUERY_MAX, FAN_QUERY_MIN } from "@/lib/social/search-query";
 
-/** Link to a profile's tag page in the dev panel. */
+/** Link to a user's page in the dev panel (#33 tags, #34 everything about the user). */
 export function devProfileHref(profileId: string) {
   return `/dev/profiles/${profileId}`;
 }
 
 /**
- * "Profile tags" on `/dev` (#33): search any profile by username or nickname (unverified sign-ups
- * included) and open its tag page. A plain GET form (`?q=`), no search-as-you-type: it's a tool.
- * Render inside the dev gate (reads cookies).
+ * "Find a user" on `/dev` (#33, #34): search any profile by username or nickname (unverified and
+ * suspended users included) and open their page. A plain GET form (`?q=`), no search-as-you-type:
+ * it's a tool. `deleted` = username of an account that was just deleted (notice). Render inside
+ * the panel gate (reads cookies).
  */
-export async function DevProfileSearch({ query }: { query: string }) {
+export async function DevProfileSearch({ query, deleted }: { query: string; deleted?: string }) {
   const viewer = await getCurrentUser();
 
   return (
-    <section aria-labelledby="dev-tags-heading" className="flex flex-col gap-6">
+    <section aria-labelledby="dev-users-heading" className="flex flex-col gap-6">
+      {deleted && (
+        <FormAlert tone="success">
+          <p>The account of @{deleted} was deleted.</p>
+        </FormAlert>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h2 id="dev-tags-heading" className="text-h3 text-foreground flex items-center gap-2">
-            <TagIcon className="text-gold-400 size-5" />
-            Profile tags
+          <h2 id="dev-users-heading" className="text-h3 text-foreground flex items-center gap-2">
+            <SearchIcon className="text-gold-400 size-5" />
+            Find a user
           </h2>
           <p className="text-muted max-w-2xl text-sm">
-            Give any profile up to 6 tags with your own text, like “Founder” or “Beta tester”. Tags
-            show on the profile for everyone.
+            Open anyone&apos;s page to moderate their profile, give them tags or a special title,
+            and (for devs) see their account and listening data.
           </p>
         </div>
         {viewer && (
@@ -49,8 +57,8 @@ export async function DevProfileSearch({ query }: { query: string }) {
             href={devProfileHref(viewer.id)}
             className={buttonClasses({ variant: "outline", size: "sm" })}
           >
-            <TagIcon className="size-4" />
-            Tag your own profile
+            <ProfileIcon className="size-4" />
+            Your own page
           </Link>
         )}
       </div>
@@ -61,8 +69,8 @@ export async function DevProfileSearch({ query }: { query: string }) {
           id="dev-profile-search"
           name="q"
           type="search"
-          label="Find a profile"
-          hint={`Username or nickname, at least ${FAN_QUERY_MIN} characters. Unverified sign-ups are included.`}
+          label="Username or nickname"
+          hint={`At least ${FAN_QUERY_MIN} characters. Unverified and suspended users are included.`}
           defaultValue={query}
           maxLength={FAN_QUERY_MAX + 10}
           autoComplete="off"
@@ -101,7 +109,7 @@ async function DevSearchResults({ query, viewerId }: { query: string; viewerId: 
         <EmptyState
           icon={<AlertIcon />}
           title="Couldn't search right now"
-          description="Something went wrong, or your dev role was removed. Try again in a moment."
+          description="Something went wrong, or your role was removed. Try again in a moment."
         />
       );
       summary = "Couldn't search right now.";
@@ -144,6 +152,8 @@ async function DevSearchResults({ query, viewerId }: { query: string; viewerId: 
                     </span>
                     <span className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                       {entry.id === viewerId && <Badge variant="outline">You</Badge>}
+                      {entry.role && <Badge variant="gold">{STAFF_ROLE_LABELS[entry.role]}</Badge>}
+                      {entry.suspended && <Badge variant="crimson">Suspended</Badge>}
                       {!entry.verified && <Badge variant="crimson">Unverified</Badge>}
                       <span className="text-subtle text-xs">
                         {entry.tagCount === 0

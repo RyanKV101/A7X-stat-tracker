@@ -4,7 +4,10 @@ import { Suspense, type ReactNode } from "react";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui";
-import { requireDev } from "@/lib/dev/access";
+import { DevNoticeProvider } from "@/components/dev/dev-action";
+import { DevNav, type DevNavItem } from "@/components/dev/dev-nav";
+import { requireStaff } from "@/lib/dev/access";
+import { hasDevPowers, panelName, STAFF_ROLE_LABELS } from "@/lib/dev/roles";
 
 export const metadata: Metadata = {
   title: "Dev panel",
@@ -12,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Shell of the hidden dev panel (#33). The proxy already answers 404 on `/dev` for everyone but
- * devs; `DevGate` checks again while rendering (in case the proxy didn't run), before anything of
+ * Shell of the hidden dev panel (#33; for every staff role since #34). The proxy already answers
+ * 404 on `/dev` for everyone without a staff role; `DevGate` checks again while rendering (in case the proxy didn't run), before anything of
  * the panel is shown. The fallback says nothing about the panel.
  */
 export default function DevLayout({ children }: LayoutProps<"/dev">) {
@@ -29,15 +32,21 @@ export default function DevLayout({ children }: LayoutProps<"/dev">) {
 }
 
 async function DevGate({ children }: { children: ReactNode }) {
-  await requireDev();
+  const role = await requireStaff();
+  const items: DevNavItem[] = [
+    { href: "/dev", label: "Users" },
+    ...(hasDevPowers(role) ? [{ href: "/dev/unverified", label: "Unverified sign-ups" }] : []),
+    { href: "/dev/team", label: "Team" },
+  ];
   return (
     <>
       <PageHeader
-        eyebrow="Dev only"
-        title="Dev panel"
-        description="Hidden tools for devs. Only accounts with the dev role can open this page, and every change made here is written to the audit log."
+        eyebrow={`Team only · ${STAFF_ROLE_LABELS[role]}`}
+        title={panelName(role)}
+        description="Hidden tools for the team. Only accounts with a team role can open this page, and every change made here is written to the audit log."
       />
-      {children}
+      <DevNav items={items} />
+      <DevNoticeProvider>{children}</DevNoticeProvider>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
 import { profileImageUrl } from "@/lib/profile/profile";
+import { toStaffRole, type StaffRole } from "@/lib/dev/roles";
 import { FAN_QUERY_MIN, normalizeFanQuery } from "@/lib/social/search-query";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,6 +15,10 @@ export type DevProfileEntry = {
   avatarUrl: string | null;
   /** False for sign-ups that never confirmed their email (hidden from the public fan search). */
   verified: boolean;
+  /** Suspended right now (#34). */
+  suspended: boolean;
+  /** Team role (#34), or null. */
+  role: StaffRole | null;
   tagCount: number;
 };
 
@@ -26,7 +31,7 @@ export type DevProfileSearchResult =
 /**
  * Finds any profile by username or nickname for the dev panel (#33), via `dev_search_profiles`:
  * same matching and ranking as the fan search (#31), but unverified sign-ups are included. The
- * database refuses non-devs. Cached per request; reads cookies.
+ * database refuses everyone without a staff role (#34). Cached per request; reads cookies.
  */
 export const devSearchProfiles = cache(
   async (rawQuery: unknown): Promise<DevProfileSearchResult> => {
@@ -50,6 +55,8 @@ export const devSearchProfiles = cache(
           nickname: row.nickname || null,
           avatarUrl: profileImageUrl(row.avatar_path),
           verified: row.verified,
+          suspended: row.suspended,
+          role: toStaffRole(row.role),
           tagCount: row.tag_count,
         })),
         total: data[0]?.total_matches ?? 0,

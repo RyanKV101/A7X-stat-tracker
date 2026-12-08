@@ -119,11 +119,16 @@ export default function PrivacyPage() {
               store your privacy settings: who can see your listening stats and your quiz stats.
             </p>
             <p>
-              The people who run the site can give a profile a few tags, short labels such as
-              &quot;Founder&quot; or &quot;Beta tester&quot;. Every change they make to tags is
-              recorded in a log that only they can read: who changed what, on which profile and
-              when. When an account is deleted its tags are deleted too; log entries stay, but no
-              longer point to the account.
+              The people who run the site (the team: developers and moderators) can give a profile a
+              few tags, short labels such as &quot;Founder&quot; or &quot;Beta tester&quot;, or a
+              special listener title instead of the one you earned. To keep the site friendly they
+              can also change or remove a username, nickname, bio, profile picture or banner that
+              breaks the rules, suspend an account (you can&apos;t log in and your profile is hidden
+              until the suspension ends; we store the reason and the end date), and developers can
+              look up your account details and listening data to help you or fix a problem. Every
+              change the team makes is recorded in a log that only developers can read: who changed
+              what, on which profile and when. When an account is deleted its tags, title and
+              suspension are deleted too; log entries stay, but no longer point to the account.
             </p>
           </DataGroup>
           <DataGroup title="Your quiz answers">

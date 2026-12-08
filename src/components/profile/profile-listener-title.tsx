@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { ListenerTitleBadge } from "@/components/stats/listener-title";
 import { Skeleton } from "@/components/ui";
-import { listenerTitle } from "@/lib/stats/listener-title";
+import { getTitleOverride } from "@/lib/profile/title-override";
+import { listenerTitle, specialListenerTitle } from "@/lib/stats/listener-title";
 import { loadLifetimeStats, loadListenerTitleMinutes } from "@/lib/stats/load-listening-stats";
 
 /**
@@ -12,6 +13,7 @@ import { loadLifetimeStats, loadListenerTitleMinutes } from "@/lib/stats/load-li
  * On someone else's profile (#30) pass `ownerName`: the badge then links to `href` (the listening
  * stats further down that page) instead of your /stats, and the title comes from
  * `loadListenerTitleMinutes`, so it still shows when their listening stats are hidden (#32).
+ * A special title from the team (#34) replaces the earned one everywhere this badge shows.
  * Render inside <Suspense> (reads cookies).
  */
 export async function ProfileListenerTitle({
@@ -23,6 +25,25 @@ export async function ProfileListenerTitle({
   ownerName?: string;
   href?: string;
 }) {
+  const special = await getTitleOverride(userId);
+  if (special) {
+    const title = specialListenerTitle(special.tier, special.label);
+    const name = title.tier?.title ?? "";
+    return (
+      <Link
+        href={href}
+        className="rounded-xs"
+        aria-label={
+          ownerName
+            ? `${name}, a special title ${ownerName} got from the A7X Stat Tracker team. See their listening stats`
+            : `${name}, a special title you got from the A7X Stat Tracker team. See your stats`
+        }
+      >
+        <ListenerTitleBadge title={title} />
+      </Link>
+    );
+  }
+
   let msPlayed: number;
   try {
     msPlayed = ownerName

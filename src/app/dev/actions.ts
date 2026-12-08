@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
-import { isDev } from "@/lib/dev/access";
+import { getStaffRole } from "@/lib/dev/access";
 import {
   normalizeProfileTagLabel,
   profileTagLabelError,
@@ -27,7 +27,7 @@ export type TagActionResult =
 
 const NOT_A_DEV: TagActionResult = {
   status: "error",
-  message: "Only devs can change tags. If you were one, your dev role has been removed.",
+  message: "Only the team can change tags. If you were on it, your role has been removed.",
 };
 const SOMETHING_WRONG: TagActionResult = {
   status: "error",
@@ -35,7 +35,7 @@ const SOMETHING_WRONG: TagActionResult = {
 };
 
 /*
- * Tag actions (#33). Each one checks the dev role first (fail early with a clear message), checks
+ * Tag actions (#33; since #34 for every staff role). Each one checks the role first (fail early with a clear message), checks
  * the input, then calls a dev_* database function, which checks the role again, makes the change
  * and writes the audit log row in one transaction. So the role check, the change and the log
  * can't be skipped by calling the API directly.
@@ -46,7 +46,7 @@ export async function addProfileTag(
   rawLabel: string,
   rawStyle: string,
 ): Promise<TagActionResult> {
-  if (!(await isDev())) return NOT_A_DEV;
+  if (!(await getStaffRole())) return NOT_A_DEV;
   if (!isProfileId(profileId)) return { status: "error", message: "This profile doesn't exist." };
   const label = normalizeProfileTagLabel(rawLabel);
   const labelError = profileTagLabelError(label);
@@ -69,7 +69,7 @@ export async function updateProfileTag(
   rawLabel: string,
   rawStyle: string,
 ): Promise<TagActionResult> {
-  if (!(await isDev())) return NOT_A_DEV;
+  if (!(await getStaffRole())) return NOT_A_DEV;
   if (!isProfileId(profileId) || !Number.isSafeInteger(tagId)) return SOMETHING_WRONG;
   const label = normalizeProfileTagLabel(rawLabel);
   const labelError = profileTagLabelError(label);
@@ -83,7 +83,7 @@ export async function updateProfileTag(
 }
 
 export async function removeProfileTag(profileId: string, tagId: number): Promise<TagActionResult> {
-  if (!(await isDev())) return NOT_A_DEV;
+  if (!(await getStaffRole())) return NOT_A_DEV;
   if (!isProfileId(profileId) || !Number.isSafeInteger(tagId)) return SOMETHING_WRONG;
   return run(profileId, null, (supabase) =>
     supabase.rpc("dev_remove_profile_tag", { p_tag_id: tagId }),
@@ -95,7 +95,7 @@ export async function reorderProfileTags(
   profileId: string,
   tagIds: number[],
 ): Promise<TagActionResult> {
-  if (!(await isDev())) return NOT_A_DEV;
+  if (!(await getStaffRole())) return NOT_A_DEV;
   if (
     !isProfileId(profileId) ||
     !Array.isArray(tagIds) ||

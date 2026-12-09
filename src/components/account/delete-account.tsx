@@ -34,9 +34,10 @@ export function DeleteAccount({ username }: { username: string }) {
     <section aria-labelledby="account-delete-heading">
       <Card className="border-crimson-700">
         <CardHeader>
-          <h2 id="account-delete-heading" className="text-h3 text-foreground">
+          {/* Sits under the "Danger Line" heading on Settings > Security (#37). */}
+          <h3 id="account-delete-heading" className="text-h3 text-foreground">
             Delete account
-          </h2>
+          </h3>
           <p className="text-muted text-sm">
             This removes your account and everything that belongs to it, for good. It can&apos;t be
             undone.

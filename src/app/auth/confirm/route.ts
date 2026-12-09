@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const failed = isRecovery
     ? "/forgot-password?error=link_expired"
     : type === "email_change"
-      ? "/account?email=link-expired"
+      ? "/settings/security?email=link-expired"
       : LINK_EXPIRED_PATH;
 
   if (params.has("error") || params.has("error_code")) redirect(failed);
@@ -44,7 +44,11 @@ export async function GET(request: NextRequest) {
     if (type === "email_change") {
       // With "Secure email change" both the old and the new address get a link (#18). The first
       // one only returns a message, no session; the second one finishes the change.
-      redirect(data.session ? "/account?email=changed" : "/account?email=confirm-other");
+      redirect(
+        data.session
+          ? "/settings/security?email=changed"
+          : "/settings/security?email=confirm-other",
+      );
     }
     redirect("/profile/edit?welcome=1");
   }

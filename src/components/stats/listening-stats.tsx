@@ -100,11 +100,13 @@ export function ListeningStats({
 
   function selectRange(value: string) {
     const next = parseListeningRange(value);
-    window.history.replaceState(
-      null,
-      "",
-      `${pathname}${listeningRangeSearch(next)}${window.location.hash}`,
-    );
+    // Keep other params, like the profile preview's `?as=` (#37).
+    const params = new URLSearchParams(window.location.search);
+    params.delete("range");
+    new URLSearchParams(listeningRangeSearch(next)).forEach((v, key) => params.set(key, v));
+    const query = params.toString();
+    const search = query ? `?${query}` : "";
+    window.history.replaceState(null, "", `${pathname}${search}${window.location.hash}`);
   }
 
   return (

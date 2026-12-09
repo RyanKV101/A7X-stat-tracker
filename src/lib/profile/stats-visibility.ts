@@ -61,3 +61,12 @@ export function audienceText(visibility: StatsVisibility): string {
       return "only you";
   }
 }
+
+/**
+ * Whether someone other than the owner sees stats with this setting: a follower or any other fan
+ * (logged in or not). Same rule as `can_view_stats` in the database; used by the public profile
+ * preview (#37), which can't ask the database because the owner always sees their own stats.
+ */
+export function visibleToOthers(visibility: StatsVisibility, isFollower: boolean): boolean {
+  return visibility === "everyone" || (visibility === "followers" && isFollower);
+}

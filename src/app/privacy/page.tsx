@@ -61,11 +61,11 @@ export default function PrivacyPage() {
             </li>
             <li>
               You choose who sees your listening and quiz stats: everyone, your followers or only
-              you, in your <InlineLink href="/profile/edit#privacy">profile settings</InlineLink>.
+              you, in your <InlineLink href="/settings/privacy">privacy settings</InlineLink>.
             </li>
             <li>
               You can delete your listening data or your whole account yourself, any time, in{" "}
-              <InlineLink href="/account">account settings</InlineLink>.
+              <InlineLink href="/settings/security">account settings</InlineLink>.
             </li>
           </ul>
         </Card>
@@ -198,12 +198,11 @@ export default function PrivacyPage() {
             shows your quiz stats (questions answered, accuracy and streaks) and your listening
             stats (minutes, plays, top songs and albums and fun facts such as your favourite hour,
             your listening streak and your first play). You choose who can see each of the two in
-            the <InlineLink href="/profile/edit#privacy">privacy settings</InlineLink> of your
-            profile: everyone (the default, also people who aren&apos;t logged in), only fans who
-            follow you, or only you. Anyone can follow you, so &quot;followers only&quot; keeps your
-            stats away from casual visitors, not from everyone. This is enforced by our database,
-            not just hidden on the page. Only totals are shown, never your individual plays or quiz
-            answers.
+            your <InlineLink href="/settings/privacy">privacy settings</InlineLink>: everyone (the
+            default, also people who aren&apos;t logged in), only fans who follow you, or only you.
+            Anyone can follow you, so &quot;followers only&quot; keeps your stats away from casual
+            visitors, not from everyone. This is enforced by our database, not just hidden on the
+            page. Only totals are shown, never your individual plays or quiz answers.
           </p>
           <p>
             Your lifetime listener title stays visible to everyone, also when your listening stats
@@ -216,7 +215,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             You can also{" "}
-            <InlineLink href="/account#listening-data">delete your listening data</InlineLink> at
+            <InlineLink href="/settings/listening-data">delete your listening data</InlineLink> at
             any time.
           </p>
         </Section>
@@ -284,7 +283,7 @@ export default function PrivacyPage() {
           <ul className={listClasses}>
             <li>
               <strong className="text-foreground">Delete your listening data</strong> in{" "}
-              <InlineLink href="/account#listening-data">account settings</InlineLink>: removes
+              <InlineLink href="/settings/listening-data">account settings</InlineLink>: removes
               every play, your Spotify uploads, your export request and your ListenBrainz
               connection. Your account and quiz stats stay.
             </li>
@@ -297,11 +296,11 @@ export default function PrivacyPage() {
               <strong className="text-foreground">
                 Remove your profile picture or banner, or clear your nickname and bio
               </strong>{" "}
-              on the <InlineLink href="/profile/edit">edit profile</InlineLink> page.
+              in your <InlineLink href="/profile/edit">profile settings</InlineLink>.
             </li>
             <li>
               <strong className="text-foreground">Delete your account</strong> in{" "}
-              <InlineLink href="/account#account-delete-heading">account settings</InlineLink>:
+              <InlineLink href="/settings/security#danger-line">account settings</InlineLink>:
               removes everything above plus your profile, images and quiz answers, for good.
             </li>
           </ul>

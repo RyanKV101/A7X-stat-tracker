@@ -8,7 +8,7 @@ import {
   toSessionStatus,
   type SessionStatus,
 } from "@/lib/auth/session-status";
-import type { Database } from "@/types/database.types";
+import type { Database } from "@/types/database";
 
 import { supabasePublishableKey, supabaseUrl } from "./env";
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { AlertIcon, LockIcon } from "@/components/icons";
 import { Badge, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
+import { loadSiteSettings } from "@/lib/site-settings";
 import { siteUrl } from "@/lib/site-url";
 import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 import { getSongs } from "@/lib/songs";
@@ -35,7 +36,9 @@ import { UnlockOptions } from "./unlock-options";
  */
 export async function StatsGate() {
   await connection();
-  const result = await getStatsAccess();
+  const [result, settings] = await Promise.all([getStatsAccess(), loadSiteSettings()]);
+  // Spotify uploads can be switched off in the dev panel (#36).
+  const uploadsOn = settings.spotifyUploadsEnabled;
 
   if (result.status === "error") {
     // Never send a logged-in user to /login on a failed query.
@@ -50,7 +53,7 @@ export async function StatsGate() {
 
   if (result.status === "ok" && result.access.hasData) {
     const { spotifyImport, listenBrainz, coverage } = result.access;
-    const songs = await matchableSongs();
+    const songs = uploadsOn ? await matchableSongs() : null;
     return (
       <div className="flex flex-col gap-12">
         <ListeningStatsSection
@@ -81,7 +84,9 @@ export async function StatsGate() {
               listenBrainzFrom={listenBrainz ? (coverage?.listenBrainzFrom ?? null) : null}
             />
           </Card>
-          {songs ? (
+          {!uploadsOn ? (
+            <UploadsPaused />
+          ) : songs ? (
             <SpotifyUpload
               songs={songs}
               variant="update"
@@ -102,7 +107,7 @@ export async function StatsGate() {
   const loggedIn = result.status === "ok";
   const listenBrainz = loggedIn ? result.access.listenBrainz : null;
   const wait = loggedIn ? exportWait(result.access.exportRequestedAt, new Date()) : null;
-  const songs = loggedIn ? await matchableSongs() : null;
+  const songs = loggedIn && uploadsOn ? await matchableSongs() : null;
 
   return (
     <div className="flex flex-col gap-12">
@@ -133,7 +138,9 @@ export async function StatsGate() {
       </section>
 
       {loggedIn &&
-        (songs ? (
+        (!uploadsOn ? (
+          <UploadsPaused />
+        ) : songs ? (
           <SpotifyUpload songs={songs} />
         ) : (
           <EmptyState
@@ -339,5 +346,16 @@ export function StatsGateSkeleton() {
         <Skeleton className="h-80 rounded-lg" />
       </div>
     </div>
+  );
+}
+
+/** Instead of the upload while Spotify uploads are switched off (#36). */
+function UploadsPaused() {
+  return (
+    <EmptyState
+      icon={<AlertIcon />}
+      title="Spotify uploads are paused"
+      description="Uploading a Spotify file is switched off for now. Your saved plays stay, and ListenBrainz keeps syncing. Please check back later."
+    />
   );
 }

@@ -31,10 +31,10 @@ export function titleLabelError(label: string): string | null {
   return null;
 }
 
-/** Tier 1-8 from a form value, or null. */
+/** A tier id (#38) from the form, or null. */
 export function toTitleTier(value: unknown): number | null {
-  const tier = typeof value === "string" ? Number(value) : value;
-  return typeof tier === "number" && Number.isInteger(tier) && tier >= 1 && tier <= 8 ? tier : null;
+  const tier = typeof value === "string" && /^\d{1,15}$/.test(value) ? Number(value) : value;
+  return typeof tier === "number" && Number.isSafeInteger(tier) && tier >= 1 ? tier : null;
 }
 
 // Suspensions -----------------------------------------------------------------------------------

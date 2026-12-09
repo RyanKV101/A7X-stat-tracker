@@ -16,6 +16,7 @@ export type Database = {
           until: string | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -38,16 +39,19 @@ export type Database = {
           cover_url: string | null;
           created_at: string;
           id: number;
+          panel_edited_at: string | null;
           release_year: number;
           slug: string;
           spotify_uri: string | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           album_type?: Database["public"]["Enums"]["album_type"];
           cover_url?: string | null;
           created_at?: string;
           id?: never;
+          panel_edited_at?: string | null;
           release_year: number;
           slug: string;
           spotify_uri?: string | null;
@@ -58,10 +62,41 @@ export type Database = {
           cover_url?: string | null;
           created_at?: string;
           id?: never;
+          panel_edited_at?: string | null;
           release_year?: number;
           slug?: string;
           spotify_uri?: string | null;
           title?: string;
+        };
+        Relationships: [];
+      };
+      cron_runs: {
+        Row: {
+          error: string | null;
+          finished_at: string | null;
+          id: number;
+          job: string;
+          started_at: string;
+          status: string;
+          summary: Json | null;
+        };
+        Insert: {
+          error?: string | null;
+          finished_at?: string | null;
+          id?: never;
+          job: string;
+          started_at?: string;
+          status?: string;
+          summary?: Json | null;
+        };
+        Update: {
+          error?: string | null;
+          finished_at?: string | null;
+          id?: never;
+          job?: string;
+          started_at?: string;
+          status?: string;
+          summary?: Json | null;
         };
         Relationships: [];
       };
@@ -70,15 +105,16 @@ export type Database = {
           action: string;
           actor_id: string | null;
           created_at: string;
-          details: Json;
+          details: NonNullable<Json>;
           id: number;
           target_user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           actor_id?: string | null;
           created_at?: string;
-          details?: Json;
+          details?: NonNullable<Json>;
           id?: never;
           target_user_id?: string | null;
         };
@@ -86,7 +122,7 @@ export type Database = {
           action?: string;
           actor_id?: string | null;
           created_at?: string;
-          details?: Json;
+          details?: NonNullable<Json>;
           id?: never;
           target_user_id?: string | null;
         };
@@ -100,6 +136,7 @@ export type Database = {
           role: Database["public"]["Enums"]["staff_role"];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           granted_at?: string;
           granted_by?: string | null;
@@ -122,6 +159,7 @@ export type Database = {
           follower_id: string;
           following_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           follower_id: string;
@@ -163,6 +201,7 @@ export type Database = {
           user_id: string;
           username: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           last_synced_at?: string | null;
@@ -220,6 +259,7 @@ export type Database = {
           user_id: string;
           username: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           export_id?: number | null;
@@ -270,6 +310,46 @@ export type Database = {
           },
         ];
       };
+      listener_title_tiers: {
+        Row: {
+          emblem: Database["public"]["Enums"]["listener_title_emblem"];
+          id: number;
+          level: number;
+          min_half_year: number;
+          min_lifetime: number;
+          min_month: number;
+          min_year: number;
+          name: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          emblem: Database["public"]["Enums"]["listener_title_emblem"];
+          id?: number;
+          level: number;
+          min_half_year: number;
+          min_lifetime: number;
+          min_month: number;
+          min_year: number;
+          name: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          emblem?: Database["public"]["Enums"]["listener_title_emblem"];
+          id?: number;
+          level?: number;
+          min_half_year?: number;
+          min_lifetime?: number;
+          min_month?: number;
+          min_year?: number;
+          name?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       listening_imports: {
         Row: {
           export_end_date: string;
@@ -278,6 +358,7 @@ export type Database = {
           uploaded_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           export_end_date: string;
           id?: never;
@@ -314,6 +395,7 @@ export type Database = {
           source: Database["public"]["Enums"]["play_source"];
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: never;
@@ -364,6 +446,7 @@ export type Database = {
           style: Database["public"]["Enums"]["profile_tag_style"];
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string | null;
@@ -400,13 +483,16 @@ export type Database = {
           profile_id: string;
           set_by: string | null;
           tier: number;
+          tier_id: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           label?: string | null;
           profile_id: string;
           set_by?: string | null;
-          tier: number;
+          tier?: number;
+          tier_id?: number;
           updated_at?: string;
         };
         Update: {
@@ -414,6 +500,7 @@ export type Database = {
           profile_id?: string;
           set_by?: string | null;
           tier?: number;
+          tier_id?: number;
           updated_at?: string;
         };
         Relationships: [
@@ -441,6 +528,7 @@ export type Database = {
           updated_at: string;
           username: string;
         };
+        ComputedFields: never;
         Insert: {
           avatar_path?: string | null;
           avatar_url?: string | null;
@@ -480,6 +568,7 @@ export type Database = {
           question_id: number | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           answered_at?: string;
           correct: boolean;
@@ -523,10 +612,12 @@ export type Database = {
           explanation: string | null;
           id: number;
           is_active: boolean;
+          panel_edited_at: string | null;
           question: string;
           slug: string;
           source: string | null;
         };
+        ComputedFields: never;
         Insert: {
           answers: string[];
           category: Database["public"]["Enums"]["quiz_category"];
@@ -536,6 +627,7 @@ export type Database = {
           explanation?: string | null;
           id?: never;
           is_active?: boolean;
+          panel_edited_at?: string | null;
           question: string;
           slug: string;
           source?: string | null;
@@ -549,9 +641,37 @@ export type Database = {
           explanation?: string | null;
           id?: never;
           is_active?: boolean;
+          panel_edited_at?: string | null;
           question?: string;
           slug?: string;
           source?: string | null;
+        };
+        Relationships: [];
+      };
+      site_settings: {
+        Row: {
+          announcement_enabled: boolean;
+          announcement_text: string | null;
+          id: boolean;
+          signups_enabled: boolean;
+          spotify_uploads_enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          announcement_enabled?: boolean;
+          announcement_text?: string | null;
+          id?: boolean;
+          signups_enabled?: boolean;
+          spotify_uploads_enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          announcement_enabled?: boolean;
+          announcement_text?: string | null;
+          id?: boolean;
+          signups_enabled?: boolean;
+          spotify_uploads_enabled?: boolean;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -562,17 +682,20 @@ export type Database = {
           disc_number: number;
           duration_ms: number;
           id: number;
+          panel_edited_at: string | null;
           release_year: number;
           spotify_uri: string | null;
           title: string;
           track_number: number;
         };
+        ComputedFields: never;
         Insert: {
           album_id: number;
           created_at?: string;
           disc_number?: number;
           duration_ms: number;
           id?: never;
+          panel_edited_at?: string | null;
           release_year: number;
           spotify_uri?: string | null;
           title: string;
@@ -584,6 +707,7 @@ export type Database = {
           disc_number?: number;
           duration_ms?: number;
           id?: never;
+          panel_edited_at?: string | null;
           release_year?: number;
           spotify_uri?: string | null;
           title?: string;
@@ -604,6 +728,7 @@ export type Database = {
           requested_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           requested_at?: string;
           user_id: string;
@@ -630,6 +755,7 @@ export type Database = {
           spotify_until: string | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       listening_plays: {
@@ -643,6 +769,7 @@ export type Database = {
           source: Database["public"]["Enums"]["play_source"] | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "plays_song_id_fkey";
@@ -662,9 +789,22 @@ export type Database = {
       };
     };
     Functions: {
+      album_values: {
+        Args: {
+          p_album_type: Database["public"]["Enums"]["album_type"];
+          p_cover_url: string;
+          p_release_year: number;
+          p_title: string;
+        };
+        Returns: Json;
+      };
       can_view_stats: {
         Args: { p_kind: string; p_user_id: string };
         Returns: boolean;
+      };
+      content_text_check: {
+        Args: { p_max: number; p_name: string; p_text: string };
+        Returns: undefined;
       };
       dev_add_profile_tag: {
         Args: {
@@ -682,34 +822,60 @@ export type Database = {
           style: Database["public"]["Enums"]["profile_tag_style"];
           updated_at: string;
         }[];
+        SetofOptions: {
+          from: "*";
+          to: "profile_tags";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
-      dev_remove_profile_tag: {
-        Args: { p_tag_id: number };
+      dev_assert: { Args: Record<PropertyKey, never>; Returns: string };
+      dev_audit_log_filters: { Args: Record<PropertyKey, never>; Returns: Json };
+      dev_audit_log_page: {
+        Args: {
+          p_action?: string;
+          p_actor?: string;
+          p_before?: number;
+          p_limit?: number;
+          p_user?: string;
+        };
         Returns: {
+          action: string;
+          actor_id: string;
+          actor_username: string;
           created_at: string;
-          created_by: string | null;
+          details: Json;
           id: number;
-          label: string;
-          position: number;
-          profile_id: string;
-          style: Database["public"]["Enums"]["profile_tag_style"];
-          updated_at: string;
+          target_user_id: string;
+          target_username: string;
         }[];
       };
-      dev_reorder_profile_tags: {
-        Args: { p_profile_id: string; p_tag_ids: number[] };
-        Returns: {
-          created_at: string;
-          created_by: string | null;
-          id: number;
-          label: string;
-          position: number;
-          profile_id: string;
-          style: Database["public"]["Enums"]["profile_tag_style"];
-          updated_at: string;
-        }[];
+      dev_check_target: {
+        Args: { p_actor: string; p_target: string };
+        Returns: undefined;
       };
-      dev_clear_listener_title: { Args: { p_user_id: string }; Returns: undefined };
+      dev_clear_listener_title: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
+      dev_create_quiz_question: {
+        Args: {
+          p_answers: string[];
+          p_category: Database["public"]["Enums"]["quiz_category"];
+          p_correct: string;
+          p_difficulty: Database["public"]["Enums"]["quiz_difficulty"];
+          p_explanation: string;
+          p_question: string;
+          p_slug: string;
+          p_source: string;
+        };
+        Returns: number;
+      };
+      dev_create_release: {
+        Args: { p_album: Json; p_songs: Json };
+        Returns: number;
+      };
+      dev_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       dev_delete_plays: {
         Args: {
           p_redo?: boolean;
@@ -718,17 +884,45 @@ export type Database = {
         };
         Returns: number;
       };
+      dev_diff: { Args: { p_new: Json; p_old: Json }; Returns: Json };
+      dev_end_sessions: { Args: { p_user_id: string }; Returns: number };
       dev_fix_listenbrainz: {
         Args: { p_action: string; p_user_id: string };
         Returns: undefined;
       };
       dev_grant_role: {
-        Args: { p_role: Database["public"]["Enums"]["staff_role"]; p_user_id: string };
+        Args: {
+          p_role: Database["public"]["Enums"]["staff_role"];
+          p_user_id: string;
+        };
         Returns: undefined;
       };
       dev_lift_suspension: { Args: { p_user_id: string }; Returns: undefined };
+      dev_list_quiz_questions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          answers: string[];
+          category: Database["public"]["Enums"]["quiz_category"];
+          correct_answer: string;
+          created_at: string;
+          difficulty: Database["public"]["Enums"]["quiz_difficulty"];
+          explanation: string | null;
+          id: number;
+          is_active: boolean;
+          panel_edited_at: string | null;
+          question: string;
+          slug: string;
+          source: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "quiz_questions";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       dev_list_staff: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           avatar_path: string;
           granted_at: string;
@@ -751,6 +945,26 @@ export type Database = {
           username: string;
         }[];
       };
+      dev_lock_profile: { Args: { p_profile_id: string }; Returns: undefined };
+      dev_lock_user: {
+        Args: { p_actor: string; p_allow_self: boolean; p_user_id: string };
+        Returns: unknown;
+        SetofOptions: {
+          from: "*";
+          to: "users";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      dev_log: {
+        Args: {
+          p_action: string;
+          p_actor: string;
+          p_details: Json;
+          p_target_user: string;
+        };
+        Returns: undefined;
+      };
       dev_log_action: {
         Args: { p_action: string; p_details: Json; p_target_user: string };
         Returns: undefined;
@@ -764,20 +978,103 @@ export type Database = {
         Args: { p_kind: string; p_user_id: string };
         Returns: string;
       };
+      dev_remove_profile_tag: {
+        Args: { p_tag_id: number };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "profile_tags";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      dev_reorder_profile_tags: {
+        Args: { p_profile_id: string; p_tag_ids: number[] };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: number;
+          label: string;
+          position: number;
+          profile_id: string;
+          style: Database["public"]["Enums"]["profile_tag_style"];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "profile_tags";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       dev_revoke_role: { Args: { p_user_id: string }; Returns: undefined };
+      dev_save_listener_titles: { Args: { p_tiers: Json }; Returns: Json };
       dev_search_profiles: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
           avatar_path: string;
           id: string;
           nickname: string;
-          role: Database["public"]["Enums"]["staff_role"] | null;
+          role: Database["public"]["Enums"]["staff_role"];
           suspended: boolean;
           tag_count: number;
           total_matches: number;
           username: string;
           verified: boolean;
         }[];
+      };
+      dev_set_feature: {
+        Args: { p_enabled: boolean; p_feature: string };
+        Returns: boolean;
+      };
+      dev_set_listener_title: {
+        Args: { p_label: string; p_tier: number; p_user_id: string };
+        Returns: boolean;
+      };
+      dev_set_special_title: {
+        Args: { p_label: string; p_tier_id: number; p_user_id: string };
+        Returns: boolean;
+      };
+      dev_set_quiz_question_active: {
+        Args: { p_active: boolean; p_id: number };
+        Returns: boolean;
+      };
+      dev_sign_out_everywhere: { Args: { p_user_id: string }; Returns: number };
+      dev_suspend_user: {
+        Args: { p_reason: string; p_until: string; p_user_id: string };
+        Returns: string;
+      };
+      dev_update_album: {
+        Args: {
+          p_album_type: Database["public"]["Enums"]["album_type"];
+          p_cover_url: string;
+          p_id: number;
+          p_release_year: number;
+          p_title: string;
+        };
+        Returns: boolean;
+      };
+      dev_update_announcement: {
+        Args: { p_enabled: boolean; p_text: string };
+        Returns: boolean;
+      };
+      dev_update_profile: {
+        Args: {
+          p_bio: string;
+          p_nickname: string;
+          p_user_id: string;
+          p_username: string;
+        };
+        Returns: boolean;
       };
       dev_update_profile_tag: {
         Args: {
@@ -795,28 +1092,42 @@ export type Database = {
           style: Database["public"]["Enums"]["profile_tag_style"];
           updated_at: string;
         }[];
+        SetofOptions: {
+          from: "*";
+          to: "profile_tags";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
-      dev_set_listener_title: {
-        Args: { p_label: string | null; p_tier: number; p_user_id: string };
+      dev_update_quiz_question: {
+        Args: {
+          p_answers: string[];
+          p_category: Database["public"]["Enums"]["quiz_category"];
+          p_correct: string;
+          p_difficulty: Database["public"]["Enums"]["quiz_difficulty"];
+          p_explanation: string;
+          p_id: number;
+          p_question: string;
+          p_source: string;
+        };
         Returns: boolean;
       };
-      dev_sign_out_everywhere: { Args: { p_user_id: string }; Returns: number };
-      dev_suspend_user: {
-        Args: { p_reason: string; p_until: string | null; p_user_id: string };
-        Returns: string;
-      };
-      dev_update_profile: {
+      dev_update_song: {
         Args: {
-          p_bio: string | null;
-          p_nickname: string | null;
-          p_user_id: string;
-          p_username: string;
+          p_disc: number;
+          p_duration_ms: number;
+          p_id: number;
+          p_release_year: number;
+          p_title: string;
+          p_track: number;
         };
         Returns: boolean;
       };
       dev_user_details: { Args: { p_user_id: string }; Returns: Json };
       email_registered: { Args: { p_email: string }; Returns: boolean };
-      is_dev: { Args: never; Returns: boolean };
+      feature_enabled: { Args: { p_feature: string }; Returns: boolean };
+      is_dev: { Args: Record<PropertyKey, never>; Returns: boolean };
+      listener_title_minutes: { Args: { p_user_id: string }; Returns: number };
       listening_fun_facts: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {
@@ -836,7 +1147,6 @@ export type Database = {
           weekday_plays: number[];
         }[];
       };
-      listener_title_minutes: { Args: { p_user_id: string }; Returns: number };
       listening_song_totals: {
         Args: { p_since?: string; p_user_id: string };
         Returns: {
@@ -848,7 +1158,23 @@ export type Database = {
           song_id: number;
         }[];
       };
+      normalize_content_text: { Args: { p_text: string }; Returns: string };
+      normalize_profile_tag_label: {
+        Args: { p_label: string };
+        Returns: string;
+      };
       profile_is_hidden: { Args: { p_user_id: string }; Returns: boolean };
+      quiz_question_values: {
+        Args: {
+          p_answers: string[];
+          p_correct: string;
+          p_explanation: string;
+          p_id: number;
+          p_question: string;
+          p_source: string;
+        };
+        Returns: Json;
+      };
       quiz_stats: {
         Args: { p_user_id: string };
         Returns: {
@@ -875,11 +1201,30 @@ export type Database = {
           username: string;
         }[];
       };
-      session_status: { Args: never; Returns: Json };
-      staff_role: { Args: never; Returns: Database["public"]["Enums"]["staff_role"] | null };
+      session_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      song_values: {
+        Args: {
+          p_disc: number;
+          p_duration_ms: number;
+          p_release_year: number;
+          p_title: string;
+          p_track: number;
+        };
+        Returns: Json;
+      };
+      staff_assert: {
+        Args: { p_roles: Database["public"]["Enums"]["staff_role"][] };
+        Returns: string;
+      };
+      staff_role: {
+        Args: Record<PropertyKey, never>;
+        Returns: Database["public"]["Enums"]["staff_role"];
+      };
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
+      listener_title_emblem:
+        "iron" | "bone" | "blood" | "crimson" | "bronze" | "gold" | "hellfire" | "royal";
       play_source: "spotify_file" | "lastfm" | "listenbrainz";
       profile_tag_style: "gold" | "crimson" | "bone" | "outline" | "glow";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
@@ -1008,6 +1353,16 @@ export const Constants = {
   public: {
     Enums: {
       album_type: ["studio", "live", "ep", "single", "compilation"],
+      listener_title_emblem: [
+        "iron",
+        "bone",
+        "blood",
+        "crimson",
+        "bronze",
+        "gold",
+        "hellfire",
+        "royal",
+      ],
       play_source: ["spotify_file", "lastfm", "listenbrainz"],
       profile_tag_style: ["gold", "crimson", "bone", "outline", "glow"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],

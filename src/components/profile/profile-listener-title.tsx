@@ -4,6 +4,7 @@ import { ListenerTitleBadge } from "@/components/stats/listener-title";
 import { Skeleton } from "@/components/ui";
 import { getTitleOverride } from "@/lib/profile/title-override";
 import { listenerTitle, specialListenerTitle } from "@/lib/stats/listener-title";
+import { loadListenerTiers } from "@/lib/stats/listener-tiers";
 import { loadLifetimeStats, loadListenerTitleMinutes } from "@/lib/stats/load-listening-stats";
 
 /**
@@ -13,7 +14,8 @@ import { loadLifetimeStats, loadListenerTitleMinutes } from "@/lib/stats/load-li
  * On someone else's profile (#30) pass `ownerName`: the badge then links to `href` (the listening
  * stats further down that page) instead of your /stats, and the title comes from
  * `loadListenerTitleMinutes`, so it still shows when their listening stats are hidden (#32).
- * A special title from the team (#34) replaces the earned one everywhere this badge shows.
+ * A special title from the team (#34) replaces the earned one everywhere this badge shows. Names
+ * and thresholds come from the database since #35.
  * Render inside <Suspense> (reads cookies).
  */
 export async function ProfileListenerTitle({
@@ -25,9 +27,9 @@ export async function ProfileListenerTitle({
   ownerName?: string;
   href?: string;
 }) {
-  const special = await getTitleOverride(userId);
+  const [special, tiers] = await Promise.all([getTitleOverride(userId), loadListenerTiers()]);
   if (special) {
-    const title = specialListenerTitle(special.tier, special.label);
+    const title = specialListenerTitle(special, tiers);
     const name = title.tier?.title ?? "";
     return (
       <Link
@@ -52,7 +54,7 @@ export async function ProfileListenerTitle({
   } catch {
     return <span className="text-subtle text-sm">Couldn&apos;t load right now</span>;
   }
-  const title = listenerTitle("lifetime", msPlayed);
+  const title = listenerTitle("lifetime", msPlayed, tiers);
   const label = ownerName
     ? title.tier
       ? `${title.tier.title}, ${ownerName}'s lifetime listener title. See their listening stats`

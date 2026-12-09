@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
+import { Suspense } from "react";
 
+import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { EmberBackground } from "@/components/layout/ember-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -40,6 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
+        <Suspense fallback={null}>
+          <AnnouncementBanner />
+        </Suspense>
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </main>

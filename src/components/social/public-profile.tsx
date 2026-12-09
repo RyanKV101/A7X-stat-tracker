@@ -13,7 +13,8 @@ import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stat
 import { Badge, buttonClasses, EmptyState } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProfileByUsername, type MyProfile } from "@/lib/profile/profile";
-import { audienceText, type StatsKind } from "@/lib/profile/stats-visibility";
+import { audienceText, type StatsKind, visibleToOthers } from "@/lib/profile/stats-visibility";
+import { PROFILE_SETTINGS_HREF, type PreviewAudience, settingsHref } from "@/lib/settings";
 import { getFollowState } from "@/lib/social/follows";
 import { getStatsViewAccess } from "@/lib/social/stats-access";
 
@@ -63,13 +64,83 @@ export async function PublicProfile({ username }: { username: string }) {
 
   const viewer = await getCurrentUser();
   const isOwn = viewer?.id === profile.id;
+
+  return (
+    <PublicProfileBody
+      profile={profile}
+      headingLevel="h1"
+      loggedIn={Boolean(viewer)}
+      actions={
+        isOwn ? (
+          <Link href={PROFILE_SETTINGS_HREF} className={buttonClasses({ variant: "outline" })}>
+            <EditIcon className="size-4" />
+            Edit profile
+          </Link>
+        ) : viewer ? (
+          <ViewerFollow viewerId={viewer.id} profile={profile} />
+        ) : (
+          <Link
+            href={`/login?next=${encodeURIComponent(`/u/${profile.username}`)}`}
+            className={buttonClasses()}
+          >
+            Log in to follow
+          </Link>
+        )
+      }
+      note={isOwn ? <OwnProfileNote profile={profile} /> : null}
+    />
+  );
+}
+
+/**
+ * Your own public profile the way someone else sees it (#37, Profile settings > Public profile
+ * preview): a logged-in fan who doesn't follow you, or one of your followers. The stats sections
+ * follow your privacy settings for that visitor (`visibleToOthers`, the same rule as
+ * `can_view_stats`); the database would always show them to you. No Follow button and no
+ * "this is you" note. Render inside <Suspense> (reads cookies).
+ */
+export function PublicProfilePreview({
+  profile,
+  audience,
+}: {
+  profile: MyProfile;
+  audience: PreviewAudience;
+}) {
+  return (
+    <PublicProfileBody
+      profile={profile}
+      headingLevel="h2"
+      loggedIn
+      preview={audience}
+      actions={null}
+      note={null}
+    />
+  );
+}
+
+function PublicProfileBody({
+  profile,
+  headingLevel,
+  loggedIn,
+  preview,
+  actions,
+  note,
+}: {
+  profile: MyProfile;
+  headingLevel: "h1" | "h2";
+  loggedIn: boolean;
+  preview?: PreviewAudience;
+  actions: ReactNode;
+  note: ReactNode;
+}) {
   const name = profile.nickname || profile.username;
+  const gate = { profile, name, loggedIn, preview };
 
   return (
     <>
       <ProfileHeader
         profile={profile}
-        headingLevel="h1"
+        headingLevel={headingLevel}
         listenerTitle={
           <Suspense fallback={<ProfileListenerTitleSkeleton />}>
             <ProfileListenerTitle
@@ -89,32 +160,16 @@ export async function PublicProfile({ username }: { username: string }) {
             <FollowCounts username={profile.username} userId={profile.id} />
           </Suspense>
         }
-        actions={
-          isOwn ? (
-            <Link href="/profile/edit" className={buttonClasses({ variant: "outline" })}>
-              <EditIcon className="size-4" />
-              Edit profile
-            </Link>
-          ) : viewer ? (
-            <ViewerFollow viewerId={viewer.id} profile={profile} />
-          ) : (
-            <Link
-              href={`/login?next=${encodeURIComponent(`/u/${profile.username}`)}`}
-              className={buttonClasses()}
-            >
-              Log in to follow
-            </Link>
-          )
-        }
+        actions={actions}
       />
-      {isOwn && <OwnProfileNote profile={profile} />}
+      {note}
       <Suspense fallback={<QuizStatsSkeleton />}>
-        <StatsGate kind="quiz" profile={profile} name={name} loggedIn={Boolean(viewer)}>
+        <StatsGate kind="quiz" {...gate}>
           <QuizStatsSection userId={profile.id} ownerName={name} />
         </StatsGate>
       </Suspense>
       <Suspense fallback={<PublicListeningStatsSkeleton />}>
-        <StatsGate kind="listening" profile={profile} name={name} loggedIn={Boolean(viewer)}>
+        <StatsGate kind="listening" {...gate}>
           <PublicListeningStats userId={profile.id} name={name} />
         </StatsGate>
       </Suspense>
@@ -124,27 +179,35 @@ export async function PublicProfile({ username }: { username: string }) {
 
 /**
  * Shows `children` (the stats section) when the visitor may see this kind of stats (#32), else a
- * locked card. A failed check shows the section: the stats functions check again themselves.
+ * locked card. A failed check shows the section: the stats functions check again themselves. In
+ * the preview (#37) the owner's setting decides for the pretend visitor.
  */
 async function StatsGate({
   kind,
   profile,
   name,
   loggedIn,
+  preview,
   children,
 }: {
   kind: StatsKind;
   profile: MyProfile;
   name: string;
   loggedIn: boolean;
+  preview?: PreviewAudience;
   children: ReactNode;
 }) {
-  const access = await getStatsViewAccess(profile.id);
-  if (!access || access[kind]) return children;
+  const visibility = profile.statsVisibility[kind];
+  if (preview) {
+    if (visibleToOthers(visibility, preview === "followers")) return children;
+  } else {
+    const access = await getStatsViewAccess(profile.id);
+    if (!access || access[kind]) return children;
+  }
   const hidden = (
     <HiddenStats
       kind={kind}
-      visibility={profile.statsVisibility[kind]}
+      visibility={visibility}
       name={name}
       username={profile.username}
       loggedIn={loggedIn}
@@ -171,7 +234,7 @@ function OwnProfileNote({ profile }: { profile: MyProfile }) {
   return (
     <p className="text-muted text-sm">
       This is your public profile. {audience} You always see all of your own stats.{" "}
-      <Link href="/profile/edit#privacy" className={linkClasses}>
+      <Link href={settingsHref("privacy")} className={linkClasses}>
         Change who can see them
       </Link>{" "}
       or{" "}

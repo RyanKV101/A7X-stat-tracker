@@ -17,7 +17,7 @@ import {
   type StatsVisibilitySettings,
 } from "@/lib/profile/stats-visibility";
 
-/** Anchor of this section on /profile/edit, linked from public profiles and /privacy. */
+/** Anchor of this section. Since #37 it has its own page, Settings > Privacy (`/settings/privacy`). */
 export const PRIVACY_SECTION_ID = "privacy";
 
 /**

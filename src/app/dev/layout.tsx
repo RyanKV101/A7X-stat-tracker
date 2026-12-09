@@ -35,7 +35,17 @@ async function DevGate({ children }: { children: ReactNode }) {
   const role = await requireStaff();
   const items: DevNavItem[] = [
     { href: "/dev", label: "Users" },
-    ...(hasDevPowers(role) ? [{ href: "/dev/unverified", label: "Unverified sign-ups" }] : []),
+    ...(hasDevPowers(role)
+      ? [
+          { href: "/dev/dashboard", label: "Dashboard" },
+          { href: "/dev/audit", label: "Audit log" },
+          { href: "/dev/site", label: "Site switches" },
+          { href: "/dev/unverified", label: "Unverified sign-ups" },
+          { href: "/dev/quiz", label: "Quiz" },
+          { href: "/dev/discography", label: "Discography" },
+          { href: "/dev/titles", label: "Titles" },
+        ]
+      : []),
     { href: "/dev/team", label: "Team" },
   ];
   return (

@@ -6,6 +6,7 @@ import { ListeningSources, sourcesOfPrecision } from "@/components/stats/listeni
 import { ListeningStats } from "@/components/stats/listening-stats";
 import { Card, EmptyState, Skeleton } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
+import { loadListenerTiers } from "@/lib/stats/listener-tiers";
 import { loadAllListeningStats } from "@/lib/stats/load-listening-stats";
 
 /** Anchor of the listening stats on a public profile; the listener title badge links here. */
@@ -19,7 +20,10 @@ export const PUBLIC_LISTENING_ID = "listening";
  */
 export async function PublicListeningStats({ userId, name }: { userId: string; name: string }) {
   await connection();
-  const loaded = await loadAllListeningStats(await createClient(), userId, new Date());
+  const [loaded, tiers] = await Promise.all([
+    loadAllListeningStats(await createClient(), userId, new Date()),
+    loadListenerTiers(),
+  ]);
 
   if (!loaded) {
     return (
@@ -60,6 +64,7 @@ export async function PublicListeningStats({ userId, name }: { userId: string; n
           funFacts={loaded.funFacts}
           dataUpTo={null}
           ownerName={name}
+          tiers={tiers}
         />
         <ListeningSources {...sourcesOfPrecision(lifetime.precision)} own={false} />
       </div>

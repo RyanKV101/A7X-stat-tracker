@@ -18,6 +18,12 @@ import { Avatar } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
 import { panelName } from "@/lib/dev/roles";
+import {
+  ACCOUNT_SETTINGS_HREF,
+  isAccountSettingsPath,
+  isProfileSettingsPath,
+  PROFILE_SETTINGS_HREF,
+} from "@/lib/settings";
 
 const itemClasses =
   "text-muted hover:bg-surface-raised hover:text-foreground focus-visible:bg-surface-raised focus-visible:text-foreground flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors disabled:cursor-wait disabled:opacity-70 [&>svg]:size-4";
@@ -111,21 +117,21 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           </li>
           <li>
             <Link
-              href="/profile/edit"
+              href={PROFILE_SETTINGS_HREF}
               onClick={close}
               className={itemClasses}
-              aria-current={pathname === "/profile/edit" ? "page" : undefined}
+              aria-current={isProfileSettingsPath(pathname) ? "page" : undefined}
             >
               <EditIcon />
-              Edit profile
+              Profile settings
             </Link>
           </li>
           <li>
             <Link
-              href="/account"
+              href={ACCOUNT_SETTINGS_HREF}
               onClick={close}
               className={itemClasses}
-              aria-current={pathname === "/account" ? "page" : undefined}
+              aria-current={isAccountSettingsPath(pathname) ? "page" : undefined}
             >
               <SettingsIcon />
               Account settings

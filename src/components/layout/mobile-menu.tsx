@@ -10,6 +10,7 @@ import { Avatar, buttonClasses } from "@/components/ui";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
 import { panelName } from "@/lib/dev/roles";
+import { ACCOUNT_SETTINGS_HREF, PROFILE_SETTINGS_HREF } from "@/lib/settings";
 
 import { NavLinks } from "./nav-links";
 
@@ -101,15 +102,15 @@ export function MobileMenu({ user }: { user: CurrentUser | null }) {
                 </span>
               </Link>
               <Link
-                href="/profile/edit"
+                href={PROFILE_SETTINGS_HREF}
                 onClick={close}
                 className={buttonClasses({ variant: "outline", size: "md", className: "w-full" })}
               >
                 <EditIcon className="size-4" />
-                Edit profile
+                Profile settings
               </Link>
               <Link
-                href="/account"
+                href={ACCOUNT_SETTINGS_HREF}
                 onClick={close}
                 className={buttonClasses({ variant: "outline", size: "md", className: "w-full" })}
               >

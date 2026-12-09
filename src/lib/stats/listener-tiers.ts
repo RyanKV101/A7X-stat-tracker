@@ -9,7 +9,7 @@ import { DEFAULT_LISTENER_TIERS, toListenerTiers, type ListenerTierConfig } from
 export const LISTENER_TITLES_TAG = "listener-titles";
 
 /**
- * The 8 listener titles from `listener_title_tiers` (#35). Cached on the server for an hour;
+ * The listener titles from `listener_title_tiers` (#35; 3-15 tiers since #38). Cached on the server for an hour;
  * `updateTag(LISTENER_TITLES_TAG)` clears it. Throws when the rows can't be read or don't make a
  * valid set.
  */
@@ -21,11 +21,11 @@ export async function getListenerTiers(): Promise<ListenerTierConfig[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("listener_title_tiers")
-    .select("level, name, min_month, min_half_year, min_year, min_lifetime")
+    .select("id, level, name, emblem, min_month, min_half_year, min_year, min_lifetime")
     .order("level");
   if (error) throw new Error(`Could not load listener titles: ${error.message}`);
   const tiers = toListenerTiers(data);
-  if (!tiers) throw new Error("listener_title_tiers doesn't hold 8 valid tiers");
+  if (!tiers) throw new Error("listener_title_tiers doesn't hold a valid ladder");
   return tiers;
 }
 

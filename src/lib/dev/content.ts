@@ -148,29 +148,38 @@ export type DevListenerTiers = {
   tiers: ListenerTierConfig[];
   /** Last change from the panel, if any. */
   updatedAt: string | null;
+  /** Special titles (#34) per tier id, so removing a tier can say what happens to them. */
+  specialCounts: Record<number, number>;
 };
 
 /** The listener titles as stored (not the public cache), for the titles page. */
 export const getDevListenerTiers = cache(async (): Promise<DevListenerTiers | null> => {
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("listener_title_tiers")
-      .select(
-        "level, name, min_month, min_half_year, min_year, min_lifetime, updated_by, updated_at",
-      )
-      .order("level");
-    if (error) {
-      console.error("[dev titles] couldn't read listener_title_tiers:", error);
+    const [{ data, error }, specials] = await Promise.all([
+      supabase
+        .from("listener_title_tiers")
+        .select(
+          "id, level, name, emblem, min_month, min_half_year, min_year, min_lifetime, updated_by, updated_at",
+        )
+        .order("level"),
+      supabase.from("profile_title_overrides").select("tier_id"),
+    ]);
+    if (error || specials.error) {
+      console.error("[dev titles] couldn't read the titles:", error ?? specials.error);
       return null;
     }
     const tiers = toListenerTiers(data);
     if (!tiers) {
-      console.error("[dev titles] rows don't make 8 valid tiers:", JSON.stringify(data));
+      console.error("[dev titles] rows don't make a valid ladder:", JSON.stringify(data));
       return null;
     }
+    const specialCounts: Record<number, number> = {};
+    for (const row of specials.data) {
+      specialCounts[row.tier_id] = (specialCounts[row.tier_id] ?? 0) + 1;
+    }
     const edited = data.filter((row) => row.updated_by !== null).map((row) => row.updated_at);
-    return { tiers, updatedAt: edited.sort().at(-1) ?? null };
+    return { tiers, updatedAt: edited.sort().at(-1) ?? null, specialCounts };
   } catch (error) {
     unstable_rethrow(error);
     console.error("[dev titles] loading failed:", error);

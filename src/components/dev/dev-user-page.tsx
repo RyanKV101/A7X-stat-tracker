@@ -165,7 +165,7 @@ export async function DevUserPage({ userId }: { userId: string }) {
       >
         {mayModerate ? (
           <DevSpecialTitleForm
-            key={special ? `${special.tier}|${special.label}` : "none"}
+            key={special ? `${special.tierId}|${special.label}` : "none"}
             userId={profile.id}
             name={name}
             current={special}

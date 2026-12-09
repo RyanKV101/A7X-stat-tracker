@@ -29,7 +29,7 @@ export async function ProfileListenerTitle({
 }) {
   const [special, tiers] = await Promise.all([getTitleOverride(userId), loadListenerTiers()]);
   if (special) {
-    const title = specialListenerTitle(special.tier, special.label, tiers);
+    const title = specialListenerTitle(special, tiers);
     const name = title.tier?.title ?? "";
     return (
       <Link

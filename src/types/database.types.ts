@@ -312,6 +312,8 @@ export type Database = {
       };
       listener_title_tiers: {
         Row: {
+          emblem: Database["public"]["Enums"]["listener_title_emblem"];
+          id: number;
           level: number;
           min_half_year: number;
           min_lifetime: number;
@@ -323,6 +325,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          emblem: Database["public"]["Enums"]["listener_title_emblem"];
+          id?: number;
           level: number;
           min_half_year: number;
           min_lifetime: number;
@@ -333,6 +337,8 @@ export type Database = {
           updated_by?: string | null;
         };
         Update: {
+          emblem?: Database["public"]["Enums"]["listener_title_emblem"];
+          id?: number;
           level?: number;
           min_half_year?: number;
           min_lifetime?: number;
@@ -477,6 +483,7 @@ export type Database = {
           profile_id: string;
           set_by: string | null;
           tier: number;
+          tier_id: number;
           updated_at: string;
         };
         ComputedFields: never;
@@ -484,7 +491,8 @@ export type Database = {
           label?: string | null;
           profile_id: string;
           set_by?: string | null;
-          tier: number;
+          tier?: number;
+          tier_id?: number;
           updated_at?: string;
         };
         Update: {
@@ -492,6 +500,7 @@ export type Database = {
           profile_id?: string;
           set_by?: string | null;
           tier?: number;
+          tier_id?: number;
           updated_at?: string;
         };
         Relationships: [
@@ -1008,6 +1017,7 @@ export type Database = {
         };
       };
       dev_revoke_role: { Args: { p_user_id: string }; Returns: undefined };
+      dev_save_listener_titles: { Args: { p_tiers: Json }; Returns: Json };
       dev_search_profiles: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
@@ -1028,6 +1038,10 @@ export type Database = {
       };
       dev_set_listener_title: {
         Args: { p_label: string; p_tier: number; p_user_id: string };
+        Returns: boolean;
+      };
+      dev_set_special_title: {
+        Args: { p_label: string; p_tier_id: number; p_user_id: string };
         Returns: boolean;
       };
       dev_set_quiz_question_active: {
@@ -1053,7 +1067,6 @@ export type Database = {
         Args: { p_enabled: boolean; p_text: string };
         Returns: boolean;
       };
-      dev_update_listener_titles: { Args: { p_tiers: Json }; Returns: boolean };
       dev_update_profile: {
         Args: {
           p_bio: string;
@@ -1210,6 +1223,8 @@ export type Database = {
     };
     Enums: {
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
+      listener_title_emblem:
+        "iron" | "bone" | "blood" | "crimson" | "bronze" | "gold" | "hellfire" | "royal";
       play_source: "spotify_file" | "lastfm" | "listenbrainz";
       profile_tag_style: "gold" | "crimson" | "bone" | "outline" | "glow";
       quiz_category: "songs" | "albums" | "members" | "history" | "fun_facts";
@@ -1338,6 +1353,16 @@ export const Constants = {
   public: {
     Enums: {
       album_type: ["studio", "live", "ep", "single", "compilation"],
+      listener_title_emblem: [
+        "iron",
+        "bone",
+        "blood",
+        "crimson",
+        "bronze",
+        "gold",
+        "hellfire",
+        "royal",
+      ],
       play_source: ["spotify_file", "lastfm", "listenbrainz"],
       profile_tag_style: ["gold", "crimson", "bone", "outline", "glow"],
       quiz_category: ["songs", "albums", "members", "history", "fun_facts"],

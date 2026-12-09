@@ -24,6 +24,7 @@ type NullableArgs = {
   dev_update_album: WithNullable<"dev_update_album", "p_cover_url">;
   dev_update_profile: WithNullable<"dev_update_profile", "p_nickname" | "p_bio">;
   dev_set_listener_title: WithNullable<"dev_set_listener_title", "p_label">;
+  dev_set_special_title: WithNullable<"dev_set_special_title", "p_label">;
   dev_suspend_user: WithNullable<"dev_suspend_user", "p_until">;
 };
 

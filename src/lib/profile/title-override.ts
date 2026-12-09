@@ -1,14 +1,11 @@
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import type { SpecialTitleRef } from "@/lib/stats/listener-title";
 import { createClient } from "@/lib/supabase/server";
 
-export type TitleOverride = {
-  /** 1-8: the emblem, and the title when there's no custom label. */
-  tier: number;
-  /** Custom title text, or null for the tier's own name. */
-  label: string | null;
-};
+/** A special title: its tier (by id since #38, with the level as a fallback) and custom text. */
+export type TitleOverride = SpecialTitleRef;
 
 /**
  * The special listener title the team gave a profile (#34), or null. Public (it replaces the
@@ -20,11 +17,11 @@ export const getTitleOverride = cache(async (profileId: string): Promise<TitleOv
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("profile_title_overrides")
-      .select("tier, label")
+      .select("tier_id, tier, label")
       .eq("profile_id", profileId)
       .maybeSingle();
     if (error || !data) return null;
-    return { tier: data.tier, label: data.label || null };
+    return { tierId: data.tier_id, level: data.tier, label: data.label || null };
   } catch (error) {
     unstable_rethrow(error);
     return null;

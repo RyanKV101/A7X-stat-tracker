@@ -35,7 +35,13 @@ export function DevSpecialTitleForm({
   tiers: readonly ListenerTierConfig[];
 }) {
   const id = useId();
-  const [tier, setTier] = useState(current?.tier ?? 8);
+  // The tier's id (#38). Starts on the current special title's tier, else the top tier.
+  const [tier, setTier] = useState(
+    () =>
+      (current && (tiers.find((t) => t.id === current.tierId) ?? tiers[current.level - 1])?.id) ??
+      tiers[tiers.length - 1].id,
+  );
+  const picked = tiers.find((t) => t.id === tier) ?? tiers[tiers.length - 1];
   const [label, setLabel] = useState(current?.label ?? "");
   const [labelError, setLabelError] = useState<string | null>(null);
   const { pending, result, setResult, run } = useDevAction();
@@ -61,9 +67,7 @@ export function DevSpecialTitleForm({
           <>
             {name} has a special title now:{" "}
             <span className="ml-1 inline-flex align-middle">
-              <ListenerTitleBadge
-                title={specialListenerTitle(current.tier, current.label, tiers)}
-              />
+              <ListenerTitleBadge title={specialListenerTitle(current, tiers)} />
             </span>
           </>
         ) : (
@@ -84,7 +88,7 @@ export function DevSpecialTitleForm({
               const level = option.level;
               return (
                 <label
-                  key={level}
+                  key={option.id}
                   className={cn(
                     "group relative flex cursor-pointer items-center gap-2 rounded-sm border p-2 text-xs transition-colors",
                     "border-border-strong bg-ink-950 text-foreground hover:border-bone-400",
@@ -95,15 +99,15 @@ export function DevSpecialTitleForm({
                   <input
                     type="radio"
                     name={`${id}-tier`}
-                    value={level}
-                    checked={tier === level}
+                    value={option.id}
+                    checked={tier === option.id}
                     onChange={() => {
-                      setTier(level);
+                      setTier(option.id);
                       if (result) setResult(null);
                     }}
                     className="sr-only"
                   />
-                  <ListenerTitleEmblem level={level} className="h-7 w-6" />
+                  <ListenerTitleEmblem emblem={option.emblem} level={level} className="h-7 w-6" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-subtle">Tier {tierNumeral(level)}</span>
                     <span className="truncate font-medium">{option.title}</span>
@@ -142,7 +146,12 @@ export function DevSpecialTitleForm({
             Preview
           </span>
           <div role="group" aria-labelledby={`${id}-preview`}>
-            <ListenerTitleBadge title={specialListenerTitle(tier, normalized || null, tiers)} />
+            <ListenerTitleBadge
+              title={specialListenerTitle(
+                { tierId: picked.id, level: picked.level, label: normalized || null },
+                tiers,
+              )}
+            />
           </div>
         </div>
 

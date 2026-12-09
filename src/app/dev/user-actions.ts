@@ -158,16 +158,16 @@ export async function setSpecialTitle(
   if (!(await staffOnly())) return NO_ROLE;
   if (!isProfileId(userId)) return SOMETHING_WRONG;
   const tier = toTitleTier(rawTier);
-  if (!tier) return { status: "error", field: "tier", message: "Pick one of the 8 tiers." };
+  if (!tier) return { status: "error", field: "tier", message: "Pick one of the tiers." };
   const label = normalizeTitleLabel(rawLabel);
   const labelError = titleLabelError(label);
   if (labelError) return { status: "error", field: "label", message: labelError };
 
   return attempt(
     async (supabase) => {
-      const { data, error } = await supabase.rpc("dev_set_listener_title", {
+      const { data, error } = await supabase.rpc("dev_set_special_title", {
         p_user_id: userId,
-        p_tier: tier,
+        p_tier_id: tier,
         p_label: label || null,
       });
       if (error) return error;

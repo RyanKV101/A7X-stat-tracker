@@ -130,6 +130,10 @@ function show(value: unknown): string {
   if (value === null || value === undefined) return "(empty)";
   if (typeof value === "string") return value === "" ? "(empty)" : value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
+  // Lists of plain values (#38 removed tiers, #35 levels) read better without JSON brackets.
+  if (Array.isArray(value) && value.every((v) => typeof v === "string" || typeof v === "number")) {
+    return value.length ? value.join("; ") : "(empty)";
+  }
   return JSON.stringify(value);
 }
 

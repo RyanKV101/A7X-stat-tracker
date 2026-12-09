@@ -18,6 +18,7 @@ import {
 } from "@/lib/dev/discography";
 import { devErrorResult, NO_ROLE, SOMETHING_WRONG, type DevActionResult } from "@/lib/dev/errors";
 import { readTierDrafts, type TierDraft } from "@/lib/dev/listener-titles";
+import { LISTENING_RANGES } from "@/lib/stats/listening-stats";
 import {
   firstErrorField,
   normalizeContentText,
@@ -449,17 +450,24 @@ export async function createRelease(input: NewReleaseInput): Promise<DevActionRe
 
 // Listener titles ------------------------------------------------------------------------------
 
-export async function updateListenerTitles(drafts: TierDraft[]): Promise<DevActionResult> {
+/**
+ * Saves the whole ladder (#38): tiers in order, lowest first; saved tiers left out are removed
+ * (their special titles move to the nearest tier, see `dev_save_listener_titles`).
+ */
+export async function saveListenerTitles(drafts: TierDraft[]): Promise<DevActionResult> {
   if (!(await devsOnly())) return NO_ROLE;
   if (
     !Array.isArray(drafts) ||
-    drafts.length !== 8 ||
+    drafts.length > 50 ||
     drafts.some(
-      (d, i) =>
-        d?.level !== i + 1 ||
+      (d) =>
+        !d ||
+        typeof d.key !== "string" ||
+        !(d.id === null || isId(d.id)) ||
         typeof d.name !== "string" ||
+        typeof d.emblem !== "string" ||
         !d.minutes ||
-        Object.values(d.minutes).some((m) => typeof m !== "string"),
+        LISTENING_RANGES.some((range) => typeof d.minutes[range] !== "string"),
     )
   ) {
     return SOMETHING_WRONG;
@@ -471,10 +479,11 @@ export async function updateListenerTitles(drafts: TierDraft[]): Promise<DevActi
   }
 
   return attempt(async (supabase) => {
-    const { data, error } = await supabase.rpc("dev_update_listener_titles", {
+    const { data, error } = await supabase.rpc("dev_save_listener_titles", {
       p_tiers: read.tiers.map((t) => ({
-        level: t.level,
-        name: t.title,
+        id: t.id,
+        name: t.name,
+        emblem: t.emblem,
         month: t.thresholds.month,
         halfYear: t.thresholds["half-year"],
         year: t.thresholds.year,
@@ -482,8 +491,17 @@ export async function updateListenerTitles(drafts: TierDraft[]): Promise<DevActi
       })),
     });
     if (error) return error;
-    if (!data) return { status: "ok", message: "Nothing changed." };
+    const result = data as { changed?: boolean; moved?: number } | null;
+    if (!result?.changed) return { status: "ok", message: "Nothing changed." };
     updateTag(LISTENER_TITLES_TAG);
-    return { status: "ok", message: "Listener titles saved. Profiles and stats use them now." };
+    const moved = result.moved ?? 0;
+    return {
+      status: "ok",
+      message:
+        "Listener titles saved. Profiles and stats use them now." +
+        (moved > 0
+          ? ` ${moved} special ${moved === 1 ? "title" : "titles"} moved to another tier.`
+          : ""),
+    };
   });
 }

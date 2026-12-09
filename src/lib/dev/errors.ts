@@ -1,7 +1,7 @@
 /**
  * Messages for the errors of the dev functions (codes and names in the migrations
  * `20261208090000_dev_user_tools.sql` (#34), `20261208180000_dev_content.sql` (#35) and
- * `20261209090000_dev_dashboard.sql` (#36)). Shared by the server actions.
+ * `20261209090000_dev_dashboard.sql` (#36), `20261209150000_listener_title_ladder.sql` (#38)). Shared by the server actions.
  */
 
 export type DevActionResult =
@@ -39,7 +39,7 @@ const MESSAGES: Record<string, string> = {
   not_suspended: "This user isn't suspended (anymore).",
   no_image: "There's nothing to remove: it was already gone.",
   invalid_kind: "Something went wrong on our side. Please try again in a moment.",
-  invalid_tier: "Pick one of the 8 tiers.",
+  invalid_tier: "Pick one of the tiers. If you did, it was just removed: reload the page.",
   no_override: "There's no special title to remove (anymore).",
   user_verified: "This user verified their email in the meantime, so their username stays.",
   already_released: "This username was already freed.",
@@ -73,7 +73,11 @@ const MESSAGES: Record<string, string> = {
   invalid_spotify_uri: "Spotify sent a link we can't use. Try the album again.",
   no_songs: "Pick at least one song (and at most 100).",
   duplicate_position: "Two songs have the same disc and track number.",
-  invalid_tiers: "There must be exactly 8 tiers.",
+  // #38 listener title ladder
+  invalid_tier_count: "There must be 3 to 15 tiers.",
+  invalid_emblem: "Pick an emblem colour for every tier.",
+  tier_list_changed:
+    "Someone else changed the listener titles in the meantime. Reload the page and try again.",
   invalid_tier_name: "Every tier needs a name of up to 32 characters.",
   duplicate_tier_name: "Every tier needs its own name.",
   invalid_minutes: "Use whole minutes from 1 to 1,000,000.",

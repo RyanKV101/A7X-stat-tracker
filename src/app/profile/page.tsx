@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { LogOutButton } from "@/components/auth/logout-button";
-import { AlertIcon, EditIcon, LockIcon, ProfileIcon, SettingsIcon } from "@/components/icons";
+import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import {
@@ -20,6 +19,7 @@ import { QuizStatsSection, QuizStatsSkeleton } from "@/components/quiz/quiz-stat
 import { FollowCounts, FollowCountsSkeleton } from "@/components/social/follow-counts";
 import { buttonClasses, Card, EmptyState } from "@/components/ui";
 import { getMyProfile, type MyProfile } from "@/lib/profile/profile";
+import { ACCOUNT_SETTINGS_HREF, PROFILE_SETTINGS_HREF } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -82,23 +82,22 @@ async function Profile() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeader eyebrow="Your corner" title="Profile" />
+        {/* Two entry points only (#37); the preview and Log out live behind them / in the menus. */}
         <div className="flex flex-wrap gap-3">
-          <Link href="/profile/edit" className={buttonClasses({ variant: "outline", size: "sm" })}>
-            <EditIcon className="size-4" />
-            Edit profile
-          </Link>
           <Link
-            href={`/u/${profile.username}`}
+            href={PROFILE_SETTINGS_HREF}
             className={buttonClasses({ variant: "outline", size: "sm" })}
           >
-            <ProfileIcon className="size-4" />
-            Public profile
+            <EditIcon className="size-4" />
+            Profile settings
           </Link>
-          <Link href="/account" className={buttonClasses({ variant: "outline", size: "sm" })}>
+          <Link
+            href={ACCOUNT_SETTINGS_HREF}
+            className={buttonClasses({ variant: "outline", size: "sm" })}
+          >
             <SettingsIcon className="size-4" />
-            Account
+            Account settings
           </Link>
-          <LogOutButton />
         </div>
       </div>
       <ProfileHeader
@@ -145,7 +144,7 @@ function SetUpNudge() {
           Add a profile picture, a banner, a nickname and a short bio.
         </p>
       </div>
-      <Link href="/profile/edit" className={buttonClasses()}>
+      <Link href={PROFILE_SETTINGS_HREF} className={buttonClasses()}>
         Set up your profile
       </Link>
     </Card>

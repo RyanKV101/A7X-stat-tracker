@@ -15,8 +15,8 @@ export type MyAccountResult =
   { status: "ok"; account: MyAccount } | { status: "logged-out" } | { status: "error" };
 
 /**
- * The logged-in user's account details for `/account` (#18). Uses `getUser()` (a request to
- * Supabase Auth) instead of the JWT claims, so the email and a pending email change are current.
+ * The logged-in user's account details for Settings > Security (`/settings/security`, #18/#37).
+ * Uses `getUser()` (a request to Supabase Auth) instead of the JWT claims, so the email and a pending email change are current.
  * Like `getMyProfile()`, a failed request is "error", never "logged-out" (no redirect loops).
  * Cached per request. Reads cookies, so render callers inside <Suspense>.
  */

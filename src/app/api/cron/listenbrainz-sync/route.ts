@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
+import { finishCronRun, startCronRun } from "@/lib/cron-runs";
 import { syncListenBrainzStep } from "@/lib/listenbrainz/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -12,6 +13,8 @@ export const maxDuration = 300;
 const BUDGET_MS = 240_000;
 /** Connections per run (the oldest synced first, see the index in the migration). */
 const MAX_CONNECTIONS = 500;
+/** Name of this job in `cron_runs` (#36). */
+const JOB = "listenbrainz-sync";
 
 function authorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
@@ -26,6 +29,8 @@ function authorized(request: NextRequest): boolean {
  * `Authorization: Bearer $CRON_SECRET`. Syncs every connection whose token still works, the ones
  * that waited longest first, until the time budget runs out. Exports that ListenBrainz is still
  * preparing are checked once and left for the next run (or for when the user opens /stats).
+ * Every run is recorded in `cron_runs` (#36) for the dev dashboard: `ok`, `partial` (some users
+ * failed or didn't get their turn) or `error`.
  */
 export async function GET(request: NextRequest) {
   if (!authorized(request)) {
@@ -34,13 +39,36 @@ export async function GET(request: NextRequest) {
 
   const deadline = Date.now() + BUDGET_MS;
   const admin = createAdminClient();
+  const runId = await startCronRun(admin, JOB);
+  try {
+    return await syncAll(admin, runId, deadline);
+  } catch (error) {
+    await finishCronRun(admin, runId, {
+      status: "error",
+      error: error instanceof Error ? error.message : "unknown error",
+    });
+    throw error;
+  }
+}
+
+async function syncAll(
+  admin: ReturnType<typeof createAdminClient>,
+  runId: number | null,
+  deadline: number,
+) {
   const { data: connections, error } = await admin
     .from("listenbrainz_connections")
     .select("user_id")
     .or("sync_error.is.null,sync_error.neq.token_invalid")
     .order("last_synced_at", { ascending: true, nullsFirst: true })
     .limit(MAX_CONNECTIONS);
-  if (error) return NextResponse.json({ error: "could not load connections" }, { status: 500 });
+  if (error) {
+    await finishCronRun(admin, runId, {
+      status: "error",
+      error: `could not load connections: ${error.message}`,
+    });
+    return NextResponse.json({ error: "could not load connections" }, { status: 500 });
+  }
 
   const summary = {
     users: connections.length,
@@ -69,5 +97,9 @@ export async function GET(request: NextRequest) {
   }
 
   if (summary.added > 0) revalidatePath("/stats");
+  await finishCronRun(admin, runId, {
+    status: summary.failed > 0 || summary.unfinished > 0 ? "partial" : "ok",
+    summary,
+  });
   return NextResponse.json(summary);
 }

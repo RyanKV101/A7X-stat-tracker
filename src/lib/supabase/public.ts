@@ -1,6 +1,6 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
-import type { Database } from "@/types/database.types";
+import type { Database } from "@/types/database";
 
 import { supabasePublishableKey, supabaseUrl } from "./env";
 

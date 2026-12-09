@@ -37,6 +37,9 @@ async function DevGate({ children }: { children: ReactNode }) {
     { href: "/dev", label: "Users" },
     ...(hasDevPowers(role)
       ? [
+          { href: "/dev/dashboard", label: "Dashboard" },
+          { href: "/dev/audit", label: "Audit log" },
+          { href: "/dev/site", label: "Site switches" },
           { href: "/dev/unverified", label: "Unverified sign-ups" },
           { href: "/dev/quiz", label: "Quiz" },
           { href: "/dev/discography", label: "Discography" },

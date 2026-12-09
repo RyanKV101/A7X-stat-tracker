@@ -3,8 +3,19 @@ export function isDevPath(pathname: string): boolean {
   return pathname === "/dev" || pathname.startsWith("/dev/");
 }
 
-/** Sections only the owner and devs may open: unverified sign-ups (#34) and content (#35). */
-const DEV_ONLY_SECTIONS = ["/dev/unverified", "/dev/quiz", "/dev/discography", "/dev/titles"];
+/**
+ * Sections only the owner and devs may open: unverified sign-ups (#34), content (#35), and the
+ * dashboard, audit log and site switches (#36).
+ */
+const DEV_ONLY_SECTIONS = [
+  "/dev/dashboard",
+  "/dev/audit",
+  "/dev/site",
+  "/dev/unverified",
+  "/dev/quiz",
+  "/dev/discography",
+  "/dev/titles",
+];
 
 /** Panel paths only the owner and devs may open: mods get the 404 there too. */
 export function isDevOnlyPath(pathname: string): boolean {

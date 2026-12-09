@@ -3,8 +3,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 
 import type { QuizCategory, QuizDifficulty } from "./generated-questions";
+import { parseSources, type QuizSource } from "./sources";
 
-export type QuizSource = { title: string; url: string };
+export { parseSources, type QuizSource };
 
 /** An active question from the hand-checked bank (`quiz_questions`, #11). */
 export type BankQuestion = {
@@ -51,16 +52,4 @@ export async function getQuizBank(): Promise<BankQuestion[]> {
     explanation: row.explanation,
     sources: parseSources(row.source),
   }));
-}
-
-/**
- * `"Title — https://… | Title — https://…"` -> `[{ title, url }]`.
- * Parts without an http(s) URL are skipped, so a typo never renders a broken link.
- */
-export function parseSources(source: string | null): QuizSource[] {
-  if (!source) return [];
-  return source.split(" | ").flatMap((part) => {
-    const match = /^(.*?)\s+—\s+(https?:\/\/\S+)$/.exec(part.trim());
-    return match ? [{ title: match[1], url: match[2] }] : [];
-  });
 }

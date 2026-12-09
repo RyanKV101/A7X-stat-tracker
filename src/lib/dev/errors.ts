@@ -1,10 +1,16 @@
 /**
- * Messages for the errors of the #34 dev functions (codes and names in the migration
- * `20261208090000_dev_user_tools.sql`). Shared by the server actions.
+ * Messages for the errors of the dev functions (codes and names in the migrations
+ * `20261208090000_dev_user_tools.sql` (#34) and `20261208180000_dev_content.sql` (#35)). Shared by
+ * the server actions.
  */
 
 export type DevActionResult =
-  | { status: "ok"; message: string }
+  | {
+      status: "ok";
+      message: string;
+      /** Id of what was just created (#35: new quiz question or release). */
+      id?: number;
+    }
   | {
       status: "error";
       message: string;
@@ -46,6 +52,32 @@ const MESSAGES: Record<string, string> = {
   user_suspended: "This user is suspended. Lift the suspension first.",
   not_staff: "They're not on the team (anymore).",
   invalid_role: "Pick one of the roles.",
+  // #35 content
+  question_not_found: "This question doesn't exist anymore.",
+  album_not_found: "This release doesn't exist anymore.",
+  song_not_found: "This song doesn't exist anymore.",
+  invalid_slug: "Use lowercase letters, numbers and single hyphens for the slug.",
+  invalid_question: "Write a question of up to 300 characters.",
+  invalid_answers: "Fill in all 4 answers, each up to 120 characters.",
+  answers_not_distinct: "The 4 answers must all be different.",
+  correct_not_in_answers: "Mark which answer is right.",
+  invalid_explanation: "Write an explanation of up to 1,000 characters.",
+  invalid_source: "Every source needs a name and a full link (https://…).",
+  duplicate_question: "There's already a question with this text.",
+  invalid_title: "Write a title (up to 100 characters for a release, 150 for a song).",
+  invalid_album_type: "Pick a type.",
+  invalid_year: "Use a year between 1999 and 2100.",
+  invalid_cover_url: "Use a Spotify cover link (https://i.scdn.co/image/…), or leave it empty.",
+  invalid_position: "Use a disc from 1 to 20 and a track from 1 to 999.",
+  invalid_duration: "Use a length between 1 second and 2 hours.",
+  invalid_spotify_uri: "Spotify sent a link we can't use. Try the album again.",
+  no_songs: "Pick at least one song (and at most 100).",
+  duplicate_position: "Two songs have the same disc and track number.",
+  invalid_tiers: "There must be exactly 8 tiers.",
+  invalid_tier_name: "Every tier needs a name of up to 32 characters.",
+  duplicate_tier_name: "Every tier needs its own name.",
+  invalid_minutes: "Use whole minutes from 1 to 1,000,000.",
+  minutes_not_rising: "Minutes must rise from tier to tier in every range.",
 };
 
 /**
@@ -60,8 +92,12 @@ export function devErrorResult(
   }: { fields?: Record<string, string>; overrides?: Record<string, string> } = {},
 ): DevActionResult {
   if (error.code === "42501") return NO_ROLE;
-  const key =
-    error.code === "P0001" || error.code === "P0002" ? (error.message ?? "") : (error.code ?? "");
+  // Named errors: P0001/P0002, and since #35 also check violations (23514) raised with a name.
+  const named =
+    error.code === "P0001" ||
+    error.code === "P0002" ||
+    (error.code === "23514" && !!error.message && error.message in MESSAGES);
+  const key = named ? (error.message ?? "") : (error.code ?? "");
   const message = overrides[key] ?? MESSAGES[key];
   if (!message) return SOMETHING_WRONG;
   return fields[key]

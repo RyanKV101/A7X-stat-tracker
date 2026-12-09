@@ -10,7 +10,11 @@ import { cn } from "@/lib/cn";
 import { normalizeTitleLabel, TITLE_LABEL_MAX, titleLabelError } from "@/lib/dev/moderation";
 import { charCount } from "@/lib/profile/validation";
 import type { TitleOverride } from "@/lib/profile/title-override";
-import { LISTENER_TIERS, specialListenerTitle, tierNumeral } from "@/lib/stats/listener-title";
+import {
+  specialListenerTitle,
+  tierNumeral,
+  type ListenerTierConfig,
+} from "@/lib/stats/listener-title";
 
 import { DevActionButton, DevResult, disabledLook, useDevAction } from "./dev-action";
 
@@ -22,10 +26,13 @@ export function DevSpecialTitleForm({
   userId,
   name,
   current,
+  tiers,
 }: {
   userId: string;
   name: string;
   current: TitleOverride | null;
+  /** The listener titles from the database (#35). */
+  tiers: readonly ListenerTierConfig[];
 }) {
   const id = useId();
   const [tier, setTier] = useState(current?.tier ?? 8);
@@ -54,7 +61,9 @@ export function DevSpecialTitleForm({
           <>
             {name} has a special title now:{" "}
             <span className="ml-1 inline-flex align-middle">
-              <ListenerTitleBadge title={specialListenerTitle(current.tier, current.label)} />
+              <ListenerTitleBadge
+                title={specialListenerTitle(current.tier, current.label, tiers)}
+              />
             </span>
           </>
         ) : (
@@ -71,11 +80,11 @@ export function DevSpecialTitleForm({
         <fieldset className="flex flex-col gap-2">
           <legend className="text-foreground mb-2 text-sm font-medium">Tier</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {LISTENER_TIERS.map((option, index) => {
-              const level = index + 1;
+            {tiers.map((option) => {
+              const level = option.level;
               return (
                 <label
-                  key={option.id}
+                  key={level}
                   className={cn(
                     "group relative flex cursor-pointer items-center gap-2 rounded-sm border p-2 text-xs transition-colors",
                     "border-border-strong bg-ink-950 text-foreground hover:border-bone-400",
@@ -133,7 +142,7 @@ export function DevSpecialTitleForm({
             Preview
           </span>
           <div role="group" aria-labelledby={`${id}-preview`}>
-            <ListenerTitleBadge title={specialListenerTitle(tier, normalized || null)} />
+            <ListenerTitleBadge title={specialListenerTitle(tier, normalized || null, tiers)} />
           </div>
         </div>
 

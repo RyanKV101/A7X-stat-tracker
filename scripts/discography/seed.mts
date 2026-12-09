@@ -7,6 +7,9 @@
  *
  * Safe to re-run: albums upsert on `slug`; songs are matched on Spotify URI (or position + title),
  * so nothing is duplicated and existing song ids (and the plays pointing at them) stay the same.
+ *
+ * Since #35 the database leads: an album that was added or changed in the dev panel, or that has a
+ * song changed there (`panel_edited_at` set), is left alone completely. This only fills in the rest.
  * Uses the service role (SUPABASE_SECRET_KEY) because albums/songs are read-only for everyone else.
  * Point it at the local stack by overriding NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY.
  *
@@ -48,6 +51,7 @@ type SongRow = {
   duration_ms: number;
   spotify_uri: string | null;
   release_year: number;
+  panel_edited_at: string | null;
 };
 
 const args = new Set(process.argv.slice(2));
@@ -59,7 +63,7 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-type SongValues = Omit<SongRow, "id" | "album_id">;
+type SongValues = Omit<SongRow, "id" | "album_id" | "panel_edited_at">;
 
 function normalize(title: string): string {
   return title
@@ -168,9 +172,13 @@ async function main() {
 
   const { data: existingAlbums, error: albumsError } = await supabase
     .from("albums")
-    .select("id, slug");
+    .select("id, slug, panel_edited_at");
   if (albumsError) fail(`Reading albums failed: ${albumsError.message}`);
   const albumIds = new Map(existingAlbums.map((a) => [a.slug as string, a.id as number]));
+  const panelAlbums = new Set(
+    existingAlbums.filter((a) => a.panel_edited_at).map((a) => a.slug as string),
+  );
+  let kept = 0;
 
   let added = 0;
   let updated = 0;
@@ -178,6 +186,24 @@ async function main() {
   let removed = 0;
 
   for (const album of data.albums) {
+    const knownId = albumIds.get(album.slug);
+    const existing: SongRow[] = [];
+    if (knownId !== undefined) {
+      const { data: rows, error } = await supabase
+        .from("songs")
+        .select(
+          "id, album_id, title, disc_number, track_number, duration_ms, spotify_uri, release_year, panel_edited_at",
+        )
+        .eq("album_id", knownId);
+      if (error) fail(`Reading songs of ${album.slug} failed: ${error.message}`);
+      existing.push(...(rows as SongRow[]));
+    }
+    if (panelAlbums.has(album.slug) || existing.some((r) => r.panel_edited_at)) {
+      kept++;
+      console.log(`  = ${album.title.padEnd(32)} changed in the dev panel, kept as it is`);
+      continue;
+    }
+
     const albumRow = {
       slug: album.slug,
       title: album.title,
@@ -187,7 +213,7 @@ async function main() {
       spotify_uri: album.spotifyUri,
     };
 
-    let albumId = albumIds.get(album.slug);
+    let albumId = knownId;
     if (!dryRun) {
       const { data: saved, error } = await supabase
         .from("albums")
@@ -196,18 +222,6 @@ async function main() {
         .single();
       if (error) fail(`Saving album ${album.slug} failed: ${error.message}`);
       albumId = saved.id as number;
-    }
-
-    const existing: SongRow[] = [];
-    if (albumId !== undefined) {
-      const { data: rows, error } = await supabase
-        .from("songs")
-        .select(
-          "id, album_id, title, disc_number, track_number, duration_ms, spotify_uri, release_year",
-        )
-        .eq("album_id", albumId);
-      if (error) fail(`Reading songs of ${album.slug} failed: ${error.message}`);
-      existing.push(...(rows as SongRow[]));
     }
 
     const plan = planSongs(album.songs, existing);
@@ -263,7 +277,7 @@ async function main() {
 
   console.log(
     `\n${dryRun ? "Would add" : "Added"} ${added}, ${dryRun ? "update" : "updated"} ${updated}, ` +
-      `${unchanged} unchanged${prune ? `, ${dryRun ? "delete" : "deleted"} ${removed}` : ""}.`,
+      `${unchanged} unchanged, ${kept} ${kept === 1 ? "album" : "albums"} kept from the dev panel${prune ? `, ${dryRun ? "delete" : "deleted"} ${removed}` : ""}.`,
   );
   if (!prune && !dryRun) {
     console.log(

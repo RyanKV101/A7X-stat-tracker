@@ -18,7 +18,7 @@ import {
 import { formatStatsDate } from "@/lib/stats/export-request";
 import type { FunFacts } from "@/lib/stats/fun-facts";
 import type { Precision } from "@/lib/stats/listening";
-import { listenerTitle } from "@/lib/stats/listener-title";
+import { listenerTitle, type ListenerTierConfig } from "@/lib/stats/listener-title";
 import {
   formatCount,
   formatMinutes,
@@ -78,13 +78,16 @@ const PRECISION_BADGES: Record<Precision, "success" | "gold" | "outline"> = {
  * out), written with `replaceState` like the song filters (#10). `dataUpTo` = how far the
  * Spotify file reaches when ListenBrainz isn't connected (used in the empty-range message).
  * With `ownerName` (#30, someone else's profile) the copy talks about them instead of "you".
+ * `tiers` = the listener titles from the database (#35, `loadListenerTiers`).
  */
 export function ListeningStats({
   stats,
   funFacts,
   dataUpTo,
   ownerName,
+  tiers,
 }: {
+  tiers: readonly ListenerTierConfig[];
   stats: Record<ListeningRange, RangeStats>;
   /** Null when only the fun facts failed to load (#25). */
   funFacts: Record<ListeningRange, FunFacts> | null;
@@ -128,6 +131,7 @@ export function ListeningStats({
                 funFacts={funFacts ? funFacts[key] : null}
                 dataUpTo={dataUpTo}
                 ownerName={ownerName}
+                tiers={tiers}
               />
             </TabsContent>
           ))}
@@ -142,7 +146,9 @@ function RangePanel({
   funFacts,
   dataUpTo,
   ownerName,
+  tiers,
 }: {
+  tiers: readonly ListenerTierConfig[];
   stats: RangeStats;
   funFacts: FunFacts | null;
   dataUpTo: string | null;
@@ -185,7 +191,7 @@ function RangePanel({
         )}
       </div>
 
-      <ListenerTitleCard title={listenerTitle(stats.range, stats.msPlayed)} />
+      <ListenerTitleCard title={listenerTitle(stats.range, stats.msPlayed, tiers)} />
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile

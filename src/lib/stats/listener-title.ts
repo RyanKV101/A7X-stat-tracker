@@ -4,32 +4,48 @@ import { formatCount, msToMinutes, type ListeningRange } from "./listening-stats
  * Listener titles (#26): eight tiers named after Avenged Sevenfold albums and songs, earned with
  * minutes listened in a range. Every range has its own thresholds, so a month needs far fewer
  * minutes than lifetime for the same title. Minutes include short plays and ListenBrainz
- * estimates (same total as the "Minutes" tile). Pure, so the client can use it too.
+ * estimates (same total as the "Minutes" tile). Pure, so the client can use it too. Names and
+ * thresholds are edited in the dev panel since #35.
  */
 
-export const LISTENER_TIERS = [
-  { id: "bat-country-tourist", title: "Bat Country Tourist" },
-  { id: "unholy-confessor", title: "Unholy Confessor" },
-  { id: "sidewinder", title: "Sidewinder" },
-  { id: "city-of-evil-resident", title: "City of Evil Resident" },
-  { id: "nightmare-survivor", title: "Nightmare Survivor" },
-  { id: "shepherd-of-fire", title: "Shepherd of Fire" },
-  { id: "deathbat-devotee", title: "Deathbat Devotee" },
-  { id: "hail-to-the-king", title: "Hail to the King" },
-] as const;
-
-export type ListenerTierId = (typeof LISTENER_TIERS)[number]["id"];
-
-/** Minimum minutes per tier (same order as `LISTENER_TIERS`), per range. */
-export const LISTENER_TITLE_THRESHOLDS: Record<ListeningRange, readonly number[]> = {
-  month: [5, 15, 45, 120, 300, 600, 1_000, 1_800],
-  "half-year": [15, 75, 250, 750, 1_750, 3_500, 6_000, 10_000],
-  year: [30, 150, 500, 1_500, 3_500, 7_000, 12_000, 20_000],
-  lifetime: [60, 300, 1_000, 3_000, 7_500, 15_000, 30_000, 60_000],
+/**
+ * One listener title with its minimum minutes per range. Since #35 the tiers live in the database
+ * (`listener_title_tiers`, edited in the dev panel) and are loaded with `loadListenerTiers()`
+ * (`listener-tiers.ts`); these pure helpers take them as an argument. There are always 8 tiers
+ * (the emblem styles and special titles (#34) use levels 1-8), rising per range.
+ */
+export type ListenerTierConfig = {
+  /** 1-8. */
+  level: number;
+  title: string;
+  /** Minimum minutes for this tier, per range. */
+  thresholds: Record<ListeningRange, number>;
 };
 
+export const LISTENER_TIER_COUNT = 8;
+
+/** The tiers of #26, used until the database answers (and as the fallback when it can't). */
+export const DEFAULT_LISTENER_TIERS: readonly ListenerTierConfig[] = [
+  ["Bat Country Tourist", 5, 15, 30, 60],
+  ["Unholy Confessor", 15, 75, 150, 300],
+  ["Sidewinder", 45, 250, 500, 1_000],
+  ["City of Evil Resident", 120, 750, 1_500, 3_000],
+  ["Nightmare Survivor", 300, 1_750, 3_500, 7_500],
+  ["Shepherd of Fire", 600, 3_500, 7_000, 15_000],
+  ["Deathbat Devotee", 1_000, 6_000, 12_000, 30_000],
+  ["Hail to the King", 1_800, 10_000, 20_000, 60_000],
+].map(([title, month, halfYear, year, lifetime], index) => ({
+  level: index + 1,
+  title: title as string,
+  thresholds: {
+    month: month as number,
+    "half-year": halfYear as number,
+    year: year as number,
+    lifetime: lifetime as number,
+  },
+}));
+
 export type ListenerTier = {
-  id: ListenerTierId;
   title: string;
   /** 1-8. */
   level: number;
@@ -51,25 +67,29 @@ export type ListenerTitle = {
   progress: number;
 };
 
-export const LISTENER_TIER_COUNT = LISTENER_TIERS.length;
-
-function tierAt(range: ListeningRange, index: number): ListenerTier | null {
-  const tier = LISTENER_TIERS[index];
-  const min = LISTENER_TITLE_THRESHOLDS[range][index];
-  if (!tier || min === undefined) return null;
-  return { id: tier.id, title: tier.title, level: index + 1, minMinutes: min };
+function tierAt(
+  tiers: readonly ListenerTierConfig[],
+  range: ListeningRange,
+  index: number,
+): ListenerTier | null {
+  const tier = tiers[index];
+  if (!tier) return null;
+  return { title: tier.title, level: tier.level, minMinutes: tier.thresholds[range] };
 }
 
 /** Title for `msPlayed` listened in `range`. */
-export function listenerTitle(range: ListeningRange, msPlayed: number): ListenerTitle {
+export function listenerTitle(
+  range: ListeningRange,
+  msPlayed: number,
+  tiers: readonly ListenerTierConfig[] = DEFAULT_LISTENER_TIERS,
+): ListenerTitle {
   const minutes = Math.max(0, msToMinutes(Number.isFinite(msPlayed) ? msPlayed : 0));
-  const thresholds = LISTENER_TITLE_THRESHOLDS[range];
   let index = -1;
-  for (let i = 0; i < thresholds.length; i++) {
-    if (minutes >= thresholds[i]) index = i;
+  for (let i = 0; i < tiers.length; i++) {
+    if (minutes >= tiers[i].thresholds[range]) index = i;
   }
-  const tier = index >= 0 ? tierAt(range, index) : null;
-  const next = tierAt(range, index + 1);
+  const tier = index >= 0 ? tierAt(tiers, range, index) : null;
+  const next = tierAt(tiers, range, index + 1);
   if (!next) return { range, minutes, tier, next: null, minutesToNext: 0, progress: 1 };
 
   const from = tier?.minMinutes ?? 0;
@@ -86,19 +106,73 @@ export function listenerTitle(range: ListeningRange, msPlayed: number): Listener
 
 /**
  * A special title given by the team (#34): the emblem of `tier` (1-8) with `label` as its text, or
- * the tier's own name without one. Not tied to minutes, so there's no next tier or progress.
+ * the tier's own name without one (so renaming a tier in #35 renames these too). Not tied to
+ * minutes, so there's no next tier or progress.
  */
-export function specialListenerTitle(tier: number, label: string | null): ListenerTitle {
-  const index = Math.min(LISTENER_TIERS.length, Math.max(1, Math.round(tier))) - 1;
-  const base = LISTENER_TIERS[index];
+export function specialListenerTitle(
+  tier: number,
+  label: string | null,
+  tiers: readonly ListenerTierConfig[] = DEFAULT_LISTENER_TIERS,
+): ListenerTitle {
+  const index = Math.min(tiers.length, Math.max(1, Math.round(tier))) - 1;
+  const base = tiers[index];
   return {
     range: "lifetime",
     minutes: 0,
-    tier: { id: base.id, title: label || base.title, level: index + 1, minMinutes: 0 },
+    tier: { title: label || base.title, level: base.level, minMinutes: 0 },
     next: null,
     minutesToNext: 0,
     progress: 1,
   };
+}
+
+/** One `listener_title_tiers` row (#35). */
+export type ListenerTierRow = {
+  level: number;
+  name: string;
+  min_month: number;
+  min_half_year: number;
+  min_year: number;
+  min_lifetime: number;
+};
+
+/**
+ * Rows from the database -> tiers, or null when they don't make a valid set (not exactly levels
+ * 1-8, or minutes that don't rise), so a broken table never gives wrong titles.
+ */
+export function toListenerTiers(rows: readonly ListenerTierRow[]): ListenerTierConfig[] | null {
+  const tiers = [...rows]
+    .sort((a, b) => a.level - b.level)
+    .map((row) => ({
+      level: row.level,
+      title: row.name,
+      thresholds: {
+        month: row.min_month,
+        "half-year": row.min_half_year,
+        year: row.min_year,
+        lifetime: row.min_lifetime,
+      },
+    }));
+  return listenerTiersError(tiers) ? null : tiers;
+}
+
+/** Why a set of tiers can't be used, or null. Also the panel's last check before saving. */
+export function listenerTiersError(tiers: readonly ListenerTierConfig[]): string | null {
+  if (tiers.length !== LISTENER_TIER_COUNT || tiers.some((t, i) => t.level !== i + 1)) {
+    return "There must be exactly 8 tiers.";
+  }
+  const ranges = Object.keys(tiers[0].thresholds) as ListeningRange[];
+  for (const range of ranges) {
+    for (let i = 0; i < tiers.length; i++) {
+      const min = tiers[i].thresholds[range];
+      if (!Number.isInteger(min) || min < 1)
+        return "Every threshold must be a whole number above 0.";
+      if (i > 0 && min <= tiers[i - 1].thresholds[range]) {
+        return "Thresholds must rise from tier to tier.";
+      }
+    }
+  }
+  return null;
 }
 
 /** "120 more minutes to Sidewinder", or null at the top tier. */

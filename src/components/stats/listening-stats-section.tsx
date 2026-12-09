@@ -4,6 +4,7 @@ import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 import { createClient } from "@/lib/supabase/server";
 import { formatStatsDate } from "@/lib/stats/export-request";
 import type { ListeningCoverage } from "@/lib/stats/listening";
+import { loadListenerTiers } from "@/lib/stats/listener-tiers";
 import { loadAllListeningStats } from "@/lib/stats/load-listening-stats";
 
 import { ListeningSources } from "./listening-sources";
@@ -32,7 +33,10 @@ export async function ListeningStatsSection({
   now: Date;
 }) {
   // Fun facts (#25) load next to the stats; when only they fail, the stats still show.
-  const loaded = await loadAllListeningStats(await createClient(), userId, now);
+  const [loaded, tiers] = await Promise.all([
+    loadAllListeningStats(await createClient(), userId, now),
+    loadListenerTiers(),
+  ]);
 
   if (!loaded) {
     return (
@@ -53,7 +57,12 @@ export async function ListeningStatsSection({
   return (
     <div className="flex flex-col gap-5">
       {stale && dataUpTo && <StaleDataNotice dataUpTo={dataUpTo} />}
-      <ListeningStats stats={loaded.stats} funFacts={loaded.funFacts} dataUpTo={dataUpTo} />
+      <ListeningStats
+        stats={loaded.stats}
+        funFacts={loaded.funFacts}
+        dataUpTo={dataUpTo}
+        tiers={tiers}
+      />
       <ListeningSources spotify={coverage !== null} listenBrainz={listenBrainz !== null} />
     </div>
   );

@@ -3,9 +3,14 @@ export function isDevPath(pathname: string): boolean {
   return pathname === "/dev" || pathname.startsWith("/dev/");
 }
 
-/** Panel paths only the owner and devs may open (#34): mods get the 404 there too. */
+/** Sections only the owner and devs may open: unverified sign-ups (#34) and content (#35). */
+const DEV_ONLY_SECTIONS = ["/dev/unverified", "/dev/quiz", "/dev/discography", "/dev/titles"];
+
+/** Panel paths only the owner and devs may open: mods get the 404 there too. */
 export function isDevOnlyPath(pathname: string): boolean {
-  return pathname === "/dev/unverified" || pathname.startsWith("/dev/unverified/");
+  return DEV_ONLY_SECTIONS.some(
+    (section) => pathname === section || pathname.startsWith(`${section}/`),
+  );
 }
 
 /** Who the proxy lets through on a path: `staff` (any role), `dev` (owner + dev) or everyone. */

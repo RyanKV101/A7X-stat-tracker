@@ -8,6 +8,9 @@
  * Safe to re-run: questions are matched on `slug`, so their ids (and the quiz_attempts pointing at
  * them) stay the same when a question is reworded. Questions removed from the JSON are set to
  * `is_active = false` (hidden from the quiz, attempts kept) unless --prune is passed.
+ *
+ * Since #35 the database leads: questions added or changed in the dev panel (`panel_edited_at` set)
+ * are never updated, deactivated or deleted by this script. It only fills in what's missing.
  * Uses the service role (SUPABASE_SECRET_KEY) because quiz_questions is read-only for everyone else.
  *
  * Self-contained on purpose: Node runs this file directly (type stripping), so no local imports.
@@ -47,7 +50,7 @@ type Values = {
   source: string;
   is_active: boolean;
 };
-type Row = Values & { id: number };
+type Row = Values & { id: number; panel_edited_at: string | null };
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has("--dry-run");
@@ -148,19 +151,25 @@ async function main() {
   const { data: rows, error: readError } = await supabase
     .from("quiz_questions")
     .select(
-      "id, slug, question, answers, correct_answer, difficulty, category, explanation, source, is_active",
+      "id, slug, question, answers, correct_answer, difficulty, category, explanation, source, is_active, panel_edited_at",
     );
   if (readError) fail(`Reading quiz_questions failed: ${readError.message}`);
   const existing = new Map((rows as Row[]).map((r) => [r.slug, r]));
 
   const inserts: Values[] = [];
   const updates: { id: number; slug: string; values: Partial<Values> }[] = [];
+  const kept: Row[] = [];
   let unchanged = 0;
   for (const q of data.questions) {
     const values = toValues(q);
     const row = existing.get(q.slug);
     if (!row) {
       inserts.push(values);
+      continue;
+    }
+    if (row.panel_edited_at) {
+      if (changedKeys(values, row).length) kept.push(row);
+      else unchanged++;
       continue;
     }
     const changed = changedKeys(values, row);
@@ -174,10 +183,12 @@ async function main() {
     }
   }
   const inJson = new Set(data.questions.map((q) => q.slug));
-  const stale = [...existing.values()].filter((r) => !inJson.has(r.slug));
+  // Questions made in the panel aren't in the JSON; they're not stale.
+  const stale = [...existing.values()].filter((r) => !inJson.has(r.slug) && !r.panel_edited_at);
   const toDeactivate = prune ? [] : stale.filter((r) => r.is_active);
 
   for (const u of updates) console.log(`  ~ ${u.slug}: ${Object.keys(u.values).join(", ")}`);
+  for (const r of kept) console.log(`  = ${r.slug}: changed in the dev panel, kept as it is`);
   for (const r of stale) {
     console.log(
       `  - ${r.slug}: no longer in the JSON${prune ? " (delete)" : r.is_active ? " (deactivate)" : " (already inactive)"}`,
@@ -218,7 +229,7 @@ async function main() {
   const verb = (now: string, later: string) => (dryRun ? later : now);
   console.log(
     `\n${verb("Added", "Would add")} ${inserts.length}, ${verb("updated", "update")} ${updates.length}, ` +
-      `${unchanged} unchanged, ` +
+      `${unchanged} unchanged, ${kept.length} kept from the dev panel, ` +
       (prune
         ? `${verb("deleted", "delete")} ${stale.length}.`
         : `${verb("deactivated", "deactivate")} ${toDeactivate.length}.`),

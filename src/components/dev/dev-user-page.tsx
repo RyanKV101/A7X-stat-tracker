@@ -11,6 +11,7 @@ import { listStaff } from "@/lib/dev/team";
 import { getProfileById } from "@/lib/profile/profile";
 import { getTagsForProfiles } from "@/lib/profile/tags";
 import { getTitleOverride } from "@/lib/profile/title-override";
+import { loadListenerTiers } from "@/lib/stats/listener-tiers";
 
 import { DevAccountSection } from "./dev-account-section";
 import { DevListeningSection } from "./dev-listening-section";
@@ -27,11 +28,12 @@ import { ProfileTagsEditor } from "./profile-tags-editor";
  * sections show a note instead. Unknown ids are a 404. Render inside the panel gate.
  */
 export async function DevUserPage({ userId }: { userId: string }) {
-  const [result, viewer, role, team] = await Promise.all([
+  const [result, viewer, role, team, tiers] = await Promise.all([
     getProfileById(userId),
     getCurrentUser(),
     getStaffRole(),
     listStaff(),
+    loadListenerTiers(),
   ]);
   if (result.status === "not-found") notFound();
 
@@ -167,6 +169,7 @@ export async function DevUserPage({ userId }: { userId: string }) {
             userId={profile.id}
             name={name}
             current={special}
+            tiers={tiers}
           />
         ) : (
           staffNote

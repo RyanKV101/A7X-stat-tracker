@@ -70,6 +70,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      cron_runs: {
+        Row: {
+          error: string | null;
+          finished_at: string | null;
+          id: number;
+          job: string;
+          started_at: string;
+          status: string;
+          summary: Json | null;
+        };
+        Insert: {
+          error?: string | null;
+          finished_at?: string | null;
+          id?: never;
+          job: string;
+          started_at?: string;
+          status?: string;
+          summary?: Json | null;
+        };
+        Update: {
+          error?: string | null;
+          finished_at?: string | null;
+          id?: never;
+          job?: string;
+          started_at?: string;
+          status?: string;
+          summary?: Json | null;
+        };
+        Relationships: [];
+      };
       dev_audit_log: {
         Row: {
           action: string;
@@ -609,6 +639,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_settings: {
+        Row: {
+          announcement_enabled: boolean;
+          announcement_text: string | null;
+          id: boolean;
+          signups_enabled: boolean;
+          spotify_uploads_enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          announcement_enabled?: boolean;
+          announcement_text?: string | null;
+          id?: boolean;
+          signups_enabled?: boolean;
+          spotify_uploads_enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          announcement_enabled?: boolean;
+          announcement_text?: string | null;
+          id?: boolean;
+          signups_enabled?: boolean;
+          spotify_uploads_enabled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       songs: {
         Row: {
           album_id: number;
@@ -764,6 +821,26 @@ export type Database = {
         };
       };
       dev_assert: { Args: Record<PropertyKey, never>; Returns: string };
+      dev_audit_log_filters: { Args: Record<PropertyKey, never>; Returns: Json };
+      dev_audit_log_page: {
+        Args: {
+          p_action?: string;
+          p_actor?: string;
+          p_before?: number;
+          p_limit?: number;
+          p_user?: string;
+        };
+        Returns: {
+          action: string;
+          actor_id: string;
+          actor_username: string;
+          created_at: string;
+          details: Json;
+          id: number;
+          target_user_id: string;
+          target_username: string;
+        }[];
+      };
       dev_check_target: {
         Args: { p_actor: string; p_target: string };
         Returns: undefined;
@@ -789,6 +866,7 @@ export type Database = {
         Args: { p_album: Json; p_songs: Json };
         Returns: number;
       };
+      dev_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       dev_delete_plays: {
         Args: {
           p_redo?: boolean;
@@ -944,6 +1022,10 @@ export type Database = {
           verified: boolean;
         }[];
       };
+      dev_set_feature: {
+        Args: { p_enabled: boolean; p_feature: string };
+        Returns: boolean;
+      };
       dev_set_listener_title: {
         Args: { p_label: string; p_tier: number; p_user_id: string };
         Returns: boolean;
@@ -965,6 +1047,10 @@ export type Database = {
           p_release_year: number;
           p_title: string;
         };
+        Returns: boolean;
+      };
+      dev_update_announcement: {
+        Args: { p_enabled: boolean; p_text: string };
         Returns: boolean;
       };
       dev_update_listener_titles: { Args: { p_tiers: Json }; Returns: boolean };
@@ -1026,6 +1112,7 @@ export type Database = {
       };
       dev_user_details: { Args: { p_user_id: string }; Returns: Json };
       email_registered: { Args: { p_email: string }; Returns: boolean };
+      feature_enabled: { Args: { p_feature: string }; Returns: boolean };
       is_dev: { Args: Record<PropertyKey, never>; Returns: boolean };
       listener_title_minutes: { Args: { p_user_id: string }; Returns: number };
       listening_fun_facts: {

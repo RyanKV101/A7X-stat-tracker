@@ -16,6 +16,7 @@ import {
   type SyncStepResult,
   syncListenBrainzStep,
 } from "@/lib/listenbrainz/sync";
+import { loadSiteSettings } from "@/lib/site-settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -71,6 +72,9 @@ const SAVE_FAILED =
   "Saving your plays failed. Please try again; plays that were saved won't be counted twice.";
 const SONGS_CHANGED =
   "Our song list changed during your upload. Reload the page and upload the file again.";
+/** Spotify uploads switched off in the dev panel (#36). */
+const UPLOADS_PAUSED =
+  "Spotify uploads are paused for now. Plays that were already saved are kept; please try again later.";
 const BROKEN_PLAYS =
   "Some plays in this file look broken. Download your export from Spotify again and retry.";
 
@@ -93,6 +97,9 @@ export async function importSpotifyPlays(plays: unknown): Promise<ImportBatchRes
     valid.push(checked);
   }
 
+  if (!(await loadSiteSettings()).spotifyUploadsEnabled) {
+    return { status: "error", message: UPLOADS_PAUSED };
+  }
   const { supabase, userId } = await currentUser();
   if (!userId) return { status: "error", message: NOT_LOGGED_IN };
 
@@ -114,6 +121,8 @@ export async function importSpotifyPlays(plays: unknown): Promise<ImportBatchRes
 
   if (error) {
     // 23503 = foreign key: a song id that no longer exists (re-seed during the upload).
+    // 42501 = the insert policy refused it: uploads were switched off during the upload (#36).
+    if (error.code === "42501") return { status: "error", message: UPLOADS_PAUSED };
     return { status: "error", message: error.code === "23503" ? SONGS_CHANGED : SAVE_FAILED };
   }
   return { status: "ok", added: data.length };
@@ -150,7 +159,12 @@ export async function finishSpotifyImport(input: {
     export_end_date: new Date(end).toISOString(),
     plays_imported: playsImported,
   });
-  if (error) return { status: "error", message: SOMETHING_WENT_WRONG };
+  if (error) {
+    return {
+      status: "error",
+      message: error.code === "42501" ? UPLOADS_PAUSED : SOMETHING_WENT_WRONG,
+    };
+  }
 
   // Best effort: a leftover request only means the waiting card shows until "Stop waiting".
   await supabase.from("spotify_export_requests").delete().eq("user_id", userId);

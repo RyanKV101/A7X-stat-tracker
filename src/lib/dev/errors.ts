@@ -1,7 +1,7 @@
 /**
  * Messages for the errors of the dev functions (codes and names in the migrations
- * `20261208090000_dev_user_tools.sql` (#34) and `20261208180000_dev_content.sql` (#35)). Shared by
- * the server actions.
+ * `20261208090000_dev_user_tools.sql` (#34), `20261208180000_dev_content.sql` (#35) and
+ * `20261209090000_dev_dashboard.sql` (#36)). Shared by the server actions.
  */
 
 export type DevActionResult =
@@ -78,6 +78,9 @@ const MESSAGES: Record<string, string> = {
   duplicate_tier_name: "Every tier needs its own name.",
   invalid_minutes: "Use whole minutes from 1 to 1,000,000.",
   minutes_not_rising: "Minutes must rise from tier to tier in every range.",
+  // #36 site switches
+  announcement_text_required: "Write the text of the banner.",
+  invalid_announcement_text: "Keep the banner to 200 characters, without special characters.",
 };
 
 /**

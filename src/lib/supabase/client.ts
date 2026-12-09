@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-import type { Database } from "@/types/database.types";
+import type { Database } from "@/types/database";
 
 import { supabasePublishableKey, supabaseUrl } from "./env";
 

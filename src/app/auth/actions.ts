@@ -17,6 +17,7 @@ import {
   validateUsername,
 } from "@/lib/auth/validation";
 import { usernameAvailability } from "@/lib/auth/username";
+import { loadSiteSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 
 // ---------------------------------------------------------------------------
@@ -30,6 +31,9 @@ export type SignUpState = FormState<SignUpField> & {
   /** The email already belongs to an account: the form offers log in / reset password. */
   emailTaken?: boolean;
 };
+
+/** Sign-ups switched off in the dev panel (#36). */
+const SIGNUPS_CLOSED = "Sign-ups are closed for now. Please check back later.";
 
 export async function signUp(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
   const username = formText(formData, "username");
@@ -47,6 +51,10 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   if (passwordError) fieldErrors.password = passwordError;
   else if (password !== confirmPassword) fieldErrors.confirmPassword = "The passwords don't match.";
   if (Object.keys(fieldErrors).length > 0) return { status: "error", fieldErrors, values };
+
+  if (!(await loadSiteSettings()).signupsEnabled) {
+    return { status: "error", message: SIGNUPS_CLOSED, values };
+  }
 
   const supabase = await createClient();
 
@@ -75,10 +83,13 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
 
   if (error) {
     // The trigger failed: almost always someone grabbing the username a moment ago.
+    // Since #36 it can also be the sign-up switch, turned off after this page was cached.
     if (error.code === "unexpected_failure" || /database error/i.test(error.message)) {
       if ((await usernameAvailability(supabase, username)) === "taken") {
         return { status: "error", fieldErrors: { username: USERNAME_TAKEN }, values };
       }
+      const { data: open } = await supabase.rpc("feature_enabled", { p_feature: "signups" });
+      if (open === false) return { status: "error", message: SIGNUPS_CLOSED, values };
     }
     if (error.code === "weak_password") {
       return { status: "error", fieldErrors: { password: authErrorMessage(error) }, values };

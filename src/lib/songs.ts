@@ -12,6 +12,8 @@ export type SongAlbum = {
 
 export type SongListItem = {
   id: number;
+  /** Fixed, readable id for share links: `/songs?song=<slug>` (#45). */
+  slug: string;
   title: string;
   discNumber: number;
   trackNumber: number;
@@ -19,6 +21,8 @@ export type SongListItem = {
   /** `spotify:track:...`, used to match uploaded Spotify plays (#20). */
   spotifyUri: string | null;
   album: SongAlbum;
+  /** Written by Ryan in the dev panel (#45); paragraphs split by a blank line. */
+  backstory: string | null;
 };
 
 /**
@@ -36,7 +40,7 @@ export async function getSongs(): Promise<SongListItem[]> {
   const { data, error } = await supabase
     .from("songs")
     .select(
-      "id, title, disc_number, track_number, duration_ms, spotify_uri, album:albums!inner(id, slug, title, release_year, cover_url)",
+      "id, slug, title, backstory, disc_number, track_number, duration_ms, spotify_uri, album:albums!inner(id, slug, title, release_year, cover_url)",
     );
 
   if (error) throw new Error(`Could not load songs: ${error.message}`);
@@ -44,7 +48,9 @@ export async function getSongs(): Promise<SongListItem[]> {
   return data
     .map((song): SongListItem => ({
       id: song.id,
+      slug: song.slug,
       title: song.title,
+      backstory: song.backstory,
       discNumber: song.disc_number,
       trackNumber: song.track_number,
       durationMs: song.duration_ms,

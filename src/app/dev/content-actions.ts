@@ -9,6 +9,7 @@ import {
   albumSlugError,
   ALBUM_TYPES,
   parseDuration,
+  SONG_FIELDS,
   songDraftErrors,
   spotifyAlbumId,
   type AlbumDraft,
@@ -30,6 +31,7 @@ import { hasDevPowers } from "@/lib/dev/roles";
 import { readSpotifyAlbum, toReleasePreview } from "@/lib/dev/spotify";
 import { formatSources } from "@/lib/quiz/sources";
 import { LISTENER_TITLES_TAG } from "@/lib/stats/listener-tiers";
+import { normalizeBackstory } from "@/lib/song-backstory";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -240,19 +242,11 @@ export async function updateAlbum(id: number, input: AlbumDraft): Promise<DevAct
 
 export async function updateSong(id: number, input: SongDraft): Promise<DevActionResult> {
   if (!(await devsOnly())) return NO_ROLE;
-  if (
-    !isId(id) ||
-    !input ||
-    (["title", "discNumber", "trackNumber", "duration", "releaseYear"] as const).some(
-      (k) => typeof input[k] !== "string",
-    )
-  ) {
+  if (!isId(id) || !input || SONG_FIELDS.some((k) => typeof input[k] !== "string")) {
     return SOMETHING_WRONG;
   }
   const errors = songDraftErrors(input);
-  const field = (["title", "discNumber", "trackNumber", "duration", "releaseYear"] as const).find(
-    (f) => errors[f],
-  );
+  const field = SONG_FIELDS.find((f) => errors[f]);
   if (field) return { status: "error", field, message: errors[field] ?? "" };
 
   return attempt(
@@ -264,6 +258,7 @@ export async function updateSong(id: number, input: SongDraft): Promise<DevActio
         p_track: Number(input.trackNumber.trim()),
         p_duration_ms: parseDuration(input.duration) ?? 0,
         p_release_year: Number(input.releaseYear.trim()),
+        p_backstory: normalizeBackstory(input.backstory) || null,
       });
       if (error) return error;
       if (!data) return { status: "ok", message: "Nothing changed." };
@@ -277,6 +272,7 @@ export async function updateSong(id: number, input: SongDraft): Promise<DevActio
         invalid_position: "trackNumber",
         invalid_duration: "duration",
         invalid_year: "releaseYear",
+        invalid_backstory: "backstory",
       },
       overrides: { "23505": "Another song on this release already has this disc and track." },
     },

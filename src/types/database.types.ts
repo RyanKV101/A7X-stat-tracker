@@ -678,12 +678,14 @@ export type Database = {
       songs: {
         Row: {
           album_id: number;
+          backstory: string | null;
           created_at: string;
           disc_number: number;
           duration_ms: number;
           id: number;
           panel_edited_at: string | null;
           release_year: number;
+          slug: string;
           spotify_uri: string | null;
           title: string;
           track_number: number;
@@ -691,24 +693,28 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           album_id: number;
+          backstory?: string | null;
           created_at?: string;
           disc_number?: number;
           duration_ms: number;
           id?: never;
           panel_edited_at?: string | null;
           release_year: number;
+          slug?: string;
           spotify_uri?: string | null;
           title: string;
           track_number: number;
         };
         Update: {
           album_id?: number;
+          backstory?: string | null;
           created_at?: string;
           disc_number?: number;
           duration_ms?: number;
           id?: never;
           panel_edited_at?: string | null;
           release_year?: number;
+          slug?: string;
           spotify_uri?: string | null;
           title?: string;
           track_number?: number;
@@ -1114,6 +1120,7 @@ export type Database = {
       };
       dev_update_song: {
         Args: {
+          p_backstory: string;
           p_disc: number;
           p_duration_ms: number;
           p_id: number;

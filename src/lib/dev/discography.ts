@@ -1,5 +1,7 @@
 import type { Database } from "@/types/database.types";
 
+import { backstoryError } from "@/lib/song-backstory";
+
 import { normalizeContentText, slugify, SLUG_PATTERN } from "./quiz";
 
 /**
@@ -50,6 +52,8 @@ export type DevAlbum = {
 
 export type DevSong = {
   id: number;
+  /** Fixed: share links use it (`/songs?song=<slug>`, #45). */
+  slug: string;
   title: string;
   discNumber: number;
   trackNumber: number;
@@ -57,6 +61,7 @@ export type DevSong = {
   releaseYear: number;
   spotifyUri: string | null;
   panelEditedAt: string | null;
+  backstory: string | null;
 };
 
 export type AlbumDraft = {
@@ -73,6 +78,8 @@ export type SongDraft = {
   /** "m:ss". */
   duration: string;
   releaseYear: string;
+  /** Plain text, a blank line starts a new paragraph; empty = no backstory (#45). */
+  backstory: string;
 };
 
 function length(text: string): number {
@@ -119,7 +126,18 @@ export function formatDurationInput(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export type SongField = "title" | "discNumber" | "trackNumber" | "duration" | "releaseYear";
+export type SongField =
+  "title" | "discNumber" | "trackNumber" | "duration" | "releaseYear" | "backstory";
+
+/** Song form fields in screen order (first error gets focus). */
+export const SONG_FIELDS = [
+  "title",
+  "discNumber",
+  "trackNumber",
+  "duration",
+  "releaseYear",
+  "backstory",
+] as const satisfies SongField[];
 
 export function songDraftErrors(draft: SongDraft): Partial<Record<SongField, string>> {
   const errors: Partial<Record<SongField, string>> = {};
@@ -139,6 +157,8 @@ export function songDraftErrors(draft: SongDraft): Partial<Record<SongField, str
   if (year === null || year < YEAR_MIN || year > YEAR_MAX) {
     errors.releaseYear = `Use a year between ${YEAR_MIN} and ${YEAR_MAX}.`;
   }
+  const backstory = backstoryError(draft.backstory);
+  if (backstory) errors.backstory = backstory;
   return errors;
 }
 
@@ -149,6 +169,7 @@ export function toSongDraft(song: DevSong): SongDraft {
     trackNumber: String(song.trackNumber),
     duration: formatDurationInput(song.durationMs),
     releaseYear: String(song.releaseYear),
+    backstory: song.backstory ?? "",
   };
 }
 

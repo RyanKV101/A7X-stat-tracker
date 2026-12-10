@@ -30,6 +30,7 @@ import {
 } from "@/lib/profile/validation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { revalidateListeningPages } from "@/lib/stats/revalidate";
 
 /*
  * Actions of the user page in the dev panel (#34). Each one checks the role first (fail early with
@@ -404,7 +405,7 @@ export async function syncListenBrainzNow(userId: string): Promise<DevActionResu
       p_target_user: userId,
       p_details: { result: outcome, added },
     });
-    if (added > 0) revalidatePath("/stats");
+    if (added > 0) revalidateListeningPages();
 
     const plays = `${added.toLocaleString("en-US")} new ${added === 1 ? "play" : "plays"}`;
     switch (outcome) {
@@ -449,7 +450,7 @@ export async function deletePlays(
       p_redo: redo === true,
     });
     if (error) return error;
-    revalidatePath("/stats");
+    revalidateListeningPages();
     revalidatePath("/u/[username]", "page");
     const plays = `${data.toLocaleString("en-US")} ${data === 1 ? "play" : "plays"}`;
     return {

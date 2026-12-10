@@ -5,12 +5,13 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { updateAlbum, updateSong } from "@/app/dev/content-actions";
 import { EditIcon } from "@/components/icons";
 import { AlbumCover } from "@/components/songs/album-cover";
-import { Badge, Button, Input, Select } from "@/components/ui";
+import { Badge, Button, Input, Select, Textarea } from "@/components/ui";
 import {
   albumDraftErrors,
   ALBUM_TYPE_LABELS,
   ALBUM_TYPES,
   COVER_URL_PATTERN,
+  SONG_FIELDS,
   songDraftErrors,
   toAlbumDraft,
   toSongDraft,
@@ -21,6 +22,8 @@ import {
   type SongField,
 } from "@/lib/dev/discography";
 import { formatDuration } from "@/lib/format";
+import { BACKSTORY_MAX, backstoryLength } from "@/lib/song-backstory";
+import { songHref } from "@/lib/songs-paths";
 
 import { DevResult, disabledLook, useDevAction } from "./dev-action";
 
@@ -123,8 +126,9 @@ export function DevAlbumForm({ album }: { album: DevAlbum }) {
 }
 
 /**
- * The songs of a release with an inline edit form per song (#35): title, disc/track, length and
- * year. One song at a time; the song id and Spotify link never change, so plays keep pointing at it.
+ * The songs of a release with an inline edit form per song (#35): title, disc/track, length,
+ * year and backstory (#45). One song at a time; the song id, slug and Spotify link never change,
+ * so plays and share links keep pointing at it.
  */
 export function DevSongList({ songs }: { songs: DevSong[] }) {
   const [editing, setEditing] = useState<number | null>(null);
@@ -165,6 +169,7 @@ export function DevSongList({ songs }: { songs: DevSong[] }) {
                     Panel
                   </Badge>
                 )}
+                {song.backstory && <Badge className="self-start">Backstory</Badge>}
               </span>
               <span className="text-muted shrink-0 tabular-nums">
                 {formatDuration(song.durationMs)}
@@ -205,9 +210,7 @@ function DevSongForm({ song, onDone }: { song: DevSong; onDone: () => void }) {
     event.preventDefault();
     if (pending) return;
     const found = songDraftErrors(draft);
-    const first = (["title", "discNumber", "trackNumber", "duration", "releaseYear"] as const).find(
-      (f) => found[f],
-    );
+    const first = SONG_FIELDS.find((f) => found[f]);
     if (first) {
       setErrors(found);
       document.getElementById(`${id}-${first}`)?.focus();
@@ -232,7 +235,9 @@ function DevSongForm({ song, onDone }: { song: DevSong; onDone: () => void }) {
       aria-label={`Edit ${song.title}`}
       className="flex flex-col gap-4 py-2"
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !pending) onDone();
+        // Not from the backstory: Escape there shouldn't throw away a long text.
+        const inTextarea = event.target instanceof HTMLTextAreaElement;
+        if (event.key === "Escape" && !pending && !inTextarea) onDone();
       }}
     >
       <Input
@@ -277,6 +282,15 @@ function DevSongForm({ song, onDone }: { song: DevSong; onDone: () => void }) {
           error={errorOf("releaseYear")}
         />
       </div>
+      <Textarea
+        id={`${id}-backstory`}
+        label="Backstory (optional)"
+        rows={8}
+        value={draft.backstory}
+        onChange={(event) => change("backstory", event.target.value)}
+        error={errorOf("backstory")}
+        hint={`Shown when the song is opened on ${songHref(song.slug)}. Plain text; leave a blank line to start a new paragraph. ${backstoryLength(draft.backstory).toLocaleString("en-GB")} / ${BACKSTORY_MAX.toLocaleString("en-GB")} characters.`}
+      />
       {result && !(result.status === "error" && serverField) && <DevResult result={result} />}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="sm" aria-disabled={pending} className={disabledLook}>

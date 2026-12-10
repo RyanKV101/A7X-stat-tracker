@@ -18,11 +18,23 @@ import {
   type SongSort,
 } from "@/lib/song-filters";
 import type { SongListItem } from "@/lib/songs";
+import { SONG_PARAM } from "@/lib/songs-paths";
 
 import { SONG_GRID_CLASSES } from "./grid";
 import { SongCard } from "./song-card";
+import { SongDialog } from "./song-dialog";
 
 const SORT_OPTIONS = SONG_SORTS.map(({ value, label }) => ({ value, label }));
+
+/** The current URL with `?song=` set or removed; the filters stay. */
+function urlWithSong(slug: string | null): string {
+  const params = new URLSearchParams(window.location.search);
+  if (slug) params.set(SONG_PARAM, slug);
+  else params.delete(SONG_PARAM);
+  // Keep the album list readable (`album=a,b`), like songFiltersToSearch.
+  const query = params.toString().replace(/%2C/g, ",");
+  return `${window.location.pathname}${query ? `?${query}` : ""}`;
+}
 
 /**
  * Song grid with search, album filter and sort. The URL is the source of truth
@@ -45,6 +57,35 @@ export function SongBrowser({ songs }: { songs: SongListItem[] }) {
   }, [searchParams, albums]);
 
   const results = useMemo(() => applySongFilters(songs, filters), [songs, filters]);
+
+  // The opened song (#45) lives in the URL too: `?song=<slug>` can be shared, Back closes it.
+  const openSlug = searchParams.get(SONG_PARAM);
+  const openSong = useMemo(
+    () => (openSlug ? (songs.find((song) => song.slug === openSlug) ?? null) : null),
+    [songs, openSlug],
+  );
+  // Whether this page pushed the history entry of the open song (then closing = going back).
+  const pushedSong = useRef(false);
+
+  useEffect(() => {
+    if (!openSlug) pushedSong.current = false;
+    // An unknown or removed song in the URL: drop it.
+    else if (!openSong) window.history.replaceState(null, "", urlWithSong(null));
+  }, [openSlug, openSong]);
+
+  function openSongCard(song: SongListItem) {
+    window.history.pushState(null, "", urlWithSong(song.slug));
+    pushedSong.current = true;
+  }
+
+  function closeSong() {
+    if (pushedSong.current) {
+      pushedSong.current = false;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", urlWithSong(null));
+    }
+  }
   const isFiltered = hasActiveSongFilters(filters);
 
   // The search box is uncontrolled so typing never lags behind the URL.
@@ -161,7 +202,7 @@ export function SongBrowser({ songs }: { songs: SongListItem[] }) {
           <ul className={SONG_GRID_CLASSES}>
             {results.map((song) => (
               <li key={song.id}>
-                <SongCard song={song} />
+                <SongCard song={song} onOpen={openSongCard} />
               </li>
             ))}
           </ul>
@@ -178,6 +219,7 @@ export function SongBrowser({ songs }: { songs: SongListItem[] }) {
           />
         )}
       </section>
+      <SongDialog song={openSong} onClose={closeSong} />
     </div>
   );
 }

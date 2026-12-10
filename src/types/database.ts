@@ -26,6 +26,7 @@ type NullableArgs = {
   dev_set_listener_title: WithNullable<"dev_set_listener_title", "p_label">;
   dev_set_special_title: WithNullable<"dev_set_special_title", "p_label">;
   dev_suspend_user: WithNullable<"dev_suspend_user", "p_until">;
+  dev_update_song: WithNullable<"dev_update_song", "p_backstory">;
 };
 
 export type Database = Omit<Generated, "public"> & {

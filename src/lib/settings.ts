@@ -23,6 +23,12 @@ export function settingsHref(section: SettingsSection): string {
 /** Where "Account settings" links go. */
 export const ACCOUNT_SETTINGS_HREF = settingsHref("security");
 
+/**
+ * Where your listening data sources live since #41: ListenBrainz, Spotify data + upload and
+ * deleting your listening data. Linked from the bottom of the unlocked /stats page.
+ */
+export const LISTENING_DATA_HREF = settingsHref("listening-data");
+
 /** Where "Profile settings" links go: the editor first (Ryan's choice). */
 export const PROFILE_SETTINGS_HREF = "/profile/edit";
 export const PROFILE_PREVIEW_HREF = "/profile/preview";
@@ -52,10 +58,23 @@ export const LEGACY_SETTINGS_HASHES: Readonly<Record<string, string>> = {
   "#privacy": settingsHref("privacy"),
 };
 
-export function legacyHashTarget(hash: string): string | null {
-  return Object.prototype.hasOwnProperty.call(LEGACY_SETTINGS_HASHES, hash)
-    ? LEGACY_SETTINGS_HASHES[hash]
-    : null;
+/**
+ * Sections that moved from the unlocked /stats page to Settings > Listening data (#41), with the
+ * same ids there. Only forwarded while /stats is unlocked: the locked page still has
+ * `#listenbrainz`, `#listenbrainz-guide` and `#spotify-upload` itself.
+ */
+export const MOVED_STATS_HASHES: Readonly<Record<string, string>> = Object.fromEntries(
+  ["#listenbrainz", "#listenbrainz-guide", "#spotify-data", "#spotify-upload"].map((hash) => [
+    hash,
+    `${LISTENING_DATA_HREF}${hash}`,
+  ]),
+);
+
+export function legacyHashTarget(
+  hash: string,
+  targets: Readonly<Record<string, string>> = LEGACY_SETTINGS_HASHES,
+): string | null {
+  return Object.prototype.hasOwnProperty.call(targets, hash) ? targets[hash] : null;
 }
 
 /** `?email=` values set by /auth/confirm after an email change link (#18). */

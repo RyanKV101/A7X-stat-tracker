@@ -1,24 +1,28 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import type { ReactNode } from "react";
 
-import { AlertIcon, LockIcon } from "@/components/icons";
+import { AlertIcon, LockIcon, SettingsIcon } from "@/components/icons";
+import { LegacyHashRedirect } from "@/components/settings/legacy-hash-redirect";
 import { Badge, buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";
 import { loadSiteSettings } from "@/lib/site-settings";
+import { LISTENING_DATA_HREF, MOVED_STATS_HASHES } from "@/lib/settings";
 import { siteUrl } from "@/lib/site-url";
-import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
-import { getSongs } from "@/lib/songs";
 import { getStatsAccess } from "@/lib/stats/access";
 import { exportWait } from "@/lib/stats/export-request";
-import type { MatchableSong } from "@/lib/stats/spotify-history";
 
+import {
+  ConnectListenBrainz,
+  GuideSection,
+  ListenBrainzSection,
+  matchableSongs,
+  UploadsPaused,
+  UploadUnavailable,
+} from "./data-source-parts";
 import { ExportWaiting } from "./export-waiting";
 import { RequestExportForm } from "./export-request-forms";
-import { ListenBrainzConnectForm } from "./listenbrainz-connect-form";
-import { ListenBrainzConnection } from "./listenbrainz-connection";
+import { ListenBrainzAutoSync } from "./listenbrainz-auto-sync";
 import { ListeningStatsSection } from "./listening-stats-section";
 import { ListenBrainzSteps } from "./listenbrainz-guide";
-import { SpotifyDataStatus } from "./spotify-data";
 import { SpotifyExportSteps } from "./spotify-export-guide";
 import { SpotifyUpload } from "./spotify-upload";
 import { UnlockOptions } from "./unlock-options";
@@ -29,9 +33,11 @@ import { UnlockOptions } from "./unlock-options";
  * - no data, nothing requested: unlock screen with both options and their guides
  * - waiting for a Spotify export: waiting card first, guides below
  * Logged-in users without data also get the Spotify upload (#20) right below the options.
- * - has data: the listening stats per range (#24), "Your ListenBrainz" (#22) and "Your Spotify
- *   data" with a newer-export upload (#21)
- * A ListenBrainz connection shows its card (import progress, sync, disconnect) in both states.
+ * - has data: the listening stats per range (#24) and a link to Settings > Listening data, where
+ *   "Your ListenBrainz" (#22) and "Your Spotify data" with the newer-export upload (#21) live
+ *   since #41. ListenBrainz still syncs quietly when the page opens (`ListenBrainzAutoSync`), and
+ *   old `/stats#listenbrainz`-style links are forwarded there.
+ * While locked, a ListenBrainz connection shows its card (import progress, sync, disconnect) here.
  * Reads cookies, so render it inside <Suspense>.
  */
 export async function StatsGate() {
@@ -52,8 +58,9 @@ export async function StatsGate() {
   }
 
   if (result.status === "ok" && result.access.hasData) {
-    const { spotifyImport, listenBrainz, coverage } = result.access;
-    const songs = uploadsOn ? await matchableSongs() : null;
+    // Where the data comes from (ListenBrainz, Spotify file, uploads) lives in Settings >
+    // Listening data since #41; this page is only about the stats.
+    const { coverage, listenBrainz } = result.access;
     return (
       <div className="flex flex-col gap-12">
         <ListeningStatsSection
@@ -62,44 +69,9 @@ export async function StatsGate() {
           listenBrainz={listenBrainz}
           now={new Date()}
         />
-        {listenBrainz ? (
-          <ListenBrainzSection status={listenBrainz} hasData />
-        ) : (
-          <GuideSection
-            id="listenbrainz-guide"
-            title="Keep your stats updating with ListenBrainz"
-            description="Connect ListenBrainz and new plays are added every day, so you don't have to upload a new Spotify file all the time."
-          >
-            <ListenBrainzSteps connect={<ConnectListenBrainz status={null} loggedIn />} />
-          </GuideSection>
-        )}
-        <section
-          id="spotify-data"
-          aria-labelledby="spotify-data-heading"
-          className="flex scroll-mt-24 flex-col gap-5"
-        >
-          <Card className="p-6 sm:p-8">
-            <SpotifyDataStatus
-              spotifyImport={spotifyImport}
-              listenBrainzFrom={listenBrainz ? (coverage?.listenBrainzFrom ?? null) : null}
-            />
-          </Card>
-          {!uploadsOn ? (
-            <UploadsPaused />
-          ) : songs ? (
-            <SpotifyUpload
-              songs={songs}
-              variant="update"
-              previousEndDate={spotifyImport?.exportEndDate ?? null}
-            />
-          ) : (
-            <EmptyState
-              icon={<AlertIcon />}
-              title="Uploading isn't available right now"
-              description="We couldn't load our song list. Please try again in a moment."
-            />
-          )}
-        </section>
+        <ManageListeningData />
+        {listenBrainz && <ListenBrainzAutoSync status={listenBrainz} />}
+        <LegacyHashRedirect targets={MOVED_STATS_HASHES} />
       </div>
     );
   }
@@ -143,11 +115,7 @@ export async function StatsGate() {
         ) : songs ? (
           <SpotifyUpload songs={songs} />
         ) : (
-          <EmptyState
-            icon={<AlertIcon />}
-            title="Uploading isn't available right now"
-            description="We couldn't load our song list. Please try again in a moment."
-          />
+          <UploadUnavailable />
         ))}
 
       {wait ? (
@@ -218,71 +186,6 @@ export async function StatsGate() {
   );
 }
 
-/** Our songs in the shape the upload matcher needs; null when they can't be loaded. */
-async function matchableSongs(): Promise<MatchableSong[] | null> {
-  try {
-    const songs = await getSongs();
-    return songs.map((song) => ({
-      id: song.id,
-      title: song.title,
-      spotifyUri: song.spotifyUri,
-      albumTitle: song.album.title,
-    }));
-  } catch {
-    return null;
-  }
-}
-
-/** "Your ListenBrainz" card (#22). `id="listenbrainz"` = jump target for "See your ListenBrainz". */
-function ListenBrainzSection({
-  status,
-  hasData,
-}: {
-  status: ListenBrainzStatus;
-  hasData: boolean;
-}) {
-  return (
-    <section
-      id="listenbrainz"
-      aria-labelledby="listenbrainz-heading"
-      className="flex scroll-mt-24 flex-col gap-5"
-    >
-      <ListenBrainzConnection status={status} hasData={hasData} />
-    </section>
-  );
-}
-
-/** The last step of the ListenBrainz guide: token form, log in first, or connected (#22). */
-function ConnectListenBrainz({
-  status,
-  loggedIn,
-}: {
-  status: ListenBrainzStatus | null;
-  loggedIn: boolean;
-}) {
-  if (!loggedIn) {
-    return (
-      <Link href="/login?next=/stats" className={buttonClasses({ variant: "outline", size: "sm" })}>
-        Log in to connect
-      </Link>
-    );
-  }
-  if (status) {
-    return (
-      <>
-        <Badge variant="gold">Connected as {status.username}</Badge>
-        <a
-          href="#listenbrainz"
-          className="text-gold-300 hover:text-gold-200 text-sm font-medium underline underline-offset-4"
-        >
-          See your ListenBrainz
-        </a>
-      </>
-    );
-  }
-  return <ListenBrainzConnectForm />;
-}
-
 function LockedIntro({ loggedIn }: { loggedIn: boolean }) {
   return (
     <Card className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
@@ -311,32 +214,6 @@ function LockedIntro({ loggedIn }: { loggedIn: boolean }) {
   );
 }
 
-function GuideSection({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24">
-      <Card className="flex flex-col gap-6 p-6 sm:p-8">
-        <div className="flex flex-col gap-1.5">
-          <h2 id={`${id}-heading`} className="text-h3 text-foreground">
-            {title}
-          </h2>
-          {description && <p className="text-muted text-sm">{description}</p>}
-        </div>
-        {children}
-      </Card>
-    </section>
-  );
-}
-
 export function StatsGateSkeleton() {
   return (
     <div className="flex flex-col gap-12" aria-busy="true">
@@ -349,13 +226,28 @@ export function StatsGateSkeleton() {
   );
 }
 
-/** Instead of the upload while Spotify uploads are switched off (#36). */
-function UploadsPaused() {
+/** Bottom of the unlocked page (#41): where the data sources moved to. */
+function ManageListeningData() {
   return (
-    <EmptyState
-      icon={<AlertIcon />}
-      title="Spotify uploads are paused"
-      description="Uploading a Spotify file is switched off for now. Your saved plays stay, and ListenBrainz keeps syncing. Please check back later."
-    />
+    <section
+      aria-labelledby="manage-listening-data-heading"
+      className="border-border flex flex-col gap-4 border-t pt-8 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="manage-listening-data-heading" className="text-foreground font-semibold">
+          Your listening data
+        </h2>
+        <p className="text-muted text-sm">
+          Upload a newer Spotify export, connect or sync ListenBrainz, or delete your data.
+        </p>
+      </div>
+      <Link
+        href={LISTENING_DATA_HREF}
+        className={buttonClasses({ variant: "outline", className: "shrink-0" })}
+      >
+        <SettingsIcon className="size-4" />
+        Manage listening data
+      </Link>
+    </section>
   );
 }

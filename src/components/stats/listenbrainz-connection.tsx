@@ -66,7 +66,7 @@ function progressLabel(progress: SyncProgress | null, importing: boolean): strin
 }
 
 /**
- * "Your ListenBrainz" card on /stats (#22): who's connected, the first import with progress
+ * "Your ListenBrainz" card (#22; Settings > Listening data since #41, on /stats while locked): who's connected, the first import with progress
  * (for big histories first a wait while ListenBrainz prepares an export), last sync, "Sync now"
  * and "Disconnect". The sync runs in steps (`syncListenBrainz`) and starts by itself when the
  * import isn't finished or the last sync is stale; the daily cron does the same for everyone.
@@ -77,7 +77,7 @@ export function ListenBrainzConnection({
   hasData,
 }: {
   status: ListenBrainzStatus;
-  /** /stats is already unlocked. */
+  /** The user has plays, so /stats is unlocked. */
   hasData: boolean;
 }) {
   const router = useRouter();
@@ -200,19 +200,13 @@ export function ListenBrainzConnection({
             <h2 id="listenbrainz-heading" className="text-h3 text-foreground">
               Your ListenBrainz
             </h2>
-            {tokenInvalid ? (
-              <Badge variant="crimson">Reconnect needed</Badge>
-            ) : (
-              <Badge variant="gold">Connected</Badge>
-            )}
+            {tokenInvalid && <Badge variant="crimson">Reconnect needed</Badge>}
           </div>
           <p className="text-muted text-sm">
             Connected as{" "}
             <ExternalLink href={listenBrainzProfileUrl(status.username)}>
               {status.username}
             </ExternalLink>
-            . New Avenged Sevenfold plays are added automatically every day. Minutes are an
-            estimate: plays × song length.
           </p>
         </div>
       </div>

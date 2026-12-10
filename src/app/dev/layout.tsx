@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default function DevLayout({ children }: LayoutProps<"/dev">) {
   return (
     <Container className="py-12">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <Suspense fallback={<DevSkeleton />}>
           <DevGate>{children}</DevGate>
         </Suspense>
@@ -34,29 +34,29 @@ export default function DevLayout({ children }: LayoutProps<"/dev">) {
 async function DevGate({ children }: { children: ReactNode }) {
   const role = await requireStaff();
   const items: DevNavItem[] = [
-    { href: "/dev", label: "Users" },
+    { href: "/dev", label: "Users", icon: "users" },
     ...(hasDevPowers(role)
-      ? [
-          { href: "/dev/dashboard", label: "Dashboard" },
-          { href: "/dev/audit", label: "Audit log" },
-          { href: "/dev/site", label: "Site switches" },
-          { href: "/dev/unverified", label: "Unverified sign-ups" },
-          { href: "/dev/quiz", label: "Quiz" },
-          { href: "/dev/discography", label: "Discography" },
-          { href: "/dev/titles", label: "Titles" },
-        ]
+      ? ([
+          { href: "/dev/dashboard", label: "Dashboard", icon: "dashboard" },
+          { href: "/dev/audit", label: "Audit log", icon: "audit" },
+          { href: "/dev/site", label: "Site switches", icon: "site" },
+          { href: "/dev/unverified", label: "Unverified sign-ups", icon: "unverified" },
+          { href: "/dev/quiz", label: "Quiz", icon: "quiz" },
+          { href: "/dev/discography", label: "Discography", icon: "discography" },
+          { href: "/dev/titles", label: "Titles", icon: "titles" },
+        ] satisfies DevNavItem[])
       : []),
-    { href: "/dev/team", label: "Team" },
+    { href: "/dev/team", label: "Team", icon: "team" },
   ];
   return (
     <>
-      <PageHeader
-        eyebrow={`Team only · ${STAFF_ROLE_LABELS[role]}`}
-        title={panelName(role)}
-        description="Hidden tools for the team. Only accounts with a team role can open this page, and every change made here is written to the audit log."
-      />
-      <DevNav items={items} />
-      <DevNoticeProvider>{children}</DevNoticeProvider>
+      <PageHeader eyebrow={`Team only · ${STAFF_ROLE_LABELS[role]}`} title={panelName(role)} />
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
+        <DevNav items={items} />
+        <div className="min-w-0">
+          <DevNoticeProvider>{children}</DevNoticeProvider>
+        </div>
+      </div>
     </>
   );
 }

@@ -36,15 +36,14 @@ export function QuizSkeleton() {
     <div className="flex flex-col gap-6" role="status">
       <span className="sr-only">Loading the quiz…</span>
       <Skeleton className="h-7 w-48" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-col gap-3">
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="border-border bg-surface flex flex-col gap-3 rounded-lg border p-5"
+            className="border-border bg-surface flex flex-col gap-3 rounded-sm border px-5 py-5 sm:flex-row sm:items-center sm:gap-8 sm:px-9 sm:py-8"
           >
-            <Skeleton className="h-6 w-24" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="mt-2 h-3 w-20" />
+            <Skeleton className="h-7 w-32 sm:w-44" />
+            <Skeleton className="h-4 w-full max-w-xs" />
           </div>
         ))}
       </div>

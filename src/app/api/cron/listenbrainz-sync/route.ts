@@ -1,10 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { revalidatePath } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { finishCronRun, startCronRun } from "@/lib/cron-runs";
 import { syncListenBrainzStep } from "@/lib/listenbrainz/sync";
+import { revalidateListeningPages } from "@/lib/stats/revalidate";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Vercel stops the function after this many seconds. */
@@ -96,7 +96,7 @@ async function syncAll(
     }
   }
 
-  if (summary.added > 0) revalidatePath("/stats");
+  if (summary.added > 0) revalidateListeningPages();
   await finishCronRun(admin, runId, {
     status: summary.failed > 0 || summary.unfinished > 0 ? "partial" : "ok",
     summary,

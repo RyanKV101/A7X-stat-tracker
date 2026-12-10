@@ -69,6 +69,35 @@ export function canModerate(actor: StaffRole | null, target: StaffRole | null, i
   return target !== "owner" && hasDevPowers(actor);
 }
 
+/** The "No role" choice in the team editor (#43): taking someone off the team. */
+export const NO_STAFF_ROLE = "none";
+export type TeamRoleChoice = StaffRole | typeof NO_STAFF_ROLE;
+
+export function toTeamRoleChoice(value: unknown): TeamRoleChoice | null {
+  return value === NO_STAFF_ROLE ? NO_STAFF_ROLE : toStaffRole(value);
+}
+
+/**
+ * Why `actor` can't change someone's role in the team editor (#43), or null when they can.
+ * Mirrors `dev_grant_role` / `dev_revoke_role`; the database checks it all again.
+ */
+export function teamRoleBlock(
+  actor: StaffRole | null,
+  target: { role: StaffRole | null; isSelf: boolean; verified: boolean; suspended: boolean },
+): string | null {
+  if (!canManageTeam(actor)) return "Only the owner and head mods can change the team.";
+  if (target.isSelf) return "You can't change your own role.";
+  if (target.role === "owner") return "The owner role can only be changed in the database.";
+  if (target.role && !grantableRoles(actor).includes(target.role)) {
+    return `Only the owner can change the role of a ${STAFF_ROLE_LABELS[target.role].toLowerCase()}.`;
+  }
+  if (!target.role && !target.verified) return "Only verified accounts can join the team.";
+  if (!target.role && target.suspended) {
+    return "This user is suspended. Lift the suspension before giving them a role.";
+  }
+  return null;
+}
+
 /** Name of the panel in menus and headings. */
 export function panelName(role: StaffRole | null): string {
   return hasDevPowers(role) ? "Dev panel" : "Mod panel";

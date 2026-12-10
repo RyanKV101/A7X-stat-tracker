@@ -34,7 +34,7 @@ export async function ProfileListenerTitle({
     return (
       <Link
         href={href}
-        className="rounded-xs"
+        className="flex rounded-xs"
         aria-label={
           ownerName
             ? `${name}, a special title ${ownerName} got from the A7X Stat Tracker team. See their listening stats`
@@ -64,7 +64,7 @@ export async function ProfileListenerTitle({
       : "Not earned yet. See how to earn a listener title on your stats page";
 
   return (
-    <Link href={href} className="rounded-xs" aria-label={label}>
+    <Link href={href} className="flex rounded-xs" aria-label={label}>
       <ListenerTitleBadge title={title} />
     </Link>
   );

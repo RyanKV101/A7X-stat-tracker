@@ -47,6 +47,45 @@ export async function QuizStatsSection({
   const stats = await getQuizStats(userId);
   const own = !ownerName;
 
+  // Nothing to show (no answers yet, or the load failed): the empty state stands on its own,
+  // see-through like empty listening stats (#40), instead of sitting inside a solid card.
+  if (!stats || stats.answered === 0) {
+    return (
+      <section aria-labelledby="quiz-stats-heading" className="flex flex-col gap-5">
+        <h2 id="quiz-stats-heading" className="text-h3 text-foreground">
+          Quiz stats
+        </h2>
+        {!stats ? (
+          <EmptyState
+            as="h3"
+            icon={<AlertIcon />}
+            title={own ? "Couldn't load your quiz stats" : "Couldn't load the quiz stats"}
+            description="Something went wrong on our side. Try again in a moment."
+          />
+        ) : own ? (
+          <EmptyState
+            as="h3"
+            icon={<QuizIcon />}
+            title="No answers yet"
+            description="Play the quiz while logged in and your score, accuracy and streaks show up here."
+            action={
+              <Link href="/quiz" className={buttonClasses()}>
+                Play the quiz
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState
+            as="h3"
+            icon={<QuizIcon />}
+            title="No answers yet"
+            description={`${ownerName} hasn't answered any quiz questions yet.`}
+          />
+        )}
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="quiz-stats-heading">
       <Card>
@@ -54,7 +93,7 @@ export async function QuizStatsSection({
           <h2 id="quiz-stats-heading" className="text-h3 text-foreground">
             Quiz stats
           </h2>
-          {own && stats && stats.answered > 0 && (
+          {own && (
             <Link
               href="/quiz"
               className="text-gold-300 hover:text-gold-200 text-sm underline underline-offset-4"
@@ -64,89 +103,61 @@ export async function QuizStatsSection({
           )}
         </CardHeader>
         <CardContent>
-          {!stats ? (
-            <EmptyState
-              as="h3"
-              icon={<AlertIcon />}
-              title={own ? "Couldn't load your quiz stats" : "Couldn't load the quiz stats"}
-              description="Something went wrong on our side. Try again in a moment."
-            />
-          ) : stats.answered === 0 && !own ? (
-            <EmptyState
-              as="h3"
-              icon={<QuizIcon />}
-              title="No answers yet"
-              description={`${ownerName} hasn't answered any quiz questions yet.`}
-            />
-          ) : stats.answered === 0 ? (
-            <EmptyState
-              as="h3"
-              icon={<QuizIcon />}
-              title="No answers yet"
-              description="Play the quiz while logged in and your score, accuracy and streaks show up here."
-              action={
-                <Link href="/quiz" className={buttonClasses()}>
-                  Play the quiz
-                </Link>
-              }
-            />
-          ) : (
-            <div className="flex flex-col gap-8">
-              <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <StatTile
-                  label="Answered"
-                  value={formatCount(stats.answered)}
-                  hint={`${formatCount(stats.correct)} correct`}
-                />
-                <StatTile label="Accuracy" value={formatPercent(accuracy(stats))} />
-                <StatTile label="Best streak" value={formatCount(stats.bestStreak)} />
-                <StatTile label="Current streak" value={formatCount(stats.currentStreak)} />
-              </dl>
+          <div className="flex flex-col gap-8">
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <StatTile
+                label="Answered"
+                value={formatCount(stats.answered)}
+                hint={`${formatCount(stats.correct)} correct`}
+              />
+              <StatTile label="Accuracy" value={formatPercent(accuracy(stats))} />
+              <StatTile label="Best streak" value={formatCount(stats.bestStreak)} />
+              <StatTile label="Current streak" value={formatCount(stats.currentStreak)} />
+            </dl>
 
-              <div className="flex flex-col gap-4">
-                <h3 className="text-eyebrow text-gold-400 font-semibold uppercase">
-                  Accuracy per difficulty
-                </h3>
-                <dl className="flex flex-col gap-4">
-                  {QUIZ_DIFFICULTIES.map((difficulty) => {
-                    const row = stats.perDifficulty[difficulty];
-                    const percent = accuracy(row);
-                    return (
-                      <div
-                        key={difficulty}
-                        className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 text-sm"
+            <div className="flex flex-col gap-4">
+              <h3 className="text-eyebrow text-gold-400 font-semibold uppercase">
+                Accuracy per difficulty
+              </h3>
+              <dl className="flex flex-col gap-4">
+                {QUIZ_DIFFICULTIES.map((difficulty) => {
+                  const row = stats.perDifficulty[difficulty];
+                  const percent = accuracy(row);
+                  return (
+                    <div
+                      key={difficulty}
+                      className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2 text-sm"
+                    >
+                      <dt className="text-foreground font-semibold">
+                        {DIFFICULTY_LABELS[difficulty]}
+                      </dt>
+                      <dd className="text-muted tabular-nums">
+                        {row.answered === 0 ? (
+                          "Not played yet"
+                        ) : (
+                          <>
+                            <span className="text-foreground font-semibold">
+                              {formatPercent(percent)}
+                            </span>{" "}
+                            · {formatCount(row.correct)}/{formatCount(row.answered)} correct
+                          </>
+                        )}
+                      </dd>
+                      <dd
+                        aria-hidden="true"
+                        className="bg-surface-raised border-border col-span-2 h-2 overflow-hidden rounded-full border"
                       >
-                        <dt className="text-foreground font-semibold">
-                          {DIFFICULTY_LABELS[difficulty]}
-                        </dt>
-                        <dd className="text-muted tabular-nums">
-                          {row.answered === 0 ? (
-                            "Not played yet"
-                          ) : (
-                            <>
-                              <span className="text-foreground font-semibold">
-                                {formatPercent(percent)}
-                              </span>{" "}
-                              · {formatCount(row.correct)}/{formatCount(row.answered)} correct
-                            </>
-                          )}
-                        </dd>
-                        <dd
-                          aria-hidden="true"
-                          className="bg-surface-raised border-border col-span-2 h-2 overflow-hidden rounded-full border"
-                        >
-                          <div
-                            className="from-crimson-600 to-gold-400 h-full rounded-full bg-linear-to-r"
-                            style={{ width: `${percent ?? 0}%` }}
-                          />
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
+                        <div
+                          className="from-crimson-600 to-gold-400 h-full rounded-full bg-linear-to-r"
+                          style={{ width: `${percent ?? 0}%` }}
+                        />
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
             </div>
-          )}
+          </div>
         </CardContent>
       </Card>
     </section>

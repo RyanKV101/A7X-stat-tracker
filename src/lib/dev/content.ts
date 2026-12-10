@@ -116,7 +116,7 @@ export const getDevAlbum = cache(async (id: number): Promise<DevAlbumDetails> =>
       supabase
         .from("songs")
         .select(
-          "id, title, disc_number, track_number, duration_ms, release_year, spotify_uri, panel_edited_at",
+          "id, slug, title, disc_number, track_number, duration_ms, release_year, spotify_uri, panel_edited_at, backstory",
         )
         .eq("album_id", id)
         .order("disc_number")
@@ -129,6 +129,7 @@ export const getDevAlbum = cache(async (id: number): Promise<DevAlbumDetails> =>
       album: toDevAlbum(album.data as unknown as AlbumRow),
       songs: songs.data.map((s) => ({
         id: s.id,
+        slug: s.slug,
         title: s.title,
         discNumber: s.disc_number,
         trackNumber: s.track_number,
@@ -136,6 +137,7 @@ export const getDevAlbum = cache(async (id: number): Promise<DevAlbumDetails> =>
         releaseYear: s.release_year,
         spotifyUri: s.spotify_uri,
         panelEditedAt: s.panel_edited_at,
+        backstory: s.backstory,
       })),
     };
   } catch (error) {

@@ -70,6 +70,7 @@ const MESSAGES: Record<string, string> = {
   invalid_cover_url: "Use a Spotify cover link (https://i.scdn.co/image/…), or leave it empty.",
   invalid_position: "Use a disc from 1 to 20 and a track from 1 to 999.",
   invalid_duration: "Use a length between 1 second and 2 hours.",
+  invalid_backstory: "Keep the backstory under 2,000 characters, without special characters.",
   invalid_spotify_uri: "Spotify sent a link we can't use. Try the album again.",
   no_songs: "Pick at least one song (and at most 100).",
   duplicate_position: "Two songs have the same disc and track number.",

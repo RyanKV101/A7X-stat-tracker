@@ -5,7 +5,7 @@ import { formatStatsDate } from "@/lib/stats/export-request";
 import { SpotifyExportSteps } from "./spotify-export-guide";
 
 /**
- * "Your Spotify data" on the unlocked stats page (#21): how far the uploaded data reaches, when
+ * "Your Spotify data" (#21; on Settings > Listening data since #41): how far the uploaded data reaches, when
  * the last upload happened, and how to get a newer export. The upload itself sits right below
  * (`SpotifyUpload` with `variant="update"`).
  * With ListenBrainz connected, `listenBrainzFrom` (#23, from `listening_coverage`) says from which

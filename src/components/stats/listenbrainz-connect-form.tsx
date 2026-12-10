@@ -11,7 +11,7 @@ const IDLE: ConnectListenBrainzState = { status: "idle" };
 
 /**
  * Paste-your-token form (#22). The token is checked with ListenBrainz on the server; on success
- * the action revalidates /stats, which then shows "Your ListenBrainz" and starts the import.
+ * the action revalidates /stats and Settings > Listening data, which then show "Your ListenBrainz" and start the import.
  */
 export function ListenBrainzConnectForm({
   submitLabel = "Connect ListenBrainz",

@@ -50,11 +50,7 @@ async function DevGate({ children }: { children: ReactNode }) {
   ];
   return (
     <>
-      <PageHeader
-        eyebrow={`Team only · ${STAFF_ROLE_LABELS[role]}`}
-        title={panelName(role)}
-        description="Hidden tools for the team. Only accounts with a team role can open this page, and every change made here is written to the audit log."
-      />
+      <PageHeader eyebrow={`Team only · ${STAFF_ROLE_LABELS[role]}`} title={panelName(role)} />
       <DevNav items={items} />
       <DevNoticeProvider>{children}</DevNoticeProvider>
     </>

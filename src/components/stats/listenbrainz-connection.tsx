@@ -200,19 +200,13 @@ export function ListenBrainzConnection({
             <h2 id="listenbrainz-heading" className="text-h3 text-foreground">
               Your ListenBrainz
             </h2>
-            {tokenInvalid ? (
-              <Badge variant="crimson">Reconnect needed</Badge>
-            ) : (
-              <Badge variant="gold">Connected</Badge>
-            )}
+            {tokenInvalid && <Badge variant="crimson">Reconnect needed</Badge>}
           </div>
           <p className="text-muted text-sm">
             Connected as{" "}
             <ExternalLink href={listenBrainzProfileUrl(status.username)}>
               {status.username}
             </ExternalLink>
-            . New Avenged Sevenfold plays are added automatically every day. Minutes are an
-            estimate: plays × song length.
           </p>
         </div>
       </div>

@@ -14,11 +14,7 @@ export const metadata: Metadata = {
 export default function SongsPage() {
   return (
     <Container className="flex flex-col gap-10 py-12">
-      <PageHeader
-        eyebrow="Discography"
-        title="Songs"
-        description="Every Avenged Sevenfold song, from Sounding the Seventh Trumpet to STATICA."
-      />
+      <PageHeader eyebrow="Discography" title="Songs" />
       <Suspense fallback={<SongGridSkeleton />}>
         <SongGrid />
       </Suspense>

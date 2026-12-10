@@ -21,11 +21,7 @@ const NOTICES: Record<string, string> = {
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <Container className="flex max-w-md flex-col gap-8 py-12">
-      <PageHeader
-        eyebrow="Welcome back"
-        title="Log in"
-        description="Pick up where you left off: your quiz scores, stats and profile."
-      />
+      <PageHeader eyebrow="Welcome back" title="Log in" />
       <Suspense fallback={<AuthFormSkeleton />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>

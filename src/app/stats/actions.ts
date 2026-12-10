@@ -1,7 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import {
   EARLIEST_PLAY,
   IMPORT_BATCH_SIZE,
@@ -17,6 +15,7 @@ import {
   syncListenBrainzStep,
 } from "@/lib/listenbrainz/sync";
 import { loadSiteSettings } from "@/lib/site-settings";
+import { revalidateListeningPages } from "@/lib/stats/revalidate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,7 +43,7 @@ export async function markSpotifyExportRequested(): Promise<ExportRequestState> 
     .upsert({ user_id: userId, requested_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) return { status: "error", message: SOMETHING_WENT_WRONG };
 
-  revalidatePath("/stats");
+  revalidateListeningPages();
   return { status: "success" };
 }
 
@@ -56,7 +55,7 @@ export async function cancelSpotifyExportRequest(): Promise<ExportRequestState> 
   const { error } = await supabase.from("spotify_export_requests").delete().eq("user_id", userId);
   if (error) return { status: "error", message: SOMETHING_WENT_WRONG };
 
-  revalidatePath("/stats");
+  revalidateListeningPages();
   return { status: "success" };
 }
 
@@ -226,7 +225,7 @@ export async function connectListenBrainz(
     console.error("Saving the ListenBrainz connection failed", error);
     return { status: "error", message: SOMETHING_WENT_WRONG };
   }
-  revalidatePath("/stats");
+  revalidateListeningPages();
   return { status: "success" };
 }
 
@@ -282,6 +281,6 @@ export async function disconnectListenBrainz(): Promise<DisconnectListenBrainzRe
     };
   }
 
-  revalidatePath("/stats");
+  revalidateListeningPages();
   return { status: "ok" };
 }

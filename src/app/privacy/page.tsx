@@ -287,9 +287,10 @@ export default function PrivacyPage() {
               connection. Your account and quiz stats stay.
             </li>
             <li>
-              <strong className="text-foreground">Disconnect ListenBrainz</strong> on the{" "}
-              <InlineLink href="/stats#listenbrainz">stats page</InlineLink>: removes your token and
-              your ListenBrainz plays. To be extra safe, also reset your user token on ListenBrainz.
+              <strong className="text-foreground">Disconnect ListenBrainz</strong> in{" "}
+              <InlineLink href="/settings/listening-data#listenbrainz">account settings</InlineLink>
+              : removes your token and your ListenBrainz plays. To be extra safe, also reset your
+              user token on ListenBrainz.
             </li>
             <li>
               <strong className="text-foreground">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type DragEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { finishSpotifyImport, importSpotifyPlays } from "@/app/stats/actions";
@@ -53,8 +53,9 @@ const UNEXPECTED = "Something went wrong while reading your export. Please try a
  * Spotify Extended Streaming History upload (#20). The file is read in the browser
  * (`readSpotifyExport`); only the matched Avenged Sevenfold plays are sent, in batches, to
  * `importSpotifyPlays`. Ends with a summary.
- * - `first`: "See my stats" refreshes /stats into its unlocked state.
- * - `update` (#21): a newer export on the unlocked page. Plays that are already stored are skipped
+ * - `first`: "See my stats" refreshes /stats into its unlocked state (from Settings > Listening
+ *   data, #41, it opens /stats).
+ * - `update` (#21): a newer export once there is data (Settings > Listening data since #41). Plays that are already stored are skipped
  *   by the database, so only new ones count; the page refreshes right away so "data up to"
  *   updates, while the summary stays. A newer export without new Avenged Sevenfold plays still
  *   moves "data up to" forward. `previousEndDate` = "data up to" before this upload.
@@ -69,6 +70,7 @@ export function SpotifyUpload({
   previousEndDate?: string | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const inputId = useId();
   const statusId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -195,7 +197,7 @@ export function SpotifyUpload({
             summary={state.summary}
             variant={variant}
             resultRef={resultRef}
-            onSeeStats={() => router.refresh()}
+            onSeeStats={() => (pathname === "/stats" ? router.refresh() : router.push("/stats"))}
             onUploadAnother={() => setState({ step: "idle" })}
           />
         ) : (

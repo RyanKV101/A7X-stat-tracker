@@ -1,6 +1,7 @@
 import { AlertIcon, ClockIcon } from "@/components/icons";
 import { Card, EmptyState } from "@/components/ui";
 import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
+import { LISTENING_DATA_HREF } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { formatStatsDate } from "@/lib/stats/export-request";
 import type { ListeningCoverage } from "@/lib/stats/listening";
@@ -85,13 +86,13 @@ function StaleDataNotice({ dataUpTo }: { dataUpTo: string }) {
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
         <a
-          href="#spotify-data"
+          href={`${LISTENING_DATA_HREF}#spotify-data`}
           className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
         >
           Upload a newer export
         </a>
         <a
-          href="#listenbrainz-guide"
+          href={`${LISTENING_DATA_HREF}#listenbrainz-guide`}
           className="text-gold-300 hover:text-gold-200 underline underline-offset-4"
         >
           Connect ListenBrainz

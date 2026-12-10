@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { CheckIcon, CloseIcon, QuizIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, CloseIcon, QuizIcon, ShuffleIcon } from "@/components/icons";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { saveQuizAnswer, type SaveQuizAnswerResult } from "@/app/quiz/actions";
 import { cn } from "@/lib/cn";
@@ -24,6 +24,25 @@ const MODE_INFO: Record<QuizMode, { label: string; description: string }> = {
   hard: { label: "Hard", description: "Track numbers, line-ups and trivia." },
   mixed: { label: "Mixed", description: "A bit of everything." },
 };
+
+/** How many of the three bars light up per difficulty; mixed gets a shuffle icon. */
+const LEVELS: Record<Exclude<QuizMode, "mixed">, number> = { easy: 1, medium: 2, hard: 3 };
+const BAR_HEIGHTS = ["h-2", "h-3.5", "h-5"];
+
+/** Small level marker on a difficulty row (decorative: the label already says it). */
+function LevelMark({ mode }: { mode: QuizMode }) {
+  if (mode === "mixed") return <ShuffleIcon className="text-gold-400 size-5" />;
+  return (
+    <span aria-hidden="true" className="flex h-5 items-end gap-1">
+      {BAR_HEIGHTS.map((height, i) => (
+        <span
+          key={height}
+          className={cn("w-1.5", height, i < LEVELS[mode] ? "bg-gold-400" : "bg-ink-600")}
+        />
+      ))}
+    </span>
+  );
+}
 
 const CATEGORY_LABELS: Record<QuizCategory, string> = {
   songs: "Songs",
@@ -215,7 +234,7 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
           {guestNote}
           {statsNote}
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="flex flex-col gap-3">
           {QUIZ_MODES.map((m) => (
             <li key={m}>
               <button
@@ -223,15 +242,22 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
                 onClick={() => showNext(m)}
                 disabled={counts[m] === 0}
                 className={cn(
-                  "border-border bg-surface shadow-card flex h-full w-full cursor-pointer flex-col items-start gap-2 rounded-lg border p-5 text-left",
-                  "ease-out-soft transition-[border-color,box-shadow] duration-200",
-                  "hover:border-gold-700 hover:shadow-glow-gold disabled:pointer-events-none disabled:opacity-50",
+                  "group border-border bg-surface grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 rounded-sm border px-5 py-5 text-left",
+                  "sm:grid-cols-[13.75rem_minmax(0,1fr)_auto_1.5rem] sm:gap-x-8 sm:px-9 sm:py-7.5",
+                  "ease-out-soft transition-colors duration-200",
+                  "hover:border-gold-700 hover:bg-surface-raised disabled:pointer-events-none disabled:opacity-50",
                 )}
               >
-                <span className="font-display text-gold-300 text-lg font-semibold tracking-wider uppercase">
+                <span className="font-display text-gold-300 group-hover:text-gold-200 sm:text-h2 text-2xl font-semibold tracking-wider uppercase">
                   {MODE_INFO[m].label}
                 </span>
-                <span className="text-muted text-sm">{MODE_INFO[m].description}</span>
+                <span className="text-muted col-span-2 row-start-2 text-sm sm:col-span-1 sm:row-start-auto sm:text-base">
+                  {MODE_INFO[m].description}
+                </span>
+                <span className="col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto">
+                  <LevelMark mode={m} />
+                </span>
+                <ArrowRightIcon className="text-subtle group-hover:text-gold-400 ease-out-soft hidden size-6 transition-[color,transform] duration-200 group-hover:translate-x-1.5 sm:block" />
               </button>
             </li>
           ))}

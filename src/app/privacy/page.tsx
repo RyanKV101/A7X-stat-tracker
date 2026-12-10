@@ -82,7 +82,7 @@ export default function PrivacyPage() {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="hover:text-gold-300 decoration-ink-500 underline underline-offset-4"
+                  className="hover:text-gold-300 focus-visible:text-gold-300 underline-offset-4 hover:underline focus-visible:underline"
                 >
                   {title}
                 </a>
@@ -99,7 +99,6 @@ export default function PrivacyPage() {
             described here under the EU General Data Protection Regulation (GDPR).
           </p>
           <p>Questions or requests about your data: {mail}.</p>
-          <p>The site is meant for people aged 16 and over.</p>
         </Section>
 
         <Section id="what">
@@ -240,7 +239,7 @@ export default function PrivacyPage() {
             When you connect ListenBrainz, our server contacts ListenBrainz (run by the MetaBrainz
             Foundation) with your token to fetch your listens. What you store on ListenBrainz itself
             falls under{" "}
-            <ExternalLink href="https://metabrainz.org/privacy">
+            <ExternalLink underline={false} href="https://metabrainz.org/privacy">
               MetaBrainz&apos;s privacy policy
             </ExternalLink>
             . We never send your data to Spotify.
@@ -323,7 +322,10 @@ export default function PrivacyPage() {
             Email {mail} and we&apos;ll answer within one month. If you&apos;re not happy with how
             we handle your data, you can complain to the data protection authority in your country.
             The European Data Protection Board keeps a{" "}
-            <ExternalLink href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">
+            <ExternalLink
+              underline={false}
+              href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en"
+            >
               list of every national authority
             </ExternalLink>
             .
@@ -335,17 +337,24 @@ export default function PrivacyPage() {
             <li>
               <strong className="text-foreground">Spotify.</strong> Song titles, track numbers,
               durations and album cover art come from the{" "}
-              <ExternalLink href="https://developer.spotify.com">Spotify Web API</ExternalLink>.
-              Every song on the <InlineLink href="/songs">Songs</InlineLink> page links to it on
+              <ExternalLink underline={false} href="https://developer.spotify.com">
+                Spotify Web API
+              </ExternalLink>
+              . Every song on the <InlineLink href="/songs">Songs</InlineLink> page links to it on
               Spotify. Your own listening history comes from the export Spotify gives you. Spotify
               is a trademark of Spotify AB; this site isn&apos;t endorsed by Spotify.
             </li>
             <li>
               <strong className="text-foreground">ListenBrainz.</strong> Automatic listening data
-              comes from <ExternalLink href="https://listenbrainz.org">ListenBrainz</ExternalLink>,
-              a project of the{" "}
-              <ExternalLink href="https://metabrainz.org">MetaBrainz Foundation</ExternalLink>.
-              ListenBrainz listen data is available under the CC0 public domain dedication.
+              comes from{" "}
+              <ExternalLink underline={false} href="https://listenbrainz.org">
+                ListenBrainz
+              </ExternalLink>
+              , a project of the{" "}
+              <ExternalLink underline={false} href="https://metabrainz.org">
+                MetaBrainz Foundation
+              </ExternalLink>
+              . ListenBrainz listen data is available under the CC0 public domain dedication.
             </li>
             <li>
               <strong className="text-foreground">Quiz facts.</strong> Every hand-written quiz
@@ -393,9 +402,16 @@ function DataGroup({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
+/**
+ * Links on this page have no underline (#40): gold + semibold set them apart from the muted text
+ * (colour alone is too close to it), and the underline comes back on hover and keyboard focus.
+ */
+const PLAIN_LINK_CLASSES =
+  "text-gold-300 hover:text-gold-200 font-semibold underline-offset-4 hover:underline focus-visible:underline";
+
 function InlineLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-gold-300 hover:text-gold-200 underline underline-offset-4">
+    <Link href={href} className={PLAIN_LINK_CLASSES}>
       {children}
     </Link>
   );
@@ -403,10 +419,7 @@ function InlineLink({ href, children }: { href: string; children: ReactNode }) {
 
 function MailLink() {
   return (
-    <a
-      href={`mailto:${PRIVACY_CONTACT_EMAIL}`}
-      className="text-gold-300 hover:text-gold-200 font-medium underline underline-offset-4"
-    >
+    <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`} className={PLAIN_LINK_CLASSES}>
       {PRIVACY_CONTACT_EMAIL}
     </a>
   );

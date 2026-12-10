@@ -15,11 +15,7 @@ export default function StatsPage() {
   return (
     <Container className="py-12">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
-        <PageHeader
-          eyebrow="Your listening"
-          title="Stats"
-          description="Minutes listened, top songs and fun facts, from your Spotify history or ListenBrainz."
-        />
+        <PageHeader eyebrow="Your listening" title="Stats" />
         <Suspense fallback={<StatsGateSkeleton />}>
           <StatsGate />
         </Suspense>

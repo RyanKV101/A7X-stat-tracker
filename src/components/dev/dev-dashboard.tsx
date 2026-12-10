@@ -185,23 +185,27 @@ function SignupsChart({ days }: { days: DevDashboard["signupsPerDay"] }) {
           </div>
         </div>
       )}
-      <table className="sr-only">
-        <caption>Sign-ups per day, last 30 days</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            <th scope="col">Sign-ups</th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((d) => (
-            <tr key={d.day}>
-              <th scope="row">{dayLabel(d.day, "long")}</th>
-              <td>{d.count}</td>
+      {/* sr-only goes on a wrapper: on the table itself the caption isn't clipped and showed up
+          over the card's title. */}
+      <div className="sr-only">
+        <table>
+          <caption>Sign-ups per day, last 30 days</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Sign-ups</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((d) => (
+              <tr key={d.day}>
+                <th scope="row">{dayLabel(d.day, "long")}</th>
+                <td>{d.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }

@@ -232,9 +232,6 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
                   {MODE_INFO[m].label}
                 </span>
                 <span className="text-muted text-sm">{MODE_INFO[m].description}</span>
-                <span className="text-subtle mt-auto pt-2 text-xs">
-                  {counts[m].toLocaleString("en-US")} questions
-                </span>
               </button>
             </li>
           ))}

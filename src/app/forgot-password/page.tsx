@@ -12,11 +12,7 @@ export const metadata: Metadata = { title: "Forgot password" };
 export default function ForgotPasswordPage({ searchParams }: PageProps<"/forgot-password">) {
   return (
     <Container className="flex max-w-md flex-col gap-8 py-12">
-      <PageHeader
-        eyebrow="No worries"
-        title="Forgot password"
-        description="Enter your email and we'll send you a link to choose a new password."
-      />
+      <PageHeader title="Forgot password" />
       <Suspense fallback={<AuthFormSkeleton fields={1} />}>
         <ForgotPasswordContent searchParams={searchParams} />
       </Suspense>

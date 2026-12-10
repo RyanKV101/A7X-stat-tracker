@@ -18,11 +18,7 @@ export default function FansPage({ searchParams }: PageProps<"/fans">) {
   return (
     <Container className="py-12">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-        <PageHeader
-          eyebrow="Community"
-          title="Fans"
-          description="Find other fans by username or nickname, check out their stats and follow them."
-        />
+        <PageHeader eyebrow="Community" title="Fans" />
         <Suspense fallback={<FanSearchSkeleton />}>
           <FanSearch searchParams={searchParams} />
         </Suspense>

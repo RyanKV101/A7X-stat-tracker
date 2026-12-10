@@ -15,7 +15,8 @@ import {
   type PreviewAudience,
 } from "@/lib/settings";
 
-const linkClasses = "text-gold-300 hover:text-gold-200 underline underline-offset-4";
+const linkClasses =
+  "text-gold-300 hover:text-gold-200 font-semibold underline-offset-4 hover:underline focus-visible:underline";
 
 /**
  * Profile settings > Public profile preview (#37): your `/u/<username>` page the way another fan
@@ -43,7 +44,7 @@ export async function ProfilePreview({ audience }: { audience: Promise<PreviewAu
         <p className="text-muted text-sm">
           This is{" "}
           <Link href={url} className={linkClasses}>
-            {url}
+            {profile.username}
           </Link>{" "}
           the way {as === "followers" ? "your followers" : "fans who don't follow you"} see it. Who
           can see your stats is set in{" "}

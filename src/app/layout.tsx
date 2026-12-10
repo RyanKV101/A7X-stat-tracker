@@ -3,6 +3,7 @@ import { Cinzel, Inter } from "next/font/google";
 import { Suspense } from "react";
 
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
+import { EasterEggs } from "@/components/layout/easter-eggs";
 import { EmberBackground } from "@/components/layout/ember-background";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <EasterEggs />
       </body>
     </html>
   );

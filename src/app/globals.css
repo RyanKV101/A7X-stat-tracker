@@ -520,3 +520,74 @@
     font-size: max(16px, 1em);
   }
 }
+
+/*
+ * Hidden words and codes (#46, `EasterEggs` + `src/lib/easter-eggs.ts`). `data-easter-egg` on
+ * <html> names the running effect, `--easter-egg-ms` its length. Visual only, never takes clicks.
+ */
+
+/* "nightmare": the screen darkens and a vignette closes in, then opens again. */
+.easter-nightmare {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(11 9 10 / 0.35) 0%,
+    rgb(11 9 10 / 0.75) 28%,
+    rgb(20 3 8 / 0.97) 62%
+  );
+  opacity: 0;
+  animation: easter-nightmare var(--easter-egg-ms, 4500ms) ease-in-out forwards;
+}
+
+@keyframes easter-nightmare {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* "hail to the king": headings glow gold for a moment. */
+[data-easter-egg="king"] :is(h1, h2) {
+  animation: easter-king var(--easter-egg-ms, 4000ms) ease-in-out;
+}
+
+@keyframes easter-king {
+  0%,
+  100% {
+    filter: none;
+  }
+  30%,
+  65% {
+    filter: brightness(1.25) drop-shadow(0 0 10px rgb(214 180 86 / 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * Calm versions (the base layer cuts every animation to 0.01ms here): a steady dim without the
+   * closing vignette, a steady glow. Both disappear when the effect ends.
+   */
+  .easter-nightmare {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  [data-easter-egg="king"] :is(h1, h2) {
+    animation: none;
+    filter: drop-shadow(0 0 6px rgb(214 180 86 / 0.6));
+  }
+}

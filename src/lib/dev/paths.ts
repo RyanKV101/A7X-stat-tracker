@@ -1,3 +1,8 @@
+/** Link to a user's page in the dev panel (#33 tags, #34 everything about the user). */
+export function devProfileHref(profileId: string) {
+  return `/dev/profiles/${profileId}`;
+}
+
 /** Paths of the dev panel (#33): the proxy answers 404 there for everyone but staff (#34). */
 export function isDevPath(pathname: string): boolean {
   return pathname === "/dev" || pathname.startsWith("/dev/");

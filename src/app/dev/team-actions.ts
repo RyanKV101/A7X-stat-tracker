@@ -5,75 +5,80 @@ import { unstable_rethrow } from "next/navigation";
 
 import { getStaffRole } from "@/lib/dev/access";
 import { devErrorResult, NO_ROLE, SOMETHING_WRONG, type DevActionResult } from "@/lib/dev/errors";
-import { canManageTeam, grantableRoles, STAFF_ROLE_LABELS, toStaffRole } from "@/lib/dev/roles";
+import {
+  canManageTeam,
+  grantableRoles,
+  NO_STAFF_ROLE,
+  STAFF_ROLE_LABELS,
+  toTeamRoleChoice,
+} from "@/lib/dev/roles";
+import { devSearchProfiles, type DevProfileSearchResult } from "@/lib/dev/search";
 import { isProfileId } from "@/lib/profile/profile";
 import { createClient } from "@/lib/supabase/server";
 
 /*
- * Team actions (#34): the owner gives and takes away the dev, head mod and mod roles; a head mod
- * only the mod role. The database (`dev_grant_role` / `dev_revoke_role`) checks the same rules
- * and logs `staff_role.grant` / `staff_role.revoke`.
+ * Team actions (#34, reworked in #43): the owner gives and takes away the dev, head mod and mod
+ * roles; a head mod only the mod role. The database (`dev_grant_role` / `dev_revoke_role`) checks
+ * the same rules and logs `staff_role.grant` / `staff_role.revoke`.
  */
 
-/** Gives `username` a role (or changes their role). */
-export async function grantRole(rawUsername: string, rawRole: string): Promise<DevActionResult> {
+/**
+ * Search-as-you-type on `/dev/team` (#43): any profile by username or nickname, via
+ * `dev_search_profiles` (same as "Find a user"). Only for the owner and head mods.
+ */
+export async function searchTeamCandidates(rawQuery: string): Promise<DevProfileSearchResult> {
+  const query = typeof rawQuery === "string" ? rawQuery : "";
+  if (!canManageTeam(await getStaffRole())) return { status: "error", query };
+  return devSearchProfiles(query);
+}
+
+/**
+ * Saves the role picked on a role card (#43): a role gives it (or changes the current one),
+ * "none" takes them off the team.
+ */
+export async function saveTeamRole(userId: string, rawChoice: string): Promise<DevActionResult> {
   const actor = await getStaffRole();
   if (!canManageTeam(actor)) return NO_ROLE;
-  const role = toStaffRole(rawRole);
-  if (!role || !grantableRoles(actor).includes(role)) {
-    return { status: "error", field: "role", message: "Pick one of the roles." };
+  if (!isProfileId(userId)) return SOMETHING_WRONG;
+  const choice = toTeamRoleChoice(rawChoice);
+  if (!choice || (choice !== NO_STAFF_ROLE && !grantableRoles(actor).includes(choice))) {
+    return { status: "error", message: "Pick one of the roles." };
   }
-  const username = typeof rawUsername === "string" ? rawUsername.trim().replace(/^@+/, "") : "";
-  if (!username) return { status: "error", field: "username", message: "Enter their username." };
 
   try {
     const supabase = await createClient();
     const { data: profile, error: findError } = await supabase
       .from("profiles")
-      .select("id, username")
-      .eq("username", username)
+      .select("username")
+      .eq("id", userId)
       .maybeSingle();
     if (findError) return SOMETHING_WRONG;
-    if (!profile) {
-      return {
-        status: "error",
-        field: "username",
-        message: `Nobody has the username “${username}”.`,
-      };
+    if (!profile) return { status: "error", message: "This user doesn't exist anymore." };
+
+    if (choice === NO_STAFF_ROLE) {
+      const { error } = await supabase.rpc("dev_revoke_role", { p_user_id: userId });
+      if (error) {
+        return devErrorResult(error, {
+          overrides: { cannot_target_self: "You can't remove your own role." },
+        });
+      }
+    } else {
+      const { error } = await supabase.rpc("dev_grant_role", { p_user_id: userId, p_role: choice });
+      if (error) {
+        return devErrorResult(error, {
+          overrides: { cannot_target_self: "You can't change your own role." },
+        });
+      }
     }
 
-    const { error } = await supabase.rpc("dev_grant_role", { p_user_id: profile.id, p_role: role });
-    if (error) {
-      return devErrorResult(error, {
-        fields: { cannot_target_self: "username", user_not_verified: "username" },
-        overrides: { cannot_target_self: "You can't change your own role." },
-      });
-    }
     revalidatePath("/", "layout");
     return {
       status: "ok",
-      message: `@${profile.username} is now ${article(STAFF_ROLE_LABELS[role])}.`,
+      message:
+        choice === NO_STAFF_ROLE
+          ? `@${profile.username} is no longer on the team.`
+          : `@${profile.username} is now ${article(STAFF_ROLE_LABELS[choice])}.`,
     };
-  } catch (error) {
-    unstable_rethrow(error);
-    return SOMETHING_WRONG;
-  }
-}
-
-/** Takes away someone's role. */
-export async function revokeRole(userId: string): Promise<DevActionResult> {
-  if (!canManageTeam(await getStaffRole())) return NO_ROLE;
-  if (!isProfileId(userId)) return SOMETHING_WRONG;
-  try {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("dev_revoke_role", { p_user_id: userId });
-    if (error) {
-      return devErrorResult(error, {
-        overrides: { cannot_target_self: "You can't remove your own role." },
-      });
-    }
-    revalidatePath("/", "layout");
-    return { status: "ok", message: "Role removed." };
   } catch (error) {
     unstable_rethrow(error);
     return SOMETHING_WRONG;

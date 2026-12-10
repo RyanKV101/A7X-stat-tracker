@@ -16,14 +16,13 @@ import {
 } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/cn";
+import { devProfileHref } from "@/lib/dev/paths";
 import { STAFF_ROLE_LABELS } from "@/lib/dev/roles";
 import { DEV_SEARCH_LIMIT, devSearchProfiles } from "@/lib/dev/search";
 import { FAN_QUERY_MAX, FAN_QUERY_MIN } from "@/lib/social/search-query";
 
-/** Link to a user's page in the dev panel (#33 tags, #34 everything about the user). */
-export function devProfileHref(profileId: string) {
-  return `/dev/profiles/${profileId}`;
-}
+// Moved to `@/lib/dev/paths` in #43 so client components can use it; re-exported for old imports.
+export { devProfileHref };
 
 /**
  * "Find a user" on `/dev` (#33, #34): search any profile by username or nickname (unverified and

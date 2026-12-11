@@ -260,13 +260,14 @@ export async function getDevSiteSettings(): Promise<SiteSettings | null> {
     const { data, error } = await supabase
       .from("site_settings")
       .select(
-        "signups_enabled, spotify_uploads_enabled, announcement_enabled, announcement_text, updated_at",
+        "signups_enabled, spotify_uploads_enabled, anniversaries_enabled, announcement_enabled, announcement_text, updated_at",
       )
       .maybeSingle();
     if (error || !data) return null;
     return {
       signupsEnabled: data.signups_enabled,
       spotifyUploadsEnabled: data.spotify_uploads_enabled,
+      anniversariesEnabled: data.anniversaries_enabled,
       announcementEnabled: data.announcement_enabled,
       announcementText: data.announcement_text,
       updatedAt: data.updated_at,

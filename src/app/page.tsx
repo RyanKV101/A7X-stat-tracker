@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/link";
+import { Suspense } from "react";
 
+import { DatesThatMatter } from "@/components/dates/dates-that-matter";
 import { ArrowRightIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/cn";
@@ -33,7 +35,8 @@ function ActionLabel({ children, className }: { children: string; className?: st
 /**
  * Home (#44, option B "editorial split"): title on the left, Songs as the
  * one big block on the right with Quiz and Stats as text sections under it.
- * One entry per section, no icon cards, no glow.
+ * One entry per section, no icon cards, no glow. On dates that matter (#47) the tribute or an
+ * album anniversary appears under the title.
  */
 export default function Home() {
   return (
@@ -43,6 +46,9 @@ export default function Home() {
         <h1 className="text-h1 sm:text-display text-gold-300">A7X Stat Tracker</h1>
         <div aria-hidden="true" className="bg-gold-600 h-px w-16" />
         <p className="text-muted text-lg">Songs, a quiz and your own listening stats.</p>
+        <Suspense fallback={null}>
+          <DatesThatMatter page="home" className="mt-4" />
+        </Suspense>
       </div>
 
       <div className="flex flex-col gap-10">

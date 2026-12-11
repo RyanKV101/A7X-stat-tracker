@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
 
 import { saveTeamRole, searchTeamCandidates } from "@/app/dev/team-actions";

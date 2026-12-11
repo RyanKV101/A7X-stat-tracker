@@ -7,6 +7,7 @@ import { EditIcon } from "@/components/icons";
 import { AlbumCover } from "@/components/songs/album-cover";
 import { Badge, Button, Input, Select, Textarea } from "@/components/ui";
 import {
+  ALBUM_FIELDS,
   albumDraftErrors,
   ALBUM_TYPE_LABELS,
   ALBUM_TYPES,
@@ -16,6 +17,7 @@ import {
   toAlbumDraft,
   toSongDraft,
   type AlbumDraft,
+  type AlbumField,
   type DevAlbum,
   type DevSong,
   type SongDraft,
@@ -27,11 +29,10 @@ import { songHref } from "@/lib/songs-paths";
 
 import { DevResult, disabledLook, useDevAction } from "./dev-action";
 
-type AlbumField = keyof AlbumDraft;
-
 /**
- * Title, type, year and cover of a release (#35, owner + devs). The slug and Spotify link stay:
- * song filter links and plays depend on them. Covers must be Spotify image links.
+ * Title, type, year, release date (#47) and cover of a release (#35, owner + devs). The slug and
+ * Spotify link stay: song filter links and plays depend on them. Covers must be Spotify image
+ * links.
  */
 export function DevAlbumForm({ album }: { album: DevAlbum }) {
   const id = useId();
@@ -49,9 +50,7 @@ export function DevAlbumForm({ album }: { album: DevAlbum }) {
     event.preventDefault();
     if (pending) return;
     const found = albumDraftErrors(draft);
-    const first = (["title", "albumType", "releaseYear", "coverUrl"] as const).find(
-      (f) => found[f],
-    );
+    const first = ALBUM_FIELDS.find((f) => found[f]);
     if (first) {
       setErrors(found);
       document.getElementById(`${id}-${first}`)?.focus();
@@ -101,6 +100,15 @@ export function DevAlbumForm({ album }: { album: DevAlbum }) {
             onChange={(event) => change("releaseYear", event.target.value)}
             error={errorOf("releaseYear")}
             hint="Sorts the songs page. Songs keep their own year."
+          />
+          <Input
+            id={`${id}-releaseDate`}
+            type="date"
+            label="Release date"
+            value={draft.releaseDate}
+            onChange={(event) => change("releaseDate", event.target.value)}
+            error={errorOf("releaseDate")}
+            hint="The original release day. Studio albums and EPs get an anniversary line on it. Empty = none."
           />
           <Input
             id={`${id}-coverUrl`}

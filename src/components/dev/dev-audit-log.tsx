@@ -1,5 +1,5 @@
 import Form from "next/form";
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { AlertIcon } from "@/components/icons";
 import { Button, buttonClasses, Card, EmptyState, Input, Select } from "@/components/ui";

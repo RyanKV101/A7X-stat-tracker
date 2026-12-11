@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { LockIcon } from "@/components/icons";
 import { buttonClasses, Card, CardContent, CardHeader, EmptyState } from "@/components/ui";

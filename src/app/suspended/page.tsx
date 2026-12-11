@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Suspense } from "react";
 
 import { LockIcon } from "@/components/icons";

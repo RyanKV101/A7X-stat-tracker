@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { cn } from "@/lib/cn";
 import type { Precision } from "@/lib/stats/listening";

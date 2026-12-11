@@ -96,8 +96,11 @@
   --shadow-glow-crimson: 0 0 0 1px rgb(200 32 60 / 0.4), 0 8px 28px -6px rgb(200 32 60 / 0.45);
   --shadow-glow-gold: 0 0 0 1px rgb(214 180 86 / 0.35), 0 8px 28px -8px rgb(214 180 86 / 0.35);
 
-  /* Motion */
+  /* Motion. Every `transition-*` utility uses these unless it sets its own (#49), so hovers and
+     focus changes feel the same everywhere. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out-soft);
 }
 
 @layer base {
@@ -518,5 +521,203 @@
   textarea,
   select {
     font-size: max(16px, 1em);
+  }
+}
+
+/*
+ * Hidden words and codes (#46, `EasterEggs` + `src/lib/easter-eggs.ts`). `data-easter-egg` on
+ * <html> names the running effect, `--easter-egg-ms` its length. Visual only, never takes clicks.
+ */
+
+/* "nightmare": the screen darkens and a vignette closes in, then opens again. */
+.easter-nightmare {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(11 9 10 / 0.35) 0%,
+    rgb(11 9 10 / 0.75) 28%,
+    rgb(20 3 8 / 0.97) 62%
+  );
+  opacity: 0;
+  animation: easter-nightmare var(--easter-egg-ms, 4500ms) ease-in-out forwards;
+}
+
+@keyframes easter-nightmare {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* "hail to the king": headings glow gold for a moment. */
+[data-easter-egg="king"] :is(h1, h2) {
+  animation: easter-king var(--easter-egg-ms, 4000ms) ease-in-out;
+}
+
+@keyframes easter-king {
+  0%,
+  100% {
+    filter: none;
+  }
+  30%,
+  65% {
+    filter: brightness(1.25) drop-shadow(0 0 10px rgb(214 180 86 / 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /*
+   * Calm versions (the base layer cuts every animation to 0.01ms here): a steady dim without the
+   * closing vignette, a steady glow. Both disappear when the effect ends.
+   */
+  .easter-nightmare {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  [data-easter-egg="king"] :is(h1, h2) {
+    animation: none;
+    filter: drop-shadow(0 0 6px rgb(214 180 86 / 0.6));
+  }
+}
+
+/*
+ * "Vigil" theme (#47): a visitor can switch to it from the 28 December tribute to The Rev, for
+ * that day only (`VigilThemeToggle`, `VIGIL_THEME_SCRIPT`). Moonlit silver instead of the antique
+ * gold, deep violet instead of the crimson, a cooler blue-black. Same shade names, so every
+ * component follows; pairings checked for WCAG AA like the normal palette (README -> Theme).
+ */
+:root[data-theme="vigil"] {
+  --color-ink-950: #08090d;
+  --color-ink-900: #0f1117;
+  --color-ink-800: #161922;
+  --color-ink-700: #252a39;
+  --color-ink-600: #3b4258;
+  --color-ink-500: #6b7390;
+
+  --color-bone-50: #eef0f5;
+  --color-bone-300: #b8bece;
+  --color-bone-400: #9198ab;
+
+  --color-crimson-300: #cdb4f3;
+  --color-crimson-400: #a989e8;
+  --color-crimson-500: #8158d4;
+  --color-crimson-600: #6a40bd;
+  --color-crimson-700: #52309a;
+  --color-crimson-800: #331d63;
+  --color-crimson-900: #1a1033;
+
+  --color-gold-200: #f3f5f9;
+  --color-gold-300: #dfe3ec;
+  --color-gold-400: #bcc3d2;
+  --color-gold-500: #9ca4b6;
+  --color-gold-600: #787f93;
+  --color-gold-700: #4c5367;
+  --color-gold-900: #191c26;
+
+  --shadow-glow-crimson: 0 0 0 1px rgb(129 88 212 / 0.4), 0 8px 28px -6px rgb(129 88 212 / 0.45);
+  --shadow-glow-gold: 0 0 0 1px rgb(188 195 210 / 0.35), 0 8px 28px -8px rgb(188 195 210 / 0.3);
+}
+
+:root[data-theme="vigil"] body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(82 48 154 / 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgb(188 195 210 / 0.06), transparent 70%);
+}
+
+:root[data-theme="vigil"] .smoke-1 {
+  background: radial-gradient(closest-side, rgb(82 48 154 / 0.28), transparent);
+}
+
+:root[data-theme="vigil"] .smoke-2 {
+  background: radial-gradient(closest-side, rgb(60 70 110 / 0.22), transparent);
+}
+
+:root[data-theme="vigil"] .smoke-3 {
+  background: radial-gradient(closest-side, rgb(188 195 210 / 0.1), transparent);
+}
+
+/* Achievement toast (#48): slides up and fades in. With "reduce motion" the base layer cuts the
+   animation to nothing, so it simply appears. */
+.achievement-toast {
+  animation: achievement-toast-in 320ms ease-out both;
+}
+
+@keyframes achievement-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Page transition (#49, `PageTransition` + `Link`): the page content crossfades when a link opens
+ * another page. Only <main> is captured, so the header, footer and embers stay live (the root is
+ * not captured), and clicks go straight through. The group isn't animated: the new page simply
+ * takes its place, the old one stays where it was scrolled to and is clipped to the content area
+ * instead of sliding or stretching. Same length
+ * and easing for both halves, so parts that look the same on both pages (a settings sidebar) don't
+ * flicker. Reduced motion: no animation, the new page shows at once.
+ */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.page-fade) {
+  animation: none;
+  overflow: clip;
+}
+
+::view-transition-old(.page-fade) {
+  /* Set by `Link` on click: the old page stays where it was while the new one opens at the top. */
+  translate: 0 var(--page-scroll-y, 0px);
+  animation: page-fade-out 450ms var(--ease-out-soft) both;
+}
+
+::view-transition-new(.page-fade) {
+  animation: page-fade-in 450ms var(--ease-out-soft) both;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-fade) {
+    display: none;
+  }
+
+  ::view-transition-new(.page-fade) {
+    animation: none;
   }
 }

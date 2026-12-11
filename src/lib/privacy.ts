@@ -2,4 +2,4 @@
 export const PRIVACY_CONTACT_EMAIL = "devbat7x@gmail.com";
 
 /** Date the privacy policy last changed. Update it with every change to /privacy. */
-export const PRIVACY_POLICY_UPDATED = "10 December 2026";
+export const PRIVACY_POLICY_UPDATED = "11 December 2026";

@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import { Suspense } from "react";
 
+import { AchievementWatcher } from "@/components/achievements/achievement-watcher";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
+import { EasterEggs } from "@/components/layout/easter-eggs";
 import { EmberBackground } from "@/components/layout/ember-background";
+import { PageTransition } from "@/components/layout/page-transition";
+import { RemembranceGate } from "@/components/layout/remembrance-gate";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { VIGIL_THEME_SCRIPT } from "@/lib/dates-that-matter";
 import { siteUrl } from "@/lib/site-url";
 
 import "./globals.css";
@@ -32,7 +37,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${cinzel.variable} ${inter.variable} h-full antialiased`}
+      // The vigil script (#47) may set data-theme before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: VIGIL_THEME_SCRIPT }} />
+      </head>
       <body className="isolate flex min-h-full flex-col">
         <EmberBackground />
         <a
@@ -45,10 +58,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <AnnouncementBanner />
         </Suspense>
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-          {children}
-        </main>
+        <PageTransition>
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </main>
+        </PageTransition>
         <SiteFooter />
+        <EasterEggs />
+        <Suspense fallback={null}>
+          <AchievementWatcher />
+        </Suspense>
+        <Suspense fallback={null}>
+          <RemembranceGate />
+        </Suspense>
       </body>
     </html>
   );

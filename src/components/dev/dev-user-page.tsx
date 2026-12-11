@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -14,6 +14,7 @@ import { getTitleOverride } from "@/lib/profile/title-override";
 import { loadListenerTiers } from "@/lib/stats/listener-tiers";
 
 import { DevAccountSection } from "./dev-account-section";
+import { DevAchievementsSection } from "./dev-achievements-section";
 import { DevListeningSection } from "./dev-listening-section";
 import { DevModerationForm } from "./dev-moderation-form";
 import { DevSection } from "./dev-section";
@@ -22,7 +23,7 @@ import { ProfileTagsEditor } from "./profile-tags-editor";
 
 /**
  * `/dev/profiles/<id>` (#33 tags, #34 the whole user page). Sections by role:
- * - every staff role: profile moderation, special listener title, tags;
+ * - every staff role: profile moderation, special listener title, tags, achievements (#48, read-only);
  * - owner + devs: account details and actions, listening data.
  * Mods can't moderate team members (only devs can; nobody but the owner the owner), so those
  * sections show a note instead. Unknown ids are a 404. Render inside the panel gate.
@@ -76,6 +77,7 @@ export async function DevUserPage({ userId }: { userId: string }) {
     { id: "moderation", label: "Profile" },
     { id: "special-title", label: "Special title" },
     { id: "tags", label: "Tags" },
+    { id: "achievements", label: "Achievements" },
     ...(devPowers ? [{ id: "listening", label: "Listening data" }] : []),
   ];
 
@@ -179,6 +181,10 @@ export async function DevUserPage({ userId }: { userId: string }) {
       <div id="tags" className="scroll-mt-24">
         <ProfileTagsEditor profileId={profile.id} profileName={name} initialTags={tags} />
       </div>
+
+      <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+        <DevAchievementsSection userId={profile.id} name={name} />
+      </Suspense>
 
       {devPowers && (
         <Suspense fallback={<Skeleton className="h-72 w-full" />}>

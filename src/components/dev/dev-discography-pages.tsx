@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 
 import { AlertIcon, ArrowLeftIcon, ExternalLinkIcon, SongsIcon } from "@/components/icons";
@@ -8,6 +8,7 @@ import { requireDev } from "@/lib/dev/access";
 import { getDevAlbum, listDevAlbums } from "@/lib/dev/content";
 import { ALBUM_TYPE_LABELS } from "@/lib/dev/discography";
 import { formatDevDate } from "@/lib/dev/format";
+import { ANNIVERSARY_TYPES, formatReleaseDate } from "@/lib/dates-that-matter";
 
 import { DevAddRelease } from "./dev-add-release";
 import { DevAlbumForm, DevSongList } from "./dev-album-forms";
@@ -77,10 +78,15 @@ export async function DevDiscography() {
                       {album.title}
                     </Link>
                     <span className="text-muted text-sm">
-                      {ALBUM_TYPE_LABELS[album.albumType]} · {album.releaseYear} · {album.songCount}{" "}
-                      {album.songCount === 1 ? "song" : "songs"}
+                      {ALBUM_TYPE_LABELS[album.albumType]} ·{" "}
+                      {album.releaseDate ? formatReleaseDate(album.releaseDate) : album.releaseYear}{" "}
+                      · {album.songCount} {album.songCount === 1 ? "song" : "songs"}
                     </span>
                   </div>
+                  {!album.releaseDate &&
+                    (ANNIVERSARY_TYPES as readonly string[]).includes(album.albumType) && (
+                      <Badge>No date</Badge>
+                    )}
                   {album.panelEditedAt && <Badge variant="gold">Panel</Badge>}
                 </li>
               ))}

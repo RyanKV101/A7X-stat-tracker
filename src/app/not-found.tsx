@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { CompassIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";

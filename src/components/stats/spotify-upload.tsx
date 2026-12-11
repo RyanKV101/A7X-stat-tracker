@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type DragEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -8,6 +8,7 @@ import { finishSpotifyImport, importSpotifyPlays } from "@/app/stats/actions";
 import { FormAlert } from "@/components/auth/form-alert";
 import { UploadIcon } from "@/components/icons";
 import { Button, buttonClasses, Card } from "@/components/ui";
+import { requestAchievementCheck } from "@/lib/achievements/achievements";
 import { cn } from "@/lib/cn";
 import { formatStatsDate } from "@/lib/stats/export-request";
 import { readSpotifyExport } from "@/lib/stats/read-export";
@@ -147,6 +148,8 @@ export function SpotifyUpload({
           endChange: exportEndChange(previousEndDate, exportEndDate),
         },
       });
+      // New plays can complete an album run (#48).
+      if (added > 0) requestAchievementCheck({ scope: "listening" });
       // Update "data up to" on the page; this card keeps its state, so the summary stays.
       if (variant === "update") router.refresh();
     } catch {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { ListenerTitleBadge } from "@/components/stats/listener-title";
 import { Skeleton } from "@/components/ui";

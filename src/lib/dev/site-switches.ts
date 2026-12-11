@@ -1,9 +1,12 @@
 /**
  * Pure rules of the site switches page (#36), shared by the form and the server actions. Same
- * rules as `dev_set_feature` / `dev_update_announcement` in `20261209090000_dev_dashboard.sql`.
+ * rules as `dev_set_feature` / `dev_update_announcement` in `20261209090000_dev_dashboard.sql`
+ * (`anniversaries` since #47, `20261210160000_dates_that_matter.sql`).
  */
 
-export const SITE_FEATURES = ["signups", "spotify_uploads"] as const;
+import type { SiteSettings } from "@/lib/site-settings";
+
+export const SITE_FEATURES = ["signups", "spotify_uploads", "anniversaries"] as const;
 export type SiteFeature = (typeof SITE_FEATURES)[number];
 
 export function isSiteFeature(value: unknown): value is SiteFeature {
@@ -26,7 +29,26 @@ export const SITE_FEATURE_INFO: Record<
     offEffect:
       "The upload on the stats page is replaced by a notice and new Spotify plays are refused. Plays that are already stored, and the ListenBrainz sync, aren't affected.",
   },
+  anniversaries: {
+    label: "Anniversaries",
+    description:
+      "On 28 December the home page shows the tribute to The Rev and the embers burn calmer. Studio albums and EPs with a release date get a line on the home and songs pages on their day.",
+    offEffect:
+      "No tribute and no anniversary lines; the embers stay as they always are. Release dates are kept.",
+  },
 };
+
+/** Whether a feature is on in the settings. */
+export function siteFeatureOn(settings: SiteSettings, feature: SiteFeature): boolean {
+  switch (feature) {
+    case "signups":
+      return settings.signupsEnabled;
+    case "spotify_uploads":
+      return settings.spotifyUploadsEnabled;
+    case "anniversaries":
+      return settings.anniversariesEnabled;
+  }
+}
 
 /** Longest announcement, in characters after trimming. */
 export const ANNOUNCEMENT_MAX = 200;

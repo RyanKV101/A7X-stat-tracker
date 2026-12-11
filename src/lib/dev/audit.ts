@@ -46,6 +46,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "feature.enable": "Turned a feature on",
   "feature.disable": "Turned a feature off",
   "announcement.update": "Changed the announcement",
+  "achievement.enable": "Turned an achievement on",
+  "achievement.disable": "Turned an achievement off",
+  "achievement.delete": "Deleted an achievement",
 };
 
 /** Names of the action groups (the part before the dot). */
@@ -63,6 +66,7 @@ const GROUP_LABELS: Record<string, string> = {
   listener_titles: "Listener titles",
   feature: "Feature switches",
   announcement: "Announcement",
+  achievement: "Achievements",
 };
 
 export function auditActionLabel(action: string): string {

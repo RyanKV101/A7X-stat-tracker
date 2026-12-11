@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import {
+  AchievementsSection,
+  AchievementsSkeleton,
+} from "@/components/achievements/achievements-section";
 import { AlertIcon, EditIcon, LockIcon, SettingsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
@@ -125,6 +129,9 @@ async function Profile() {
       </Suspense>
       <Suspense fallback={<ListeningStatsPreviewSkeleton />}>
         <ListeningStatsPreview userId={profile.id} />
+      </Suspense>
+      <Suspense fallback={<AchievementsSkeleton />}>
+        <AchievementsSection userId={profile.id} />
       </Suspense>
     </>
   );

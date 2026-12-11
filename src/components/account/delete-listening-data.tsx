@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState, useState } from "react";
 
 import { deleteListeningData, type DeleteListeningDataState } from "@/app/account/actions";

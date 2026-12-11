@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type DragEvent, type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 

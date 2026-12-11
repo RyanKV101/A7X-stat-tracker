@@ -6,6 +6,7 @@ import { AchievementWatcher } from "@/components/achievements/achievement-watche
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { EasterEggs } from "@/components/layout/easter-eggs";
 import { EmberBackground } from "@/components/layout/ember-background";
+import { PageTransition } from "@/components/layout/page-transition";
 import { RemembranceGate } from "@/components/layout/remembrance-gate";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -57,9 +58,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <AnnouncementBanner />
         </Suspense>
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-          {children}
-        </main>
+        <PageTransition>
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </main>
+        </PageTransition>
         <SiteFooter />
         <EasterEggs />
         <Suspense fallback={null}>

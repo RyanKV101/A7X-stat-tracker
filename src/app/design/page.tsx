@@ -206,7 +206,9 @@ export default function DesignPage() {
           <Card interactive>
             <CardHeader>
               <CardTitle>Interactive card</CardTitle>
-              <CardDescription>Hover for the gold glow. Used for song cards in #9.</CardDescription>
+              <CardDescription>
+                Hover changes the border and background, no lift or glow (#49).
+              </CardDescription>
             </CardHeader>
             <CardContent className="flex items-center gap-3">
               <Avatar name="Synyster Gates" />

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useDeferredValue, useId, useMemo, useState } from "react";
 
 import { Badge, Card, Input, Select } from "@/components/ui";

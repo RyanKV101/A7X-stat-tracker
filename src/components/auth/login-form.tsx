@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState, useState } from "react";
 
 import { logIn, type LogInField, type LogInState } from "@/app/auth/actions";

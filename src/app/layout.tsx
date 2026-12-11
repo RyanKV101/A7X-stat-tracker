@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import { Suspense } from "react";
 
+import { AchievementWatcher } from "@/components/achievements/achievement-watcher";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { EasterEggs } from "@/components/layout/easter-eggs";
 import { EmberBackground } from "@/components/layout/ember-background";
@@ -61,6 +62,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <EasterEggs />
+        <Suspense fallback={null}>
+          <AchievementWatcher />
+        </Suspense>
         <Suspense fallback={null}>
           <RemembranceGate />
         </Suspense>

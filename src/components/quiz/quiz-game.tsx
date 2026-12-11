@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRightIcon, CheckIcon, CloseIcon, QuizIcon, ShuffleIcon } from "@/components/icons";
 import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { saveQuizAnswer, type SaveQuizAnswerResult } from "@/app/quiz/actions";
+import { requestAchievementCheck } from "@/lib/achievements/achievements";
 import { cn } from "@/lib/cn";
 import type { BankQuestion } from "@/lib/quiz/bank";
 import {
@@ -164,6 +165,8 @@ export function QuizGame({ bank, songs, loggedIn }: QuizGameProps) {
       )
         .catch((): SaveQuizAnswerResult => ({ status: "error" }))
         .then(({ status }) => {
+          // A saved right answer can complete a streak (#48); the database decides.
+          if (status === "saved" && correct) requestAchievementCheck({ scope: "quiz" });
           // Ignore a slow save that lands after moving on to the next question.
           if (currentKeyRef.current === current) setSaveStatus(status);
         });

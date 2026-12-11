@@ -10,7 +10,7 @@ export function isDevPath(pathname: string): boolean {
 
 /**
  * Sections only the owner and devs may open: unverified sign-ups (#34), content (#35), and the
- * dashboard, audit log and site switches (#36).
+ * dashboard, audit log and site switches (#36), achievements (#48).
  */
 const DEV_ONLY_SECTIONS = [
   "/dev/dashboard",
@@ -20,6 +20,7 @@ const DEV_ONLY_SECTIONS = [
   "/dev/quiz",
   "/dev/discography",
   "/dev/titles",
+  "/dev/achievements",
 ];
 
 /** Panel paths only the owner and devs may open: mods get the 404 there too. */

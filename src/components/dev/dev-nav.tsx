@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode, type SVGProps } from "react";
 
 import {
+  AwardIcon,
   ClockIcon,
   MailIcon,
   QuizIcon,
@@ -26,6 +27,7 @@ const ICONS = {
   quiz: QuizIcon,
   discography: SongsIcon,
   titles: TagIcon,
+  achievements: AwardIcon,
   team: UserCheckIcon,
 } satisfies Record<string, (props: SVGProps<SVGSVGElement>) => ReactNode>;
 

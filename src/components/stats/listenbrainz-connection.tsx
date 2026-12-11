@@ -11,6 +11,7 @@ import {
 import { FormAlert } from "@/components/auth/form-alert";
 import { RadioIcon } from "@/components/icons";
 import { Badge, Button, Card, Modal } from "@/components/ui";
+import { requestAchievementCheck } from "@/lib/achievements/achievements";
 import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 import { LISTENBRAINZ_SETTINGS_URL, listenBrainzProfileUrl } from "@/lib/listenbrainz/listens";
 import type { SyncProgress } from "@/lib/listenbrainz/sync";
@@ -126,6 +127,8 @@ export function ListenBrainzConnection({
           }
           if (result.status === "done") {
             setSync({ step: "done", added });
+            // New plays can complete an album run (#48).
+            if (added > 0) requestAchievementCheck({ scope: "listening" });
             router.refresh();
             return;
           }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { isAchievementEgg, requestAchievementCheck } from "@/lib/achievements/achievements";
 import {
   EGG_EVENT,
   EGG_KEY_GAP_MS,
@@ -78,6 +79,8 @@ export function EasterEggs() {
       if (!egg) return;
       buffer = [];
       play(egg.effect, egg.durationMs);
+      // Found eggs count towards achievements (#48) when logged in.
+      if (isAchievementEgg(egg.id)) requestAchievementCheck({ scope: "none", egg: egg.id });
     };
 
     window.addEventListener("keydown", onKeyDown);

@@ -118,6 +118,12 @@ export default function PrivacyPage() {
               store your privacy settings: who can see your listening stats and your quiz stats.
             </p>
             <p>
+              The site has a few hidden achievements. When you earn one, we store which one and
+              when, and when we showed you that you earned it. They&apos;re worked out from your
+              quiz answers, your plays and who you follow; for the hidden words, your browser tells
+              us which one you found.
+            </p>
+            <p>
               The people who run the site (the team: developers and moderators) can give a profile a
               few tags, short labels such as &quot;Founder&quot; or &quot;Beta tester&quot;, or a
               special listener title instead of the one you earned. To keep the site friendly they
@@ -202,6 +208,11 @@ export default function PrivacyPage() {
             Anyone can follow you, so &quot;followers only&quot; keeps your stats away from casual
             visitors, not from everyone. This is enforced by our database, not just hidden on the
             page. Only totals are shown, never your individual plays or quiz answers.
+          </p>
+          <p>
+            Your achievements show on your profile too. Quiz achievements follow the setting for
+            your quiz stats and listening achievements the one for your listening stats; the others
+            are visible to everyone who can see your profile.
           </p>
           <p>
             Your lifetime listener title stays visible to everyone, also when your listening stats

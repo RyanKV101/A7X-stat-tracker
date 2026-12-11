@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import {
+  AchievementsSection,
+  AchievementsSkeleton,
+} from "@/components/achievements/achievements-section";
 import { AlertIcon, EditIcon } from "@/components/icons";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import {
@@ -172,6 +176,17 @@ function PublicProfileBody({
         <StatsGate kind="listening" {...gate}>
           <PublicListeningStats userId={profile.id} name={name} />
         </StatsGate>
+      </Suspense>
+      <Suspense fallback={<AchievementsSkeleton />}>
+        <AchievementsSection
+          userId={profile.id}
+          ownerName={name}
+          preview={
+            preview
+              ? { visibility: profile.statsVisibility, follower: preview === "followers" }
+              : undefined
+          }
+        />
       </Suspense>
     </>
   );

@@ -84,6 +84,8 @@ const MESSAGES: Record<string, string> = {
   duplicate_tier_name: "Every tier needs its own name.",
   invalid_minutes: "Use whole minutes from 1 to 1,000,000.",
   minutes_not_rising: "Minutes must rise from tier to tier in every range.",
+  // #48 achievements
+  achievement_not_found: "This achievement doesn't exist anymore. Reload the page.",
   // #36 site switches
   announcement_text_required: "Write the text of the banner.",
   invalid_announcement_text: "Keep the banner to 200 characters, without special characters.",

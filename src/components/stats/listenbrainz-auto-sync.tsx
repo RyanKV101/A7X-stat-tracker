@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { syncListenBrainz } from "@/app/stats/actions";
+import { requestAchievementCheck } from "@/lib/achievements/achievements";
 import type { ListenBrainzStatus } from "@/lib/listenbrainz/connection";
 
 import { LISTENBRAINZ_STALE_MS } from "./listenbrainz-connection";
@@ -44,7 +45,11 @@ export function ListenBrainzAutoSync({ status }: { status: ListenBrainzStatus })
       } catch {
         // Quiet on purpose: the card in settings shows sync problems.
       }
-      if (!cancelled && added > 0) router.refresh();
+      if (!cancelled && added > 0) {
+        router.refresh();
+        // New plays can complete an album run (#48).
+        requestAchievementCheck({ scope: "listening" });
+      }
     })();
     return () => {
       cancelled = true;

@@ -6,6 +6,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { setFollow } from "@/app/u/actions";
 import { UserCheckIcon, UserPlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui";
+import { requestAchievementCheck } from "@/lib/achievements/achievements";
 import { cn } from "@/lib/cn";
 
 /**
@@ -43,6 +44,8 @@ export function FollowButton({
       const result = await setFollow(profileId, next);
       if (result.status === "ok") {
         setFollowing(result.following);
+        // Following a team member who follows you back is an achievement (#48).
+        if (result.following) requestAchievementCheck({ scope: "social" });
         setMessage({
           tone: "status",
           text: result.following ? `You now follow @${username}.` : `You unfollowed @${username}.`,

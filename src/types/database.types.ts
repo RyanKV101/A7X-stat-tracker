@@ -33,6 +33,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      achievements: {
+        Row: {
+          active: boolean;
+          category: Database["public"]["Enums"]["achievement_category"];
+          created_at: string;
+          id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          category: Database["public"]["Enums"]["achievement_category"];
+          created_at?: string;
+          id: string;
+          position: number;
+        };
+        Update: {
+          active?: boolean;
+          category?: Database["public"]["Enums"]["achievement_category"];
+          created_at?: string;
+          id?: string;
+          position?: number;
+        };
+        Relationships: [];
+      };
       albums: {
         Row: {
           album_type: Database["public"]["Enums"]["album_type"];
@@ -759,6 +784,43 @@ export type Database = {
           },
         ];
       };
+      user_achievements: {
+        Row: {
+          achievement_id: string;
+          earned_at: string;
+          seen_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          achievement_id: string;
+          earned_at?: string;
+          seen_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          achievement_id?: string;
+          earned_at?: string;
+          seen_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey";
+            columns: ["achievement_id"];
+            isOneToOne: false;
+            referencedRelation: "achievements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_achievements_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       listening_coverage: {
@@ -801,6 +863,10 @@ export type Database = {
       };
     };
     Functions: {
+      achievement_album_run: { Args: { p_user_id: string }; Returns: boolean };
+      achievement_quiz_best_streak: { Args: { p_user_id: string }; Returns: number };
+      achievement_team_friend: { Args: { p_user_id: string }; Returns: boolean };
+      achievements_reset_completion: { Args: Record<PropertyKey, never>; Returns: unknown };
       album_values: {
         Args: {
           p_album_type: Database["public"]["Enums"]["album_type"];
@@ -813,6 +879,13 @@ export type Database = {
       can_view_stats: {
         Args: { p_kind: string; p_user_id: string };
         Returns: boolean;
+      };
+      claim_achievements: {
+        Args: { p_egg?: string; p_scope?: string };
+        Returns: {
+          achievement_id: string;
+          earned_at: string;
+        }[];
       };
       content_text_check: {
         Args: { p_max: number; p_name: string; p_text: string };
@@ -910,6 +983,17 @@ export type Database = {
         Returns: undefined;
       };
       dev_lift_suspension: { Args: { p_user_id: string }; Returns: undefined };
+      dev_delete_achievement: { Args: { p_id: string }; Returns: number };
+      dev_list_achievements: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          category: Database["public"]["Enums"]["achievement_category"];
+          earned_count: number;
+          id: string;
+          position: number;
+        }[];
+      };
       dev_list_quiz_questions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1044,6 +1128,7 @@ export type Database = {
           verified: boolean;
         }[];
       };
+      dev_set_achievement_active: { Args: { p_active: boolean; p_id: string }; Returns: boolean };
       dev_set_feature: {
         Args: { p_enabled: boolean; p_feature: string };
         Returns: boolean;
@@ -1178,6 +1263,14 @@ export type Database = {
         Returns: string;
       };
       profile_is_hidden: { Args: { p_user_id: string }; Returns: boolean };
+      profile_achievements: {
+        Args: { p_user_id: string };
+        Returns: {
+          achievement_id: string;
+          category: Database["public"]["Enums"]["achievement_category"];
+          earned_at: string;
+        }[];
+      };
       quiz_question_values: {
         Args: {
           p_answers: string[];
@@ -1236,6 +1329,7 @@ export type Database = {
       };
     };
     Enums: {
+      achievement_category: "quiz" | "listening" | "eggs" | "social" | "completion";
       album_type: "studio" | "live" | "ep" | "single" | "compilation";
       listener_title_emblem:
         "iron" | "bone" | "blood" | "crimson" | "bronze" | "gold" | "hellfire" | "royal";
@@ -1366,6 +1460,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      achievement_category: ["quiz", "listening", "eggs", "social", "completion"],
       album_type: ["studio", "live", "ep", "single", "compilation"],
       listener_title_emblem: [
         "iron",

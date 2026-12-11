@@ -44,6 +44,7 @@ async function DevGate({ children }: { children: ReactNode }) {
           { href: "/dev/quiz", label: "Quiz", icon: "quiz" },
           { href: "/dev/discography", label: "Discography", icon: "discography" },
           { href: "/dev/titles", label: "Titles", icon: "titles" },
+          { href: "/dev/achievements", label: "Achievements", icon: "achievements" },
         ] satisfies DevNavItem[])
       : []),
     { href: "/dev/team", label: "Team", icon: "team" },

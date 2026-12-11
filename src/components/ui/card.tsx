@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/cn";
 
 type CardProps = ComponentPropsWithRef<"div"> & {
-  /** Adds a gold glow on hover, for clickable cards. */
+  /** Hover style for clickable cards: border and background change, no lift or glow (#49). */
   interactive?: boolean;
 };
 
@@ -13,7 +13,7 @@ export function Card({ className, interactive, ...props }: CardProps) {
         "border-border bg-surface shadow-card relative rounded-lg border",
         "before:via-gold-600/60 before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-linear-to-r before:from-transparent before:to-transparent",
         interactive &&
-          "ease-out-soft hover:border-gold-700 hover:shadow-glow-gold transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5",
+          "ease-out-soft hover:border-gold-700 hover:bg-surface-raised transition-colors duration-200",
         className,
       )}
       {...props}

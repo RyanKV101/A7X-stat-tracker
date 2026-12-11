@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { AlertIcon, UsersIcon } from "@/components/icons";
 import { buttonClasses, Card, EmptyState, Skeleton } from "@/components/ui";

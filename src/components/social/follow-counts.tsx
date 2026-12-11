@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { Skeleton } from "@/components/ui";
 import { getFollowCounts } from "@/lib/social/follows";

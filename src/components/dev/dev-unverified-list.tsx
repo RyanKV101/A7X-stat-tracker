@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { releaseUsername, resendVerificationEmail } from "@/app/dev/user-actions";
 import { AlertIcon, MailIcon } from "@/components/icons";

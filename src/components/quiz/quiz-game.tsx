@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ArrowRightIcon, CheckIcon, CloseIcon, QuizIcon, ShuffleIcon } from "@/components/icons";

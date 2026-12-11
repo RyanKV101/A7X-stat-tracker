@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useActionState, useEffect, useId, useRef } from "react";
 
 import { type ConnectListenBrainzState, connectListenBrainz } from "@/app/stats/actions";

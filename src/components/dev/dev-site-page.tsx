@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { setFeature } from "@/app/dev/site-actions";
 import { AlertIcon } from "@/components/icons";

@@ -402,6 +402,15 @@ Every page gets the header, footer and a skip link from `src/app/layout.tsx`. Pa
 - **Mobile menu:** below `md`. Closes on Escape, on navigation and when the window grows past `md`; locks page scroll while open.
 - **States:** `Skeleton` and `EmptyState` in `@/components/ui`. Default page skeleton in `src/app/loading.tsx` (sections can add their own, see `songs/loading.tsx`), plus `error.tsx`, `global-error.tsx` and `not-found.tsx`.
 
+## Page transitions
+
+When a link opens another page, the page content fades over to the new page (about 450 ms). Only the content between header and footer takes part: the header, footer and embers stay as they are, and nothing waits for the animation.
+
+- `PageTransition` (`src/components/layout/page-transition.tsx`) wraps `<main>` in React's `<ViewTransition>`. It only animates navigations that carry the `page` transition type, so `router.refresh()`, server actions and search-as-you-type swap content without a fade.
+- Links: always import `Link` from `@/components/link`, not `next/link` (ESLint blocks the import). It adds the transition type to links that open a page (not to `#…` or `?…` links) and remembers the scroll position, so a scrolled page fades out where it was while the new page opens at the top.
+- Styles: `page-fade` in `src/app/globals.css`. Browsers without View Transitions, the back/forward buttons and redirects after a form switch instantly. With "reduce motion" there is no animation at all.
+- Hovers: cards and buttons only change colour and border (no lift, no glow). Every `transition-*` utility defaults to 200 ms with the `ease-out-soft` curve (`--default-transition-*` in the theme).
+
 ## Songs page
 
 `/songs` shows every song as a card. `getSongs()` (`src/lib/songs.ts`) loads all songs with their album once, cached on the server for an hour; the page renders at request time, so builds never need the database.

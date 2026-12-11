@@ -40,6 +40,7 @@ export type Database = {
           created_at: string;
           id: number;
           panel_edited_at: string | null;
+          release_date: string | null;
           release_year: number;
           slug: string;
           spotify_uri: string | null;
@@ -52,6 +53,7 @@ export type Database = {
           created_at?: string;
           id?: never;
           panel_edited_at?: string | null;
+          release_date?: string | null;
           release_year: number;
           slug: string;
           spotify_uri?: string | null;
@@ -63,6 +65,7 @@ export type Database = {
           created_at?: string;
           id?: never;
           panel_edited_at?: string | null;
+          release_date?: string | null;
           release_year?: number;
           slug?: string;
           spotify_uri?: string | null;
@@ -650,6 +653,7 @@ export type Database = {
       };
       site_settings: {
         Row: {
+          anniversaries_enabled: boolean;
           announcement_enabled: boolean;
           announcement_text: string | null;
           id: boolean;
@@ -658,6 +662,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          anniversaries_enabled?: boolean;
           announcement_enabled?: boolean;
           announcement_text?: string | null;
           id?: boolean;
@@ -666,6 +671,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          anniversaries_enabled?: boolean;
           announcement_enabled?: boolean;
           announcement_text?: string | null;
           id?: boolean;
@@ -1064,6 +1070,7 @@ export type Database = {
           p_album_type: Database["public"]["Enums"]["album_type"];
           p_cover_url: string;
           p_id: number;
+          p_release_date: string;
           p_release_year: number;
           p_title: string;
         };

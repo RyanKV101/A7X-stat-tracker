@@ -109,7 +109,7 @@ export function DevAddRelease({ takenSlugs }: { takenSlugs: string[] }) {
     if (pending || !preview || !details) return;
     const found: Partial<Record<DetailField, string>> = {
       slug: albumSlugError(details.slug.trim().toLowerCase(), takenSlugs) ?? undefined,
-      ...albumDraftErrors({ ...details, coverUrl: "" }),
+      ...albumDraftErrors({ ...details, releaseDate: "", coverUrl: "" }),
       tracks: picked.size === 0 ? "Pick at least one song to add." : undefined,
     };
     const first = (["title", "slug", "albumType", "releaseYear", "tracks"] as const).find(

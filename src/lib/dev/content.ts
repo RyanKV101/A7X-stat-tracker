@@ -62,6 +62,7 @@ type AlbumRow = {
   title: string;
   album_type: DevAlbum["albumType"];
   release_year: number;
+  release_date: string | null;
   cover_url: string | null;
   spotify_uri: string | null;
   panel_edited_at: string | null;
@@ -75,6 +76,7 @@ function toDevAlbum(row: AlbumRow): DevAlbum {
     title: row.title,
     albumType: row.album_type,
     releaseYear: row.release_year,
+    releaseDate: row.release_date,
     coverUrl: row.cover_url,
     spotifyUri: row.spotify_uri,
     panelEditedAt: row.panel_edited_at,
@@ -83,7 +85,7 @@ function toDevAlbum(row: AlbumRow): DevAlbum {
 }
 
 const ALBUM_COLUMNS =
-  "id, slug, title, album_type, release_year, cover_url, spotify_uri, panel_edited_at, songs(count)";
+  "id, slug, title, album_type, release_year, release_date, cover_url, spotify_uri, panel_edited_at, songs(count)";
 
 /** Every release with its song count, in discography order (year, then id). */
 export const listDevAlbums = cache(async (): Promise<DevAlbum[] | null> => {

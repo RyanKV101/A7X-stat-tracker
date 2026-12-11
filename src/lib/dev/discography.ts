@@ -1,5 +1,6 @@
 import type { Database } from "@/types/database.types";
 
+import { parseIsoDay } from "@/lib/dates-that-matter";
 import { backstoryError } from "@/lib/song-backstory";
 
 import { normalizeContentText, slugify, SLUG_PATTERN } from "./quiz";
@@ -44,6 +45,8 @@ export type DevAlbum = {
   title: string;
   albumType: AlbumType;
   releaseYear: number;
+  /** "YYYY-MM-DD" or null; drives the anniversaries on the home and songs pages (#47). */
+  releaseDate: string | null;
   coverUrl: string | null;
   spotifyUri: string | null;
   panelEditedAt: string | null;
@@ -68,8 +71,21 @@ export type AlbumDraft = {
   title: string;
   albumType: AlbumType;
   releaseYear: string;
+  /** "YYYY-MM-DD" (a date input's value) or empty = no date (#47). */
+  releaseDate: string;
   coverUrl: string;
 };
+
+export type AlbumField = keyof AlbumDraft;
+
+/** Form order of the release fields: the first one with an error gets focus. */
+export const ALBUM_FIELDS = [
+  "title",
+  "albumType",
+  "releaseYear",
+  "releaseDate",
+  "coverUrl",
+] as const satisfies AlbumField[];
 
 export type SongDraft = {
   title: string;
@@ -90,10 +106,8 @@ function wholeNumber(text: string): number | null {
   return /^\d{1,7}$/.test(text.trim()) ? Number(text.trim()) : null;
 }
 
-export function albumDraftErrors(
-  draft: AlbumDraft,
-): Partial<Record<"title" | "albumType" | "releaseYear" | "coverUrl", string>> {
-  const errors: Partial<Record<"title" | "albumType" | "releaseYear" | "coverUrl", string>> = {};
+export function albumDraftErrors(draft: AlbumDraft): Partial<Record<AlbumField, string>> {
+  const errors: Partial<Record<AlbumField, string>> = {};
   const title = normalizeContentText(draft.title);
   if (!title) errors.title = "Give the release a title.";
   else if (length(title) > ALBUM_TITLE_MAX) {
@@ -103,6 +117,12 @@ export function albumDraftErrors(
   const year = wholeNumber(draft.releaseYear);
   if (year === null || year < YEAR_MIN || year > YEAR_MAX) {
     errors.releaseYear = `Use a year between ${YEAR_MIN} and ${YEAR_MAX}.`;
+  }
+  const date = draft.releaseDate.trim();
+  if (date && !parseIsoDay(date)) {
+    errors.releaseDate = "Pick a real date, or leave it empty.";
+  } else if (date && year !== null && Number(date.slice(0, 4)) !== year) {
+    errors.releaseDate = `The date has to be in ${year}, the release year.`;
   }
   const cover = draft.coverUrl.trim();
   if (cover && !COVER_URL_PATTERN.test(cover)) {
@@ -178,6 +198,7 @@ export function toAlbumDraft(album: DevAlbum): AlbumDraft {
     title: album.title,
     albumType: album.albumType,
     releaseYear: String(album.releaseYear),
+    releaseDate: album.releaseDate ?? "",
     coverUrl: album.coverUrl ?? "",
   };
 }

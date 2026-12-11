@@ -10,6 +10,8 @@ export const SITE_SETTINGS_TAG = "site-settings";
 export type SiteSettings = {
   signupsEnabled: boolean;
   spotifyUploadsEnabled: boolean;
+  /** The 28 December tribute and album anniversaries (#47). */
+  anniversariesEnabled: boolean;
   announcementEnabled: boolean;
   /** Kept while the banner is off, so it can be turned on again with the same text. */
   announcementText: string | null;
@@ -20,6 +22,7 @@ export type SiteSettings = {
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   signupsEnabled: true,
   spotifyUploadsEnabled: true,
+  anniversariesEnabled: true,
   announcementEnabled: false,
   announcementText: null,
   updatedAt: null,
@@ -41,7 +44,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
   const { data, error } = await supabase
     .from("site_settings")
     .select(
-      "signups_enabled, spotify_uploads_enabled, announcement_enabled, announcement_text, updated_at",
+      "signups_enabled, spotify_uploads_enabled, anniversaries_enabled, announcement_enabled, announcement_text, updated_at",
     )
     .maybeSingle();
   if (error) {
@@ -53,6 +56,7 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
   return {
     signupsEnabled: data.signups_enabled,
     spotifyUploadsEnabled: data.spotify_uploads_enabled,
+    anniversariesEnabled: data.anniversaries_enabled,
     announcementEnabled: data.announcement_enabled,
     announcementText: data.announcement_text,
     updatedAt: data.updated_at,

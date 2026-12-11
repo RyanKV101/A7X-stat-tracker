@@ -591,3 +591,59 @@
     filter: drop-shadow(0 0 6px rgb(214 180 86 / 0.6));
   }
 }
+
+/*
+ * "Vigil" theme (#47): a visitor can switch to it from the 28 December tribute to The Rev, for
+ * that day only (`VigilThemeToggle`, `VIGIL_THEME_SCRIPT`). Moonlit silver instead of the antique
+ * gold, deep violet instead of the crimson, a cooler blue-black. Same shade names, so every
+ * component follows; pairings checked for WCAG AA like the normal palette (README -> Theme).
+ */
+:root[data-theme="vigil"] {
+  --color-ink-950: #08090d;
+  --color-ink-900: #0f1117;
+  --color-ink-800: #161922;
+  --color-ink-700: #252a39;
+  --color-ink-600: #3b4258;
+  --color-ink-500: #6b7390;
+
+  --color-bone-50: #eef0f5;
+  --color-bone-300: #b8bece;
+  --color-bone-400: #9198ab;
+
+  --color-crimson-300: #cdb4f3;
+  --color-crimson-400: #a989e8;
+  --color-crimson-500: #8158d4;
+  --color-crimson-600: #6a40bd;
+  --color-crimson-700: #52309a;
+  --color-crimson-800: #331d63;
+  --color-crimson-900: #1a1033;
+
+  --color-gold-200: #f3f5f9;
+  --color-gold-300: #dfe3ec;
+  --color-gold-400: #bcc3d2;
+  --color-gold-500: #9ca4b6;
+  --color-gold-600: #787f93;
+  --color-gold-700: #4c5367;
+  --color-gold-900: #191c26;
+
+  --shadow-glow-crimson: 0 0 0 1px rgb(129 88 212 / 0.4), 0 8px 28px -6px rgb(129 88 212 / 0.45);
+  --shadow-glow-gold: 0 0 0 1px rgb(188 195 210 / 0.35), 0 8px 28px -8px rgb(188 195 210 / 0.3);
+}
+
+:root[data-theme="vigil"] body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(82 48 154 / 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgb(188 195 210 / 0.06), transparent 70%);
+}
+
+:root[data-theme="vigil"] .smoke-1 {
+  background: radial-gradient(closest-side, rgb(82 48 154 / 0.28), transparent);
+}
+
+:root[data-theme="vigil"] .smoke-2 {
+  background: radial-gradient(closest-side, rgb(60 70 110 / 0.22), transparent);
+}
+
+:root[data-theme="vigil"] .smoke-3 {
+  background: radial-gradient(closest-side, rgb(188 195 210 / 0.1), transparent);
+}

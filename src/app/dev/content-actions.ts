@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 
 import { getStaffRole } from "@/lib/dev/access";
 import {
+  ALBUM_FIELDS,
   albumDraftErrors,
   albumSlugError,
   ALBUM_TYPES,
@@ -206,13 +207,14 @@ export async function updateAlbum(id: number, input: AlbumDraft): Promise<DevAct
     !isId(id) ||
     typeof input?.title !== "string" ||
     typeof input.releaseYear !== "string" ||
+    typeof input.releaseDate !== "string" ||
     typeof input.coverUrl !== "string" ||
     !isAlbumType(input.albumType)
   ) {
     return SOMETHING_WRONG;
   }
   const errors = albumDraftErrors(input);
-  const field = (["title", "albumType", "releaseYear", "coverUrl"] as const).find((f) => errors[f]);
+  const field = ALBUM_FIELDS.find((f) => errors[f]);
   if (field) return { status: "error", field, message: errors[field] ?? "" };
 
   return attempt(
@@ -222,6 +224,7 @@ export async function updateAlbum(id: number, input: AlbumDraft): Promise<DevAct
         p_title: normalizeContentText(input.title),
         p_album_type: input.albumType,
         p_release_year: Number(input.releaseYear.trim()),
+        p_release_date: input.releaseDate.trim() || null,
         p_cover_url: input.coverUrl.trim() || null,
       });
       if (error) return error;
@@ -234,6 +237,7 @@ export async function updateAlbum(id: number, input: AlbumDraft): Promise<DevAct
         invalid_title: "title",
         invalid_album_type: "albumType",
         invalid_year: "releaseYear",
+        invalid_release_date: "releaseDate",
         invalid_cover_url: "coverUrl",
       },
     },
@@ -381,6 +385,7 @@ export async function createRelease(input: NewReleaseInput): Promise<DevActionRe
     title: input.title,
     albumType: input.albumType,
     releaseYear: input.releaseYear,
+    releaseDate: "",
     coverUrl: "",
   });
   const field = (["title", "albumType", "releaseYear"] as const).find((f) => errors[f]);

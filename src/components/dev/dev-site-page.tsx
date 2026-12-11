@@ -1,10 +1,14 @@
+import Link from "next/link";
+
 import { setFeature } from "@/app/dev/site-actions";
 import { AlertIcon } from "@/components/icons";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import { requireDev } from "@/lib/dev/access";
+import { listDevAlbums } from "@/lib/dev/content";
 import { getDevSiteSettings } from "@/lib/dev/dashboard";
 import { formatDevDate } from "@/lib/dev/format";
-import { SITE_FEATURE_INFO, SITE_FEATURES } from "@/lib/dev/site-switches";
+import { SITE_FEATURE_INFO, SITE_FEATURES, siteFeatureOn } from "@/lib/dev/site-switches";
+import { ANNIVERSARY_TYPES } from "@/lib/dates-that-matter";
 
 import { DevActionButton } from "./dev-action";
 import { DevAnnouncementForm } from "./dev-announcement-form";
@@ -16,7 +20,11 @@ import { DevAnnouncementForm } from "./dev-announcement-form";
  */
 export async function DevSitePage() {
   await requireDev();
-  const settings = await getDevSiteSettings();
+  const [settings, albums] = await Promise.all([getDevSiteSettings(), listDevAlbums()]);
+  const undated = albums?.filter(
+    (album) =>
+      !album.releaseDate && (ANNIVERSARY_TYPES as readonly string[]).includes(album.albumType),
+  );
 
   return (
     <section aria-labelledby="site-heading" className="flex flex-col gap-8">
@@ -48,8 +56,7 @@ export async function DevSitePage() {
             <ul className="flex flex-col gap-4">
               {SITE_FEATURES.map((feature) => {
                 const info = SITE_FEATURE_INFO[feature];
-                const on =
-                  feature === "signups" ? settings.signupsEnabled : settings.spotifyUploadsEnabled;
+                const on = siteFeatureOn(settings, feature);
                 return (
                   <li key={feature}>
                     <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
@@ -60,6 +67,23 @@ export async function DevSitePage() {
                         </p>
                         <p className="text-muted text-sm">{info.description}</p>
                         <p className="text-subtle text-xs">When off: {info.offEffect}</p>
+                        {feature === "anniversaries" && undated && undated.length > 0 && (
+                          <p className="text-muted mt-1 text-sm">
+                            Still without a release date:{" "}
+                            {undated.map((album, i) => (
+                              <span key={album.id}>
+                                {i > 0 && ", "}
+                                <Link
+                                  href={`/dev/discography/${album.id}`}
+                                  className="text-gold-300 font-semibold hover:underline focus-visible:underline"
+                                >
+                                  {album.title}
+                                </Link>
+                              </span>
+                            ))}
+                            .
+                          </p>
+                        )}
                       </div>
                       <DevActionButton
                         key={`${feature}-${on}`}

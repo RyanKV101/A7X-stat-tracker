@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { EasterEggs } from "@/components/layout/easter-eggs";
 import { EmberBackground } from "@/components/layout/ember-background";
+import { RemembranceGate } from "@/components/layout/remembrance-gate";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { VIGIL_THEME_SCRIPT } from "@/lib/dates-that-matter";
 import { siteUrl } from "@/lib/site-url";
 
 import "./globals.css";
@@ -33,7 +35,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${cinzel.variable} ${inter.variable} h-full antialiased`}
+      // The vigil script (#47) may set data-theme before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: VIGIL_THEME_SCRIPT }} />
+      </head>
       <body className="isolate flex min-h-full flex-col">
         <EmberBackground />
         <a
@@ -51,6 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <EasterEggs />
+        <Suspense fallback={null}>
+          <RemembranceGate />
+        </Suspense>
       </body>
     </html>
   );

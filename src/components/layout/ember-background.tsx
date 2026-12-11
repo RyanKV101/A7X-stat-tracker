@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
+import {
+  REMEMBRANCE_ATTRIBUTE,
+  REMEMBRANCE_EVENT,
+  THEME_ATTRIBUTE,
+  VIGIL_THEME,
+} from "@/lib/dates-that-matter";
 import { EGG_EVENT, type EggEventDetail } from "@/lib/easter-eggs";
 
 /** Ember colours: antique gold, warm orange, crimson (theme palette + one warmer orange). */
@@ -10,7 +16,12 @@ const EMBER_COLORS = [
   [240, 130, 60],
   [214, 80, 50],
   [200, 32, 60],
+  // Silver: only for the "Vigil" theme (#47).
+  [205, 212, 230],
 ] as const;
+
+const NORMAL_COLORS = 4;
+const SILVER = 4;
 
 /** One ember per this many square CSS pixels, within MIN..MAX. */
 const AREA_PER_EMBER = 24_000;
@@ -23,6 +34,10 @@ const MAX_DPR = 1.5;
 const SWARM_EMBERS = 260;
 const BURST_EMBERS = 170;
 const KING_SPEED = 2.6;
+
+/** 28 December (#47): half as many embers, rising at about half the speed, gold only (silver with the vigil theme). */
+const CALM_COUNT = 0.5;
+const CALM_SPEED = 0.45;
 
 type Ember = {
   x: number;
@@ -68,23 +83,27 @@ function makeSprites(): HTMLCanvasElement[] {
   });
 }
 
-function spawn(width: number, height: number, anywhere: boolean): Ember {
-  const life = 9 + Math.random() * 12;
+/** How the regular embers look: normal, calm (28 December) or calm + silver (vigil theme). */
+type EmberMood = "normal" | "calm" | "vigil";
+
+function spawn(width: number, height: number, anywhere: boolean, mood: EmberMood): Ember {
+  const calm = mood !== "normal";
+  const life = (9 + Math.random() * 12) / (calm ? CALM_SPEED : 1);
   return {
     x: Math.random() * width,
     // New embers start just below the viewport; the first batch is spread over the screen.
     y: anywhere ? height * (0.25 + Math.random() * 0.8) : height + 10 + Math.random() * 40,
-    speed: 14 + Math.random() * 30,
+    speed: (14 + Math.random() * 30) * (calm ? CALM_SPEED : 1),
     vx: 0,
     drag: 0,
     sway: 6 + Math.random() * 22,
     swayFreq: 0.3 + Math.random() * 0.8,
     phase: Math.random() * Math.PI * 2,
     size: 3 + Math.random() * 4.5,
-    alpha: 0.45 + Math.random() * 0.5,
+    alpha: calm ? 0.35 + Math.random() * 0.4 : 0.45 + Math.random() * 0.5,
     age: anywhere ? Math.random() * life * 0.7 : 0,
     life,
-    color: Math.floor(Math.random() * EMBER_COLORS.length),
+    color: mood === "vigil" ? SILVER : calm ? 0 : Math.floor(Math.random() * NORMAL_COLORS),
     steady: false,
   };
 }
@@ -142,8 +161,9 @@ function spawnBurst(width: number, height: number, still: boolean): Ember {
  * hidden from screen readers. With "reduce motion" on, the smoke stands still and the embers are
  * drawn once without moving. Easter eggs (#46, `EGG_EVENT`) add a swarm or a burst of embers or
  * make them rise faster for a few seconds; with reduced motion a swarm / burst is drawn once and
- * "king" changes nothing here. The animation pauses by itself when the tab is hidden
- * (requestAnimationFrame).
+ * "king" changes nothing here. On 28 December (#47, `REMEMBRANCE_ATTRIBUTE` on `<html>`, set by
+ * `RemembranceDay`) the embers burn calmer: fewer, slower and gold only. The animation pauses by
+ * itself when the tab is hidden (requestAnimationFrame).
  */
 export function EmberBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -160,6 +180,12 @@ export function EmberBackground() {
     let embers: Ember[] = [];
     /** Easter egg embers; they die out and are not replaced. */
     let extras: Ember[] = [];
+    const readMood = (): EmberMood => {
+      const root = document.documentElement;
+      if (root.getAttribute(THEME_ATTRIBUTE) === VIGIL_THEME) return "vigil";
+      return root.hasAttribute(REMEMBRANCE_ATTRIBUTE) ? "calm" : "normal";
+    };
+    let mood = readMood();
     let speedBoost = 1;
     let boostUntil = 0;
     let stillTimer: ReturnType<typeof setTimeout> | undefined;
@@ -174,10 +200,11 @@ export function EmberBackground() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = Math.round(
-        Math.min(MAX_EMBERS, Math.max(MIN_EMBERS, (width * height) / AREA_PER_EMBER)),
+        Math.min(MAX_EMBERS, Math.max(MIN_EMBERS, (width * height) / AREA_PER_EMBER)) *
+          (mood !== "normal" ? CALM_COUNT : 1),
       );
       embers = embers.slice(0, count);
-      while (embers.length < count) embers.push(spawn(width, height, true));
+      while (embers.length < count) embers.push(spawn(width, height, true, mood));
     };
 
     const draw = (time: number) => {
@@ -210,7 +237,7 @@ export function EmberBackground() {
         const ember = embers[i];
         ember.age += dt;
         ember.y -= ember.speed * speedBoost * dt;
-        if (ember.age >= ember.life || ember.y < -20) embers[i] = spawn(width, height, false);
+        if (ember.age >= ember.life || ember.y < -20) embers[i] = spawn(width, height, false, mood);
       }
       if (extras.length) {
         for (const ember of extras) {
@@ -235,6 +262,14 @@ export function EmberBackground() {
     const onResize = () => {
       resize();
       if (motion.matches) draw(0);
+    };
+
+    const onRemembrance = () => {
+      const next = readMood();
+      if (next === mood) return;
+      mood = next;
+      embers = [];
+      onResize();
     };
 
     const onEgg = (event: Event) => {
@@ -268,12 +303,14 @@ export function EmberBackground() {
     start();
     window.addEventListener("resize", onResize);
     window.addEventListener(EGG_EVENT, onEgg);
+    window.addEventListener(REMEMBRANCE_EVENT, onRemembrance);
     motion.addEventListener("change", start);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(stillTimer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener(EGG_EVENT, onEgg);
+      window.removeEventListener(REMEMBRANCE_EVENT, onRemembrance);
       motion.removeEventListener("change", start);
     };
   }, []);

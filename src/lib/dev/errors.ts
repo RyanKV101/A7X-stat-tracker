@@ -67,6 +67,7 @@ const MESSAGES: Record<string, string> = {
   invalid_title: "Write a title (up to 100 characters for a release, 150 for a song).",
   invalid_album_type: "Pick a type.",
   invalid_year: "Use a year between 1999 and 2100.",
+  invalid_release_date: "The date has to be in the release year.",
   invalid_cover_url: "Use a Spotify cover link (https://i.scdn.co/image/…), or leave it empty.",
   invalid_position: "Use a disc from 1 to 20 and a track from 1 to 999.",
   invalid_duration: "Use a length between 1 second and 2 hours.",
